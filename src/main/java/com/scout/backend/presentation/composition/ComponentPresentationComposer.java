@@ -20,6 +20,7 @@ public final class ComponentPresentationComposer {
             case Form n -> new Form(n.id(), new FormParameters(n.parameters().mode(), button(n.parameters().secondary(), false)), children(n.components()), defaults(n));
             case Field n -> new Field(n.id(), n.parameters(), defaults(n));
             case Actions n -> new Actions(n.id(), new ActionsParameters(button(n.parameters().primary(), true), button(n.parameters().secondary(), false), n.parameters().placement()), defaults(n));
+            case Legal n -> new Legal(n.id(), n.parameters(), defaults(n));
             case Progress n -> new Progress(n.id(), n.parameters(), defaults(n));
         };
     }
@@ -40,6 +41,7 @@ public final class ComponentPresentationComposer {
             case Form n -> existing(n.presentation(), new Presentation(PRIMARY, null, null, ELEVATED, BORDER, Padding.all(20), 16, Alignment.LEADING));
             case Field n -> existing(n.presentation(), new Presentation(PRIMARY, SECONDARY, CYAN, GLASS, BORDER, new Padding(0, 16, 0, 16), 8, Alignment.LEADING));
             case Actions n -> existing(n.presentation(), new Presentation(null, null, null, CLEAR, null, Padding.all(0), 8, Alignment.LEADING));
+            case Legal n -> existing(n.presentation(), new Presentation(SECONDARY, null, CYAN, CLEAR, null, Padding.all(0), 8, Alignment.LEADING));
             case Progress n -> existing(n.presentation(), new Presentation(SECONDARY, null, CYAN, CLEAR, BORDER, Padding.all(0), 8, Alignment.LEADING));
         };
     }

@@ -209,6 +209,31 @@ class ScoutBackendApplicationTests {
         assertThat(get("/v1/session", token(ISSUER, "authenticated", USER, "authenticated",
             Instant.now().plusSeconds(300), otherKey)).statusCode()).isEqualTo(401);
     }
+    @Test void signupAndConfirmationRequireNegotiationAndIgnoreClaimedNativeState() throws Exception {
+        for (String screen : new String[]{"login", "createAccount", "verifyEmail"}) {
+            var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/" + screen
+                    + "?email=untrusted&emailVerified=true&requiredNativeState=sessionVerified"))
+                .header("X-Scout-Capabilities", "auth-flow-v1").header("X-Scout-User-Id", USER).GET().build();
+            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).isEqualTo(200);
+            assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
+            var tree = new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.body());
+            new com.scout.backend.presentation.ScreenContract().validateAuthFlow(tree);
+            assertThat(response.body()).doesNotContain(USER, "untrusted", "emailVerified");
+            assertThat(tree.at("/components/0/parameters/requiredNativeState").asText())
+                .isEqualTo(screen.equals("verifyEmail") ? "confirmationPending" : "public");
+        }
+        for (String capability : new String[]{"auth-v1", "auth-composition-v1", "auth-composition-v2", "auth-v2"}) {
+            var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/createAccount"))
+                .header("X-Scout-Capabilities", capability).GET().build();
+            assertThat(client.send(request, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(426);
+        }
+        assertThat(get("/v1/screens/auth/newPassword", validToken()).statusCode()).isEqualTo(403);
+        var write = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/createAccount"))
+            .header("Authorization", "Bearer " + validToken()).header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString("{\"password\":\"forbidden\"}")).build();
+        assertThat(client.send(write, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(403);
+    }
     @Test void unrelatedRoutesAreDeniedEvenWithValidToken() throws Exception {
         assertThat(get("/actuator/env", validToken()).statusCode()).isEqualTo(403);
         assertThat(get("/v1/tabs/swipe", validToken()).statusCode()).isEqualTo(403);

@@ -17,6 +17,7 @@ public final class ScreenContract {
     private final JsonSchema schema;
     private final JsonSchema compositionSchema;
     private final JsonSchema presentationSchema;
+    private final JsonSchema authFlowSchema;
     public ScreenContract() throws IOException {
         try (var input = getClass().getResourceAsStream("/contracts/v1/screen.schema.json")) {
             if (input == null) throw new IllegalStateException("Missing screen schema");
@@ -30,12 +31,44 @@ public final class ScreenContract {
             if (input == null) throw new IllegalStateException("Missing presentation schema");
             presentationSchema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
         }
+        try (var input = getClass().getResourceAsStream("/contracts/auth-flow-v1/screen.schema.json")) {
+            if (input == null) throw new IllegalStateException("Missing auth-flow schema");
+            authFlowSchema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
+        }
     }
     public JsonNode serialize(com.scout.backend.presentation.composition.Components.Document document) {
         return mapper.valueToTree(document);
     }
     public void validateComposition(JsonNode screen) { validateComposition(screen, compositionSchema); }
     public void validatePresentation(JsonNode screen) { validateComposition(screen, presentationSchema); }
+    public void validateAuthFlow(JsonNode screen) {
+        validateComposition(screen, authFlowSchema);
+        JsonNode root = screen.path("components").get(0);
+        String gate = root.path("parameters").path("requiredNativeState").asText();
+        JsonNode form = find(root, "AuthForm");
+        String mode = form == null ? "" : form.path("parameters").path("mode").asText();
+        if (count(root, "AuthLegal") > 1) throw new IllegalArgumentException("Duplicate legal component");
+        if (mode.equals("signUp") && (!gate.equals("public") || count(root, "AuthLegal") != 1))
+            throw new IllegalArgumentException("Invalid signup composition");
+        if (hasOperation(root, "auth.signUp") && (!mode.equals("signUp") || !gate.equals("public")))
+            throw new IllegalArgumentException("Invalid signup action");
+        if (hasOperation(root, "auth.signIn") && (!mode.equals("signIn") || !gate.equals("public")))
+            throw new IllegalArgumentException("Invalid sign-in action");
+        if (hasOperation(root, "auth.resendConfirmation") && (!gate.equals("confirmationPending") || form != null))
+            throw new IllegalArgumentException("Invalid confirmation action");
+        if (gate.equals("confirmationPending") && form != null)
+            throw new IllegalArgumentException("Invalid confirmation composition");
+    }
+    private JsonNode find(JsonNode node, String item) {
+        if (node.path("item").asText().equals(item)) return node;
+        for (JsonNode child : node.path("components")) { var found = find(child, item); if (found != null) return found; }
+        return null;
+    }
+    private boolean hasOperation(JsonNode node, String operation) {
+        if (node.isObject() && node.path("operation").asText().equals(operation)) return true;
+        for (JsonNode child : node) if (hasOperation(child, operation)) return true;
+        return false;
+    }
     private void validateComposition(JsonNode screen, JsonSchema selectedSchema) {
         validateBounds(screen);
         if (!selectedSchema.validate(screen).isEmpty())

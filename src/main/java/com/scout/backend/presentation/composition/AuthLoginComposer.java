@@ -9,7 +9,8 @@ import static com.scout.backend.presentation.composition.CompositionContext.*;
 @Component
 public final class AuthLoginComposer {
     public Document compose(CompositionContext context, String requestId) {
-        boolean styled = context.capabilities().contains(Capability.AUTH_COMPOSITION_V2);
+        boolean flow = context.capabilities().contains(Capability.AUTH_FLOW_V1);
+        boolean styled = flow || context.capabilities().contains(Capability.AUTH_COMPOSITION_V2);
         boolean modern = styled || context.capabilities().contains(Capability.AUTH_COMPOSITION_V1);
         if (!modern && !context.capabilities().contains(Capability.AUTH_V1))
             throw new IllegalArgumentException("Unsupported client capability");
@@ -30,7 +31,7 @@ public final class AuthLoginComposer {
                         "Your Scout setup is complete.", Tone.SUCCESS)));
             }
         } else {
-            Form form = signInForm(modern);
+            Form form = signInForm(modern, flow);
             children.add(modern ? new Stack("auth.credentials", new StackParameters(Spacing.REGULAR), List.of(form)) : form);
             Button signup = (!modern || context.entitlements().contains(Entitlement.CREATE_ACCOUNT))
                     ? new Button("New here? Create an account", new NavigateAction(Destination.CREATE_ACCOUNT)) : null;
@@ -42,9 +43,9 @@ public final class AuthLoginComposer {
                         ? (verified ? NativeState.SESSION_VERIFIED : NativeState.PUBLIC) : null), children)));
         return styled ? new ComponentPresentationComposer().apply(result) : result;
     }
-    private Form signInForm(boolean modern) {
+    private Form signInForm(boolean modern, boolean flow) {
         return new Form("auth.form", new FormParameters(FormMode.SIGN_IN,
-                new Button("Forgot password?", new NavigateAction(Destination.FORGOT_PASSWORD))), List.of(
+                flow ? null : new Button("Forgot password?", new NavigateAction(Destination.FORGOT_PASSWORD))), List.of(
             new Field("auth.email", new FieldParameters(FieldName.EMAIL, "Email address", "you@example.com",
                     modern ? "" : "The email you signed up with.")),
             new Field("auth.password", new FieldParameters(FieldName.PASSWORD, "Password", "••••••••••••",
