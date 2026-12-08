@@ -1,0 +1,22 @@
+# Development only. Review region in the dashboard before creating the service.
+# With no region specified, a Blueprint defaults to Oregon; use manual setup
+# in docs/RENDER-DEVELOPMENT.md if the Supabase project is elsewhere.
+services:
+  - type: web
+    name: scout-backend-dev
+    runtime: docker
+    repo: https://github.com/22annajohnson/scout-backend
+    branch: codex/damon-render-development
+    plan: 1c-2g
+    numInstances: 1
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health/readiness
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+# PostgreSQL is opt-in. Enter its URL/user/password and CA secret file in
+# Render after restricted-role provisioning is reviewed; never add them here.
