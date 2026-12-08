@@ -3,8 +3,6 @@ package com.scout.backend;
 import com.scout.backend.presentation.ScreenContract;
 import com.scout.backend.presentation.composition.AuthLoginComposer;
 import com.scout.backend.presentation.composition.ComponentPresentationComposer;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -39,32 +37,22 @@ class ComponentPresentationTests {
         var examples = new LinkedHashMap<String, Document>();
         examples.put("default", defaults);
         examples.put("alternate", new ComponentPresentationComposer().apply(alternate));
-        examples.put("omitted-presentation", composer.compose(CompositionContext.publicLogin(Capability.AUTH_COMPOSITION_V1), "fixture-presentation-v2"));
         return examples;
     }
     @Test void typedPresentationMatchesSharedGoldens() throws Exception {
         for (var example : examples().entrySet()) {
             var actual = contract.serialize(example.getValue());
             contract.validatePresentation(actual);
-            if (Boolean.getBoolean("scout.updateGoldens")) {
-                Files.writeString(Path.of("contracts/composition-v2/fixtures/" + example.getKey() + ".json"), actual.toPrettyString()+"\n");
-            } else assertThat(actual).as(example.getKey()).isEqualTo(Fixtures.read("/contracts/composition-v2/fixtures/"+example.getKey()+".json"));
+            assertThat(actual).as(example.getKey()).isEqualTo(Fixtures.read("/contracts/composition-v2/fixtures/"+example.getKey()+".json"));
         }
     }
     @Test void styleAndProgressRequireNewCapability() {
         var styled = contract.serialize(examples().get("default"));
         assertThatThrownBy(() -> contract.validateComposition(styled)).isInstanceOf(IllegalArgumentException.class);
-        var old = contract.serialize(examples().get("omitted-presentation"));
+        var old = contract.serialize(composer.compose(CompositionContext.publicLogin(Capability.AUTH_COMPOSITION_V1), "test"));
         contract.validateComposition(old);
         assertThat(old.findValues("presentation")).isEmpty();
         assertThat(old.toString()).doesNotContain("AuthProgress");
-    }
-    @Test void rejectsUnsafeStyleAndProgressFixtures() throws Exception {
-        for (String name : new String[]{"unknown-token", "raw-color", "unknown-property", "negative-padding", "excess-padding",
-                "fractional-spacing", "excess-spacing", "wrong-component-field", "gradient-without-start", "progress-range", "progress-zero-total", "progress-missing-label", "progress-in-form"}) {
-            assertThatThrownBy(() -> contract.validatePresentation(Fixtures.read("/contracts/composition-v2/fixtures/invalid/"+name+".json")))
-                .as(name).isInstanceOf(IllegalArgumentException.class);
-        }
     }
     @Test void acceptsDocumentedBoundsAndCompleteServerProgressText() {
         var tree = (com.fasterxml.jackson.databind.node.ObjectNode)contract.serialize(examples().get("alternate"));

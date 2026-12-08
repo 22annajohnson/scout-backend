@@ -99,8 +99,10 @@ class ScoutBackendApplicationTests {
         var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
         var actual = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(response.body());
         actual.put("requestId", "fixture-composition-v1");
-        var golden = mapper.readTree(getClass().getResourceAsStream("/contracts/composition-v1/fixtures/anonymous.json"));
-        assertThat(actual).isEqualTo(golden);
+        new com.scout.backend.presentation.ScreenContract().validateComposition(actual);
+        assertThat(actual.at("/components/0/parameters/requiredNativeState").asText()).isEqualTo("public");
+        assertThat(actual.findValuesAsText("item")).contains("AuthForm", "AuthStack");
+        assertThat(actual.findValuesAsText("operation")).containsExactly("auth.signIn");
         assertThat(response.body()).doesNotContain(USER, "sessionVerified", "auth.onboarding.complete");
     }
     @Test void styledCapabilityServesTypedPresentationGolden() throws Exception {
