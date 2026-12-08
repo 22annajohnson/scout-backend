@@ -77,6 +77,13 @@ class AuthFlowTests {
         ObjectNode invalid = valid.deepCopy(); edit.accept(invalid);
         assertThatThrownBy(() -> contract.validateAuthFlow(invalid)).as(name).hasMessage(message);
     }
+    @Test void verifiedScreenCannotContainCredentialsEvenWithoutSubmitAction() {
+        var login = (ObjectNode) contract.serialize(new AuthLoginComposer().compose(CompositionContext.publicLogin(Capability.AUTH_FLOW_V1), "test"));
+        contract.validateAuthFlow(login);
+        ((ObjectNode) login.at("/components/0/parameters")).put("requiredNativeState", "sessionVerified");
+        ((ArrayNode) login.at("/components/0/components")).remove(3);
+        assertThatThrownBy(() -> contract.validateAuthFlow(login)).hasMessage("Invalid credential form state");
+    }
     @Test void newLoginRetainsNativeSignInButDoesNotOfferRecovery() {
         var login = contract.serialize(new AuthLoginComposer().compose(CompositionContext.publicLogin(Capability.AUTH_FLOW_V1), "test"));
         contract.validateAuthFlow(login);

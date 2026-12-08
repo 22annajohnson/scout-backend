@@ -16,7 +16,7 @@ Reuse composition-v2's bounded, ordered root/stack/form tree and presentation to
 
 ## Mandatory semantic and native gates
 
-JSON Schema supplements, not replaces, global validation: existing depth6/node100/64KiB bounds, unique IDs and maximum one Form/Navigation/root footer still apply. Maximum one AuthLegal. A signUp form requires public root gate and exactly one legal node. auth.signUp requires that form/mode/public gate. auth.signIn requires signIn form/public gate. auth.resendConfirmation requires confirmationPending and no form; any confirmationPending root forbids forms. Layout/order/template IDs never confer authorization.
+JSON Schema supplements, not replaces, global validation: existing depth6/node100/64KiB bounds, unique IDs and maximum one Form/Navigation/root footer still apply. Maximum one AuthLegal. A signUp form requires public root gate and exactly one legal node. auth.signUp requires that form/mode/public gate. auth.signIn requires signIn form/public gate. auth.resendConfirmation requires confirmationPending and no form; all credential forms require a public root, even without a submit action. Layout/order/template IDs never confer authorization.
 
 Native must independently establish confirmationPending from an actual SDK signup acknowledgement. A public GET cannot create pending identity, authorize resend or prove email delivery/account existence. Resend uses native pending email only, respects provider cooldown/errors, and never claims verification. Signup remains disabled without approved Terms/Privacy configuration; a BFF action cannot override that gate. Passwords clear on submit/exit; pending account identity clears on account change/sign-out.
 

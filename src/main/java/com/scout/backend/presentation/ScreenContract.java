@@ -56,8 +56,8 @@ public final class ScreenContract {
             throw new IllegalArgumentException("Invalid sign-in action");
         if (hasOperation(root, "auth.resendConfirmation") && (!gate.equals("confirmationPending") || form != null))
             throw new IllegalArgumentException("Invalid confirmation action");
-        if (gate.equals("confirmationPending") && form != null)
-            throw new IllegalArgumentException("Invalid confirmation composition");
+        if (!gate.equals("public") && form != null)
+            throw new IllegalArgumentException("Invalid credential form state");
     }
     private JsonNode find(JsonNode node, String item) {
         if (node.path("item").asText().equals(item)) return node;
