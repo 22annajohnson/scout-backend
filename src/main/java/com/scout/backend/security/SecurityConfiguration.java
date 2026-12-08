@@ -38,7 +38,7 @@ public class SecurityConfiguration {
                     validSubject = false;
                 }
                 return validSubject && jwt.getExpiresAt() != null
-                    && jwt.getAudience().contains("authenticated")
+                    && jwt.getAudience() != null && jwt.getAudience().contains("authenticated")
                     && "authenticated".equals(jwt.getClaimAsString("role"))
                     ? OAuth2TokenValidatorResult.success()
                     : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"));
@@ -55,6 +55,7 @@ public class SecurityConfiguration {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/liveness",
                     "/actuator/health/readiness").permitAll()
+                .requestMatchers(HttpMethod.GET, "/v1/screens/auth/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/v1/session").authenticated()
                 .anyRequest().denyAll())
             .oauth2ResourceServer(resource -> resource.jwt(Customizer.withDefaults()))

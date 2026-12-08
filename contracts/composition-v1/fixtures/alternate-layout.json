@@ -1,0 +1,102 @@
+{
+  "version" : 1,
+  "requestId" : "fixture-composition-v1",
+  "template" : {
+    "id" : "auth_alternate",
+    "revision" : 7
+  },
+  "components" : [ {
+    "id" : "auth.login",
+    "parameters" : {
+      "screenId" : "login",
+      "requiredNativeState" : "public"
+    },
+    "components" : [ {
+      "id" : "auth.introduction",
+      "parameters" : {
+        "eyebrow" : "YOUR NEXT GOOD GAME",
+        "title" : "Good to have\nyou back.",
+        "detail" : "Sign in. Your next good game is waiting."
+      },
+      "item" : "AuthIntroduction",
+      "version" : 1
+    }, {
+      "id" : "auth.navigation",
+      "parameters" : {
+        "brand" : "SCOUT",
+        "back" : false
+      },
+      "item" : "AuthNavigation",
+      "version" : 1
+    }, {
+      "id" : "auth.outer",
+      "parameters" : {
+        "spacing" : "compact"
+      },
+      "components" : [ {
+        "id" : "auth.inner",
+        "parameters" : {
+          "spacing" : "regular"
+        },
+        "components" : [ {
+          "id" : "auth.form",
+          "parameters" : {
+            "mode" : "signIn"
+          },
+          "components" : [ {
+            "id" : "auth.password",
+            "parameters" : {
+              "field" : "password",
+              "label" : "Password",
+              "placeholder" : "••••••••••••",
+              "helper" : ""
+            },
+            "item" : "AuthField",
+            "version" : 1
+          }, {
+            "id" : "auth.form.notice",
+            "parameters" : {
+              "title" : "Welcome",
+              "detail" : "Sign in securely on your device.",
+              "tone" : "info"
+            },
+            "item" : "AuthNotice",
+            "version" : 1
+          }, {
+            "id" : "auth.email",
+            "parameters" : {
+              "field" : "email",
+              "label" : "Email address",
+              "placeholder" : "you@example.com",
+              "helper" : ""
+            },
+            "item" : "AuthField",
+            "version" : 1
+          } ],
+          "item" : "AuthForm",
+          "version" : 1
+        } ],
+        "item" : "AuthStack",
+        "version" : 1
+      }, {
+        "id" : "auth.actions",
+        "parameters" : {
+          "primary" : {
+            "label" : "Sign in",
+            "action" : {
+              "operation" : "auth.signIn",
+              "kind" : "native"
+            }
+          },
+          "placement" : "inline"
+        },
+        "item" : "AuthActions",
+        "version" : 1
+      } ],
+      "item" : "AuthStack",
+      "version" : 1
+    } ],
+    "item" : "AuthScreen",
+    "version" : 1
+  } ]
+}
