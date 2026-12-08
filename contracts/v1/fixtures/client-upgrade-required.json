@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "fixture-upgrade-v1",
+  "error": {
+    "code": "client_upgrade_required",
+    "message": "Update Scout to display this screen.",
+    "retryable": false
+  }
+}
