@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "requestId": "fixture-auth-login-v1",
+  "template": {
+    "id": "auth_login",
+    "revision": 1
+  },
+  "components": [
+    {
+      "item": "AuthScreen",
+      "id": "auth.login",
+      "version": 1,
+      "parameters": {
+        "screenId": "login"
+      },
+      "components": [
+        {
+          "item": "RemoteWebView",
+          "id": "auth.navigation",
+          "version": 1,
+          "parameters": {
+            "brand": "SCOUT",
+            "back": false
+          }
+        },
+        {
+          "item": "AuthIntroduction",
+          "id": "auth.introduction",
+          "version": 1,
+          "parameters": {
+            "eyebrow": "YOUR NEXT GOOD GAME",
+            "title": "Good to have\nyou back.",
+            "detail": "Sign in. Your next good game is waiting."
+          }
+        },
+        {
+          "item": "AuthForm",
+          "id": "auth.form",
+          "version": 1,
+          "parameters": {
+            "mode": "signIn",
+            "secondary": {
+              "label": "Forgot password?",
+              "action": {
+                "kind": "navigate",
+                "destination": "auth.forgotPassword"
+              }
+            }
+          },
+          "components": [
+            {
+              "item": "AuthField",
+              "id": "auth.email",
+              "version": 1,
+              "parameters": {
+                "field": "email",
+                "label": "Email address",
+                "placeholder": "you@example.com",
+                "helper": "The email you signed up with."
+              }
+            },
+            {
+              "item": "AuthField",
+              "id": "auth.password",
+              "version": 1,
+              "parameters": {
+                "field": "password",
+                "label": "Password",
+                "placeholder": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
+                "helper": "Your password stays private."
+              }
+            }
+          ]
+        },
+        {
+          "item": "AuthActions",
+          "id": "auth.actions",
+          "version": 1,
+          "parameters": {
+            "primary": {
+              "label": "Sign in",
+              "action": {
+                "kind": "native",
+                "operation": "auth.signIn"
+              }
+            },
+            "secondary": {
+              "label": "New here? Create an account",
+              "action": {
+                "kind": "navigate",
+                "destination": "auth.createAccount"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
