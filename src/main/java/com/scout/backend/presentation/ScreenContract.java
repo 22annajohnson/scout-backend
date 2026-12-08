@@ -16,6 +16,7 @@ public final class ScreenContract {
     private final ObjectMapper mapper = new ObjectMapper();
     private final JsonSchema schema;
     private final JsonSchema compositionSchema;
+    private final JsonSchema presentationSchema;
     public ScreenContract() throws IOException {
         try (var input = getClass().getResourceAsStream("/contracts/v1/screen.schema.json")) {
             if (input == null) throw new IllegalStateException("Missing screen schema");
@@ -25,15 +26,22 @@ public final class ScreenContract {
             if (input == null) throw new IllegalStateException("Missing composition schema");
             compositionSchema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
         }
+        try (var input = getClass().getResourceAsStream("/contracts/composition-v2/screen.schema.json")) {
+            if (input == null) throw new IllegalStateException("Missing presentation schema");
+            presentationSchema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
+        }
     }
     public JsonNode serialize(com.scout.backend.presentation.composition.Components.Document document) {
         return mapper.valueToTree(document);
     }
-    public void validateComposition(JsonNode screen) {
+    public void validateComposition(JsonNode screen) { validateComposition(screen, compositionSchema); }
+    public void validatePresentation(JsonNode screen) { validateComposition(screen, presentationSchema); }
+    private void validateComposition(JsonNode screen, JsonSchema selectedSchema) {
         validateBounds(screen);
-        if (!compositionSchema.validate(screen).isEmpty())
+        if (!selectedSchema.validate(screen).isEmpty())
             throw new IllegalArgumentException("Invalid screen contract");
         JsonNode root = screen.path("components").get(0);
+        validateProgress(root);
         if (count(root, "AuthForm") > 1 || count(root, "AuthNavigation") > 1)
             throw new IllegalArgumentException("Duplicate singleton component");
         long footers = java.util.stream.StreamSupport.stream(root.path("components").spliterator(), false)
@@ -41,6 +49,12 @@ public final class ScreenContract {
                         && n.path("parameters").path("placement").asText().equals("footer")).count();
         if (footers > 1 || (hasSignInAction(root) && count(root, "AuthForm") != 1))
             throw new IllegalArgumentException("Invalid action composition");
+    }
+    private void validateProgress(JsonNode node) {
+        if (node.path("item").asText().equals("AuthProgress")
+                && node.path("parameters").path("current").asInt() > node.path("parameters").path("total").asInt())
+            throw new IllegalArgumentException("Invalid progress range");
+        for (JsonNode child : node.path("components")) validateProgress(child);
     }
     private int count(JsonNode node, String item) {
         int result = node.path("item").asText().equals(item) ? 1 : 0;
