@@ -1,0 +1,446 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:scout:screen:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "auth_login"
+        },
+        "revision": {
+          "const": 1
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ]
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/screen"
+        }
+      ],
+      "items": false
+    }
+  },
+  "required": [
+    "version",
+    "requestId",
+    "template",
+    "components"
+  ],
+  "$defs": {
+    "action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "enum": [
+                "auth.signIn"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "operation"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "navigate"
+            },
+            "destination": {
+              "enum": [
+                "auth.createAccount",
+                "auth.forgotPassword"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "destination"
+          ]
+        }
+      ]
+    },
+    "button": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        }
+      },
+      "required": [
+        "label",
+        "action"
+      ]
+    },
+    "navigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AuthNavigation"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "brand": {
+              "const": "SCOUT"
+            },
+            "back": {
+              "const": false
+            }
+          },
+          "required": [
+            "brand",
+            "back"
+          ]
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "introduction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AuthIntroduction"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "detail": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "detail"
+          ]
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "email": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AuthField"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "field": {
+              "const": "email"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "placeholder": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "helper": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "field",
+            "label",
+            "placeholder",
+            "helper"
+          ]
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "password": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AuthField"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "field": {
+              "const": "password"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "placeholder": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "helper": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "field",
+            "label",
+            "placeholder",
+            "helper"
+          ]
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "form": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AuthForm"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "const": "signIn"
+            },
+            "secondary": {
+              "$ref": "#/$defs/button"
+            }
+          },
+          "required": [
+            "mode",
+            "secondary"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/email"
+            },
+            {
+              "$ref": "#/$defs/password"
+            }
+          ],
+          "items": false
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters",
+        "components"
+      ]
+    },
+    "actions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AuthActions"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "primary": {
+              "$ref": "#/$defs/button"
+            },
+            "secondary": {
+              "$ref": "#/$defs/button"
+            }
+          },
+          "required": [
+            "primary",
+            "secondary"
+          ]
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AuthScreen"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "screenId": {
+              "const": "login"
+            }
+          },
+          "required": [
+            "screenId"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/navigation"
+            },
+            {
+              "$ref": "#/$defs/introduction"
+            },
+            {
+              "$ref": "#/$defs/form"
+            },
+            {
+              "$ref": "#/$defs/actions"
+            }
+          ],
+          "items": false
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters",
+        "components"
+      ]
+    }
+  }
+}

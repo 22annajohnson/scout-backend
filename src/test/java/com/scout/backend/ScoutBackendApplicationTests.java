@@ -74,6 +74,34 @@ class ScoutBackendApplicationTests {
     private String validToken() throws Exception {
         return token(ISSUER, "authenticated", USER, "authenticated", Instant.now().plusSeconds(300), KEY);
     }
+    @Test void publicScreenMatchesGoldenAndIsNeverCached() throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/login"))
+            .header("X-Scout-Capabilities", "auth-v1").GET().build();
+        var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().firstValue("Cache-Control").orElse("")).isEqualTo("no-store");
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var actual = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(response.body());
+        assertThat(actual.path("requestId").asText()).matches("[a-f0-9-]{36}");
+        actual.put("requestId", "fixture-auth-login-v1");
+        var golden = mapper.readTree(getClass().getResourceAsStream("/contracts/v1/fixtures/auth-login.json"));
+        assertThat(actual).isEqualTo(golden);
+    }
+    @Test void screenRequiresSupportedCapabilityAndDeniesCredentialPosts() throws Exception {
+        assertThat(get("/v1/screens/auth/login", null).statusCode()).isEqualTo(426);
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/login"))
+            .header("X-Scout-Capabilities", "unknown-v9").GET().build();
+        assertThat(client.send(request, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(426);
+        var post = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/login"))
+            .header("Authorization", "Bearer " + validToken()).header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString("{\"password\":\"never-send\"}")).build();
+        assertThat(client.send(post, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(403);
+    }
+    @Test void rejectsMissingAudienceWithoutValidatorException() throws Exception {
+        var response = get("/v1/session", token(ISSUER, null, USER, "authenticated", Instant.now().plusSeconds(300), KEY));
+        assertThat(response.statusCode()).isEqualTo(401);
+        assertThat(response.headers().firstValue("WWW-Authenticate").orElse("")).contains("invalid_token");
+    }
     @Test void healthIsPublicAndDoesNotExposeDetails() throws Exception {
         var response = get("/actuator/health", null);
         assertThat(response.statusCode()).isEqualTo(200);

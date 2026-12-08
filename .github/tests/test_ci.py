@@ -74,7 +74,7 @@ class ChangeDetectionTests(unittest.TestCase):
 
     def test_backend_build_and_resources(self):
         for name in ["pom.xml", "mvnw", ".mvn/wrapper/maven-wrapper.properties",
-                     "src/main/resources/application.properties"]:
+                     "src/main/resources/application.properties", "contracts/v1/screen.schema.json"]:
             file = Path(name)
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text("fixture")
