@@ -166,6 +166,17 @@ class ScoutBackendApplicationTests {
         assertThat(get("/v1/session", token(ISSUER, "authenticated", USER, "authenticated",
             Instant.now().plusSeconds(300), otherKey)).statusCode()).isEqualTo(401);
     }
+    @Test void draftAndObsoleteAuthCapabilitiesNeverEnableExpandedFlows() throws Exception {
+        for (String capability : new String[]{"auth-flow-v1", "auth-v2"}) {
+            var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/login"))
+                    .header("X-Scout-Capabilities", capability).GET().build();
+            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).isEqualTo(426);
+            assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
+            for (String path : new String[]{"createAccount", "forgotPassword", "newPassword", "emailVerified"})
+                assertThat(get("/v1/screens/auth/" + path, validToken()).statusCode()).isEqualTo(403);
+        }
+    }
     @Test void unrelatedRoutesAreDeniedEvenWithValidToken() throws Exception {
         assertThat(get("/actuator/env", validToken()).statusCode()).isEqualTo(403);
         assertThat(get("/v1/tabs/swipe", validToken()).statusCode()).isEqualTo(403);
