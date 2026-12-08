@@ -49,6 +49,4 @@ AuthProgress is a leaf allowed directly under AuthScreen or AuthStack, never For
 
 ## Validation and integration
 
-The default golden describes production login; alternate is a demonstration fixture with changed intro colors/alignment/padding, root inset/spacing, a solid blue primary button and fully supplied progress text. It is not an onboarding API or a production alternate-screen endpoint. Omitted-presentation validates native defaults. Negative fixtures cover raw/unknown tokens, unknown fields, wrong component fields, unsafe layout bounds, invalid gradients and progress constraints. Existing v1 goldens must remain identical.
-
-Generate positive snapshots deliberately with `./mvnw -Dtest=ComponentPresentationTests#typedPresentationMatchesSharedGoldens -Dscout.updateGoldens=true test`; review the diff, then run ordinary `./mvnw verify`. JSON fixtures are test-only. Do not switch the manual-testing BFF or advertise v2 natively until paired fixture/schema checks and live rendering pass. The native owner provides the combined manual testing handoff after verifying launch and services.
+Default and alternate goldens anchor exact production styling and presentation overrides/progress. The composition-v1 alternate example also validates omitted-presentation defaults. Shared negatives anchor cross-platform boundaries; parameterized mutations cover individual style/progress constraints. See [testing policy and replacement inventory](../TESTING.md). JSON fixtures remain test-only.
