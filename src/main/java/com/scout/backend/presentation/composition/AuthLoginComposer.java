@@ -9,7 +9,8 @@ import static com.scout.backend.presentation.composition.CompositionContext.*;
 @Component
 public final class AuthLoginComposer {
     public Document compose(CompositionContext context, String requestId) {
-        boolean modern = context.capabilities().contains(Capability.AUTH_COMPOSITION_V1);
+        boolean styled = context.capabilities().contains(Capability.AUTH_COMPOSITION_V2);
+        boolean modern = styled || context.capabilities().contains(Capability.AUTH_COMPOSITION_V1);
         if (!modern && !context.capabilities().contains(Capability.AUTH_V1))
             throw new IllegalArgumentException("Unsupported client capability");
         // Legacy clients receive the original public login composition, never private variants.
@@ -36,9 +37,10 @@ public final class AuthLoginComposer {
             children.add(new Actions("auth.actions", new ActionsParameters(
                     new Button("Sign in", new NativeAction(Operation.SIGN_IN)), signup, modern ? Placement.FOOTER : null)));
         }
-        return new Document(1, requestId, new Template(modern ? "auth_entry" : "auth_login", 1), List.of(
+        Document result = new Document(1, requestId, new Template(modern ? "auth_entry" : "auth_login", 1), List.of(
                 new Screen("auth.login", new ScreenParameters("login", modern
                         ? (verified ? NativeState.SESSION_VERIFIED : NativeState.PUBLIC) : null), children)));
+        return styled ? new ComponentPresentationComposer().apply(result) : result;
     }
     private Form signInForm(boolean modern) {
         return new Form("auth.form", new FormParameters(FormMode.SIGN_IN,
