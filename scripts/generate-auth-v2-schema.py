@@ -24,7 +24,7 @@ def schema_for(value, key=''):
         return {'type': 'array', 'minItems': len(value), 'maxItems': len(value),
                 'prefixItems': [schema_for(v) for v in value], 'items': False}
     if key in TEXT:
-        return {'type': 'string', 'minLength': 1, 'maxLength': 500}
+        return {'type': 'string', 'minLength': 0 if key == 'helper' else 1, 'maxLength': 500}
     if key == 'requestId':
         return {'type': 'string', 'minLength': 1, 'maxLength': 80}
     return {'const': value}

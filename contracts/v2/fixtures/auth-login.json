@@ -62,7 +62,7 @@
                 "field": "email",
                 "label": "Email address",
                 "placeholder": "you@example.com",
-                "helper": "The email you signed up with."
+                "helper": ""
               }
             },
             {
@@ -73,7 +73,7 @@
                 "field": "password",
                 "label": "Password",
                 "placeholder": "••••••••••••",
-                "helper": "Your password stays private."
+                "helper": ""
               }
             }
           ]
