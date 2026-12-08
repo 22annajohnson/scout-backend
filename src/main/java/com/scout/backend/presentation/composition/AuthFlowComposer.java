@@ -31,9 +31,10 @@ public final class AuthFlowComposer {
                     signup ? "Create your Scout account to get started." : "Check your inbox to confirm your email address.")),
                 new Stack("auth.body", new StackParameters(Spacing.REGULAR), body),
                 new Actions("auth.actions", new ActionsParameters(
-                    new Button(signup ? "Create account" : "Resend confirmation email",
-                        new NativeAction(signup ? Operation.SIGN_UP : Operation.RESEND_CONFIRMATION)),
-                    new Button("Back to sign in", new NavigateAction(Destination.LOGIN)), Placement.FOOTER))))));
+                    signup ? new Button("Create account", new NativeAction(Operation.SIGN_UP))
+                        : new Button("Back to sign in", new NavigateAction(Destination.LOGIN)),
+                    signup ? new Button("Back to sign in", new NavigateAction(Destination.LOGIN))
+                        : new Button("Resend confirmation email", new NativeAction(Operation.RESEND_CONFIRMATION)), Placement.FOOTER))))));
         return new ComponentPresentationComposer().apply(document);
     }
 }

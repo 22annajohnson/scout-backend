@@ -101,10 +101,10 @@
       "id" : "auth.actions",
       "parameters" : {
         "primary" : {
-          "label" : "Resend confirmation email",
+          "label" : "Back to sign in",
           "action" : {
-            "operation" : "auth.resendConfirmation",
-            "kind" : "native"
+            "destination" : "auth.login",
+            "kind" : "navigate"
           },
           "presentation" : {
             "foreground" : "text.inverse",
@@ -119,10 +119,10 @@
           }
         },
         "secondary" : {
-          "label" : "Back to sign in",
+          "label" : "Resend confirmation email",
           "action" : {
-            "destination" : "auth.login",
-            "kind" : "navigate"
+            "operation" : "auth.resendConfirmation",
+            "kind" : "native"
           },
           "presentation" : {
             "foreground" : "accent.cyan",
