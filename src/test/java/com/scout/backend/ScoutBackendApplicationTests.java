@@ -103,6 +103,16 @@ class ScoutBackendApplicationTests {
         assertThat(actual).isEqualTo(golden);
         assertThat(response.body()).doesNotContain(USER, "sessionVerified", "auth.onboarding.complete");
     }
+    @Test void styledCapabilityServesTypedPresentationGolden() throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/login"))
+            .header("X-Scout-Capabilities", "auth-composition-v2").GET().build();
+        var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().firstValue("Cache-Control").orElse("")).isEqualTo("no-store");
+        var actual = (com.fasterxml.jackson.databind.node.ObjectNode)new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.body());
+        actual.put("requestId", "fixture-presentation-v2");
+        assertThat(actual).isEqualTo(Fixtures.read("/contracts/composition-v2/fixtures/default.json"));
+    }
     @Test void screenRequiresSupportedCapabilityAndDeniesCredentialPosts() throws Exception {
         assertThat(get("/v1/screens/auth/login", null).statusCode()).isEqualTo(426);
         var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/login"))

@@ -23,7 +23,8 @@ public final class AuthScreenController {
     @GetMapping(value = "/v1/screens/auth/login", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> login(@RequestHeader(value = "X-Scout-Capabilities", required = false) String capabilities) {
         String requestId = UUID.randomUUID().toString();
-        Capability capability = "auth-composition-v1".equals(capabilities) ? Capability.AUTH_COMPOSITION_V1
+        Capability capability = "auth-composition-v2".equals(capabilities) ? Capability.AUTH_COMPOSITION_V2
+                : "auth-composition-v1".equals(capabilities) ? Capability.AUTH_COMPOSITION_V1
                 : "auth-v1".equals(capabilities) ? Capability.AUTH_V1 : null;
         if (capability == null) {
             return ResponseEntity.status(426).header("Cache-Control", "no-store")
@@ -38,7 +39,8 @@ public final class AuthScreenController {
         var context = CompositionContext.publicLogin(capability);
         var response = contract.serialize(composer.compose(context, requestId));
         if (capability == Capability.AUTH_V1) contract.validate(response);
-        else contract.validateComposition(response);
+        else if (capability == Capability.AUTH_COMPOSITION_V1) contract.validateComposition(response);
+        else contract.validatePresentation(response);
         return response.toString();
     }
 }
