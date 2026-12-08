@@ -1,6 +1,6 @@
 # Scout screen contract v1 (Damon)
 
-Revision 1, capability `auth-v1`. Canonical schemas and golden fixtures live here; native mirrors must record the source commit and SHA-256 checksums. Schema changes require both owners' review. Current first slice is login only; additional compositions require new reviewed schema alternatives.
+Revision 1, capability `auth-v1`. Canonical schemas and golden fixtures live here; native mirrors must record the source commit and SHA-256 checksums. Schema changes require both owners' review. This retained compatibility capability is login only. Flexible composition uses the separately negotiated [auth-composition-v1 contract](../composition-v1/README.md). Both responses are built by typed Java composers; fixtures are test-only.
 
 `GET /v1/screens/auth/login` sends `X-Scout-Capabilities: auth-v1` and no credentials. Exact capability match is deliberate; missing/unsupported capability returns HTTP 426 with `error.schema.json`. Successful GET returns `screen.schema.json`, no-store, with a new opaque request ID. No read mutates state. There is no generic POST action endpoint.
 
