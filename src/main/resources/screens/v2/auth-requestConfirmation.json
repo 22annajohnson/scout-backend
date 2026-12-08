@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "requestId": "fixture-auth-requestConfirmation-v2",
+  "template": {
+    "id": "auth_requestConfirmation",
+    "revision": 1
+  },
+  "components": [
+    {
+      "item": "AuthScreen",
+      "id": "auth.requestConfirmation",
+      "version": 2,
+      "parameters": {
+        "screenId": "requestConfirmation",
+        "requiredNativeState": "public"
+      },
+      "components": [
+        {
+          "item": "AuthNavigation",
+          "id": "auth.navigation",
+          "version": 2,
+          "parameters": {
+            "brand": "SCOUT",
+            "back": true,
+            "backAction": {
+              "kind": "navigate",
+              "destination": "auth.login"
+            }
+          }
+        },
+        {
+          "item": "AuthIntroduction",
+          "id": "auth.introduction",
+          "version": 2,
+          "parameters": {
+            "eyebrow": "YOUR NEXT GOOD GAME",
+            "title": "One more step\nto your first game.",
+            "detail": "Enter your email to request a new confirmation link."
+          }
+        },
+        {
+          "item": "AuthForm",
+          "id": "auth.form",
+          "version": 2,
+          "parameters": {
+            "mode": "resendConfirmation"
+          },
+          "components": [
+            {
+              "item": "AuthField",
+              "id": "auth.email",
+              "version": 2,
+              "parameters": {
+                "field": "email",
+                "label": "Email address",
+                "placeholder": "you@example.com",
+                "helper": "We’ll send a secure link here."
+              }
+            }
+          ]
+        },
+        {
+          "item": "AuthSupportingText",
+          "id": "auth.support",
+          "version": 2,
+          "parameters": {
+            "text": "If confirmation is needed, we’ll send a new link. Already confirmed? Sign in instead."
+          }
+        },
+        {
+          "item": "AuthActions",
+          "id": "auth.actions",
+          "version": 2,
+          "parameters": {
+            "primary": {
+              "label": "Send confirmation link",
+              "action": {
+                "kind": "native",
+                "operation": "auth.resendConfirmation"
+              },
+              "enabled": true
+            },
+            "secondary": {
+              "label": "Back to sign in",
+              "action": {
+                "kind": "navigate",
+                "destination": "auth.login"
+              },
+              "enabled": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

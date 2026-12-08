@@ -55,7 +55,7 @@ public class SecurityConfiguration {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/liveness",
                     "/actuator/health/readiness").permitAll()
-                .requestMatchers(HttpMethod.GET, "/v1/screens/auth/login").permitAll()
+                .requestMatchers(HttpMethod.GET, "/v1/screens/auth/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/v1/session").authenticated()
                 .anyRequest().denyAll())
             .oauth2ResourceServer(resource -> resource.jwt(Customizer.withDefaults()))

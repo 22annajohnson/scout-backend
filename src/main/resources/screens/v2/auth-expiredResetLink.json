@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "requestId": "fixture-auth-expiredResetLink-v2",
+  "template": {
+    "id": "auth_expiredResetLink",
+    "revision": 1
+  },
+  "components": [
+    {
+      "item": "AuthScreen",
+      "id": "auth.expiredResetLink",
+      "version": 2,
+      "parameters": {
+        "screenId": "expiredResetLink",
+        "requiredNativeState": "expiredRecovery"
+      },
+      "components": [
+        {
+          "item": "AuthNavigation",
+          "id": "auth.navigation",
+          "version": 2,
+          "parameters": {
+            "brand": "SCOUT",
+            "back": true,
+            "backAction": {
+              "kind": "navigate",
+              "destination": "auth.login"
+            }
+          }
+        },
+        {
+          "item": "AuthIntroduction",
+          "id": "auth.introduction",
+          "version": 2,
+          "parameters": {
+            "eyebrow": "YOUR NEXT GOOD GAME",
+            "title": "That link has\nleft the court.",
+            "detail": "This password reset link is invalid or has expired."
+          }
+        },
+        {
+          "item": "AuthNotice",
+          "id": "auth.notice",
+          "version": 2,
+          "parameters": {
+            "title": "Request a fresh link",
+            "detail": "Use the newest email we send. Your account and player profile are still here.",
+            "tone": "info"
+          }
+        },
+        {
+          "item": "AuthActions",
+          "id": "auth.actions",
+          "version": 2,
+          "parameters": {
+            "primary": {
+              "label": "Request a new reset link",
+              "action": {
+                "kind": "navigate",
+                "destination": "auth.forgotPassword"
+              },
+              "enabled": true
+            },
+            "secondary": {
+              "label": "Back to sign in",
+              "action": {
+                "kind": "navigate",
+                "destination": "auth.login"
+              },
+              "enabled": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

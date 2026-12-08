@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "requestId": "fixture-auth-connectionIssue-v2",
+  "template": {
+    "id": "auth_connectionIssue",
+    "revision": 1
+  },
+  "components": [
+    {
+      "item": "AuthScreen",
+      "id": "auth.connectionIssue",
+      "version": 2,
+      "parameters": {
+        "screenId": "connectionIssue",
+        "requiredNativeState": "connectionFailure"
+      },
+      "components": [
+        {
+          "item": "AuthNavigation",
+          "id": "auth.navigation",
+          "version": 2,
+          "parameters": {
+            "brand": "SCOUT",
+            "back": true,
+            "backAction": {
+              "kind": "navigate",
+              "destination": "auth.login"
+            }
+          }
+        },
+        {
+          "item": "AuthIntroduction",
+          "id": "auth.introduction",
+          "version": 2,
+          "parameters": {
+            "eyebrow": "YOUR NEXT GOOD GAME",
+            "title": "A quick pause.\nYou’re still in play.",
+            "detail": "We couldn’t reach Scout. Check your connection and try again."
+          }
+        },
+        {
+          "item": "AuthNotice",
+          "id": "auth.notice",
+          "version": 2,
+          "parameters": {
+            "title": "Nothing to redo",
+            "detail": "Keep this screen open while you reconnect. Your password is never saved in a screen cache.",
+            "tone": "info"
+          }
+        },
+        {
+          "item": "AuthActions",
+          "id": "auth.actions",
+          "version": 2,
+          "parameters": {
+            "primary": {
+              "label": "Try again",
+              "action": {
+                "kind": "native",
+                "operation": "auth.retry"
+              },
+              "enabled": true
+            },
+            "secondary": {
+              "label": "Back to sign in",
+              "action": {
+                "kind": "navigate",
+                "destination": "auth.login"
+              },
+              "enabled": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

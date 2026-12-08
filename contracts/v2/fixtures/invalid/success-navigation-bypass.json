@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "requestId": "fixture-auth-emailVerified-v2",
+  "template": {
+    "id": "auth_emailVerified",
+    "revision": 1
+  },
+  "components": [
+    {
+      "item": "AuthScreen",
+      "id": "auth.emailVerified",
+      "version": 2,
+      "parameters": {
+        "screenId": "emailVerified",
+        "requiredNativeState": "emailVerified"
+      },
+      "components": [
+        {
+          "item": "AuthNavigation",
+          "id": "auth.navigation",
+          "version": 2,
+          "parameters": {
+            "brand": "SCOUT",
+            "back": true,
+            "backAction": {
+              "kind": "navigate",
+              "destination": "auth.login"
+            }
+          }
+        },
+        {
+          "item": "AuthIntroduction",
+          "id": "auth.introduction",
+          "version": 2,
+          "parameters": {
+            "eyebrow": "YOUR NEXT GOOD GAME",
+            "title": "You’re on\nthe roster.",
+            "detail": "Your email is confirmed. Let’s make Scout yours."
+          }
+        },
+        {
+          "item": "AuthNotice",
+          "id": "auth.notice",
+          "version": 2,
+          "parameters": {
+            "title": "Email confirmed",
+            "detail": "Next up: your name, age and starting sport. Location and a photo can wait.",
+            "tone": "info"
+          }
+        },
+        {
+          "item": "AuthActions",
+          "id": "auth.actions",
+          "version": 2,
+          "parameters": {
+            "primary": {
+              "label": "Set up my profile",
+              "action": {
+                "kind": "navigate",
+                "destination": "onboarding.ready"
+              },
+              "enabled": true
+            },
+            "secondary": {
+              "label": "Back to sign in",
+              "action": {
+                "kind": "navigate",
+                "destination": "auth.login"
+              },
+              "enabled": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

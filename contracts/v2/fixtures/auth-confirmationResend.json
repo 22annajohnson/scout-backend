@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "requestId": "fixture-auth-confirmationResend-v2",
+  "template": {
+    "id": "auth_confirmationResend",
+    "revision": 1
+  },
+  "components": [
+    {
+      "item": "AuthScreen",
+      "id": "auth.confirmationResend",
+      "version": 2,
+      "parameters": {
+        "screenId": "confirmationResend",
+        "requiredNativeState": "confirmationResent"
+      },
+      "components": [
+        {
+          "item": "AuthNavigation",
+          "id": "auth.navigation",
+          "version": 2,
+          "parameters": {
+            "brand": "SCOUT",
+            "back": true,
+            "backAction": {
+              "kind": "navigate",
+              "destination": "auth.login"
+            }
+          }
+        },
+        {
+          "item": "AuthIntroduction",
+          "id": "auth.introduction",
+          "version": 2,
+          "parameters": {
+            "eyebrow": "YOUR NEXT GOOD GAME",
+            "title": "A fresh link\nis on its way.",
+            "detail": "If confirmation is needed, check your inbox shortly."
+          }
+        },
+        {
+          "item": "AuthNotice",
+          "id": "auth.notice",
+          "version": 2,
+          "parameters": {
+            "title": "Check the newest email",
+            "detail": "Use the latest confirmation link. Older links may no longer work.",
+            "tone": "info"
+          }
+        },
+        {
+          "item": "AuthSupportingText",
+          "id": "auth.support",
+          "version": 2,
+          "parameters": {
+            "text": "Wait a moment before requesting another email."
+          }
+        },
+        {
+          "item": "AuthActions",
+          "id": "auth.actions",
+          "version": 2,
+          "parameters": {
+            "primary": {
+              "label": "Back to sign in",
+              "action": {
+                "kind": "navigate",
+                "destination": "auth.login"
+              },
+              "enabled": true
+            },
+            "secondary": {
+              "label": "Resend confirmation email",
+              "action": {
+                "kind": "native",
+                "operation": "auth.resendConfirmation"
+              },
+              "enabled": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

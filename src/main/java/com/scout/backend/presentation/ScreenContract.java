@@ -15,10 +15,15 @@ import org.springframework.stereotype.Component;
 public final class ScreenContract {
     private final ObjectMapper mapper = new ObjectMapper();
     private final JsonSchema schema;
+    private final JsonSchema authV2;
     public ScreenContract() throws IOException {
         try (var input = getClass().getResourceAsStream("/contracts/v1/screen.schema.json")) {
             if (input == null) throw new IllegalStateException("Missing screen schema");
             schema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
+        }
+        try (var input = getClass().getResourceAsStream("/contracts/v2/screen.schema.json")) {
+            if (input == null) throw new IllegalStateException("Missing v2 screen schema");
+            authV2 = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
         }
     }
     public JsonNode read(String resource) throws IOException {
@@ -27,9 +32,11 @@ public final class ScreenContract {
             return mapper.readTree(input);
         }
     }
-    public void validate(JsonNode screen) {
+    public void validate(JsonNode screen) { validate(screen, schema); }
+    public void validateAuthV2(JsonNode screen) { validate(screen, authV2); }
+    private void validate(JsonNode screen, JsonSchema selectedSchema) {
         if (screen.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 65536
-                || !schema.validate(screen).isEmpty()) {
+                || !selectedSchema.validate(screen).isEmpty()) {
             // Never put instance values or schema diagnostics in logs/errors.
             throw new IllegalArgumentException("Invalid screen contract");
         }

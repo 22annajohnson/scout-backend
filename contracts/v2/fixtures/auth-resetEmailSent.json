@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "requestId": "fixture-auth-resetEmailSent-v2",
+  "template": {
+    "id": "auth_resetEmailSent",
+    "revision": 1
+  },
+  "components": [
+    {
+      "item": "AuthScreen",
+      "id": "auth.resetEmailSent",
+      "version": 2,
+      "parameters": {
+        "screenId": "resetEmailSent",
+        "requiredNativeState": "passwordResetSent"
+      },
+      "components": [
+        {
+          "item": "AuthNavigation",
+          "id": "auth.navigation",
+          "version": 2,
+          "parameters": {
+            "brand": "SCOUT",
+            "back": true,
+            "backAction": {
+              "kind": "navigate",
+              "destination": "auth.login"
+            }
+          }
+        },
+        {
+          "item": "AuthIntroduction",
+          "id": "auth.introduction",
+          "version": 2,
+          "parameters": {
+            "eyebrow": "YOUR NEXT GOOD GAME",
+            "title": "Check your\ninbox.",
+            "detail": "Your next step is in your email."
+          }
+        },
+        {
+          "item": "AuthNotice",
+          "id": "auth.notice",
+          "version": 2,
+          "parameters": {
+            "title": "Reset link requested",
+            "detail": "If an account exists for this email, you’ll receive a password reset link shortly.",
+            "tone": "info"
+          }
+        },
+        {
+          "item": "AuthSupportingText",
+          "id": "auth.support",
+          "version": 2,
+          "parameters": {
+            "text": "Check spam, too. For your security, we don’t confirm whether an email has an account."
+          }
+        },
+        {
+          "item": "AuthActions",
+          "id": "auth.actions",
+          "version": 2,
+          "parameters": {
+            "primary": {
+              "label": "Back to sign in",
+              "action": {
+                "kind": "navigate",
+                "destination": "auth.login"
+              },
+              "enabled": true
+            },
+            "secondary": {
+              "label": "Request another reset link",
+              "action": {
+                "kind": "navigate",
+                "destination": "auth.forgotPassword"
+              },
+              "enabled": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

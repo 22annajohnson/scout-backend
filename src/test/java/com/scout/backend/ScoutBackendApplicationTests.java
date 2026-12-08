@@ -74,6 +74,21 @@ class ScoutBackendApplicationTests {
     private String validToken() throws Exception {
         return token(ISSUER, "authenticated", USER, "authenticated", Instant.now().plusSeconds(300), KEY);
     }
+    @Test void expandedScreensNegotiateCapabilityAndDoNotMutate() throws Exception {
+        for (String name : com.scout.backend.presentation.AuthScreenCatalog.SCREENS) {
+            var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/" + name))
+                .header("X-Scout-Capabilities", "auth-v2").GET().build();
+            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).as(name).isEqualTo(200);
+            assertThat(response.headers().firstValue("Cache-Control").orElse("")).isEqualTo("no-store");
+        }
+        var old = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/newPassword"))
+            .header("X-Scout-Capabilities", "auth-v1").GET().build();
+        assertThat(client.send(old, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(426);
+        var unknown = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/unknown"))
+            .header("X-Scout-Capabilities", "auth-v2").GET().build();
+        assertThat(client.send(unknown, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(404);
+    }
     @Test void publicScreenMatchesGoldenAndIsNeverCached() throws Exception {
         var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/login"))
             .header("X-Scout-Capabilities", "auth-v1").GET().build();

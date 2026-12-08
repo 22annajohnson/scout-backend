@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "requestId": "fixture-auth-confirmationExpired-v2",
+  "template": {
+    "id": "auth_confirmationExpired",
+    "revision": 1
+  },
+  "components": [
+    {
+      "item": "AuthScreen",
+      "id": "auth.confirmationExpired",
+      "version": 2,
+      "parameters": {
+        "screenId": "confirmationExpired",
+        "requiredNativeState": "confirmationExpired"
+      },
+      "components": [
+        {
+          "item": "AuthNavigation",
+          "id": "auth.navigation",
+          "version": 2,
+          "parameters": {
+            "brand": "SCOUT",
+            "back": true,
+            "backAction": {
+              "kind": "navigate",
+              "destination": "auth.login"
+            }
+          }
+        },
+        {
+          "item": "AuthIntroduction",
+          "id": "auth.introduction",
+          "version": 2,
+          "parameters": {
+            "eyebrow": "YOUR NEXT GOOD GAME",
+            "title": "Let’s send\na fresh link.",
+            "detail": "This confirmation link is invalid or has expired."
+          }
+        },
+        {
+          "item": "AuthNotice",
+          "id": "auth.notice",
+          "version": 2,
+          "parameters": {
+            "title": "Your next step is still here",
+            "detail": "Request a new confirmation email. Use the newest link to finish verifying your account.",
+            "tone": "info"
+          }
+        },
+        {
+          "item": "AuthActions",
+          "id": "auth.actions",
+          "version": 2,
+          "parameters": {
+            "primary": {
+              "label": "Request confirmation link",
+              "action": {
+                "kind": "navigate",
+                "destination": "auth.requestConfirmation"
+              },
+              "enabled": true
+            },
+            "secondary": {
+              "label": "Back to sign in",
+              "action": {
+                "kind": "navigate",
+                "destination": "auth.login"
+              },
+              "enabled": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
