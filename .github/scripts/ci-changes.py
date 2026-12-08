@@ -34,7 +34,7 @@ def selected_checks(event, base, head):
         not path.lower().endswith(b".md") and (
             path.startswith((b"src/", b".mvn/", b"contracts/", b"scripts/", b"db/"))
             or path.lower().endswith(b".java")
-            or path in (b"pom.xml", b"mvnw", b"mvnw.cmd", b".env.example",
+            or path in (b"pom.xml", b"mvnw", b"mvnw.cmd", b".env.example", b"Dockerfile", b".dockerignore", b"render.yaml",
                         b".github/scripts/ci-changes.py",
                         b".github/tests/test_ci.py",
                         b".github/workflows/repository-validation.yml")

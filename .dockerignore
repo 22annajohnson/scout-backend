@@ -1,0 +1,13 @@
+.git
+.github
+target
+build
+.env
+.env.*
+**/*.pem
+**/*.key
+**/*.crt
+**/*.cer
+**/*.p12
+**/*.pfx
+**/.DS_Store

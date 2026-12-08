@@ -99,6 +99,11 @@ jobs:
           DATABASE_PASSWORD: local-ci-only
         run: ./mvnw --batch-mode --no-transfer-progress verify
 
+      - name: Build and smoke-test development image
+        run: |
+          docker build -t scout-backend:ci .
+          python3 scripts/smoke-container.py scout-backend:ci
+
   required:
     name: Repository validation
     if: always()

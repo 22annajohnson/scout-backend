@@ -73,7 +73,7 @@ class ChangeDetectionTests(unittest.TestCase):
             self.check(True, True, name == "ci-changes.py")
 
     def test_backend_build_and_resources(self):
-        for name in ["pom.xml", "mvnw", ".mvn/wrapper/maven-wrapper.properties",
+        for name in ["pom.xml", "mvnw", "Dockerfile", ".dockerignore", ".mvn/wrapper/maven-wrapper.properties",
                      "src/main/resources/application.properties", "contracts/v1/screen.schema.json", "db/migrations/V001__onboarding.sql", "scripts/contract-check.py"]:
             file = Path(name)
             file.parent.mkdir(parents=True, exist_ok=True)
