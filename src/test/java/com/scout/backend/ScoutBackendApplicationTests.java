@@ -32,6 +32,9 @@ class ScoutBackendApplicationTests {
     private static final String USER = "0cb40591-a91d-451f-a27f-076b4792b3dd";
     private static final String ISSUER = "https://test-project.supabase.co/auth/v1";
     private static final ECKey KEY;
+    private static volatile int providerStatus = 200;
+    private static volatile String providerBody = "{\"id\":\"" + USER + "\",\"is_anonymous\":false,\"email_confirmed_at\":\"2026-01-01T00:00:00Z\"}";
+    private static final java.util.concurrent.atomic.AtomicInteger redirected = new java.util.concurrent.atomic.AtomicInteger();
     private static final HttpServer JWKS;
     static {
         try {
@@ -43,12 +46,26 @@ class ScoutBackendApplicationTests {
                 exchange.sendResponseHeaders(200, body.length);
                 try (var output = exchange.getResponseBody()) { output.write(body); }
             });
+            JWKS.createContext("/auth/v1/user", exchange -> {
+                if (!"test-publishable".equals(exchange.getRequestHeaders().getFirst("apikey"))) {
+                    exchange.sendResponseHeaders(401, -1); exchange.close(); return;
+                }
+                byte[] body = providerBody.getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Location", "/redirect-target");
+                exchange.sendResponseHeaders(providerStatus, body.length);
+                try (var output = exchange.getResponseBody()) { output.write(body); }
+            });
+            JWKS.createContext("/redirect-target", exchange -> {
+                redirected.incrementAndGet(); exchange.sendResponseHeaders(200, -1); exchange.close();
+            });
             JWKS.start();
         } catch (Exception exception) { throw new ExceptionInInitializerError(exception); }
     }
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> ISSUER);
+        registry.add("scout.supabase.url", () -> "http://127.0.0.1:" + JWKS.getAddress().getPort());
+        registry.add("scout.supabase.publishable-key", () -> "test-publishable");
         registry.add("spring.security.oauth2.resourceserver.jwt.jwk-set-uri",
             () -> "http://127.0.0.1:" + JWKS.getAddress().getPort() + "/jwks");
     }
@@ -73,6 +90,32 @@ class ScoutBackendApplicationTests {
     }
     private String validToken() throws Exception {
         return token(ISSUER, "authenticated", USER, "authenticated", Instant.now().plusSeconds(300), KEY);
+    }
+    @Test void verifiedAccountFailsClosedAndNeverFollowsProviderRedirects() throws Exception {
+        String original = providerBody;
+        try {
+            assertThat(get("/v1/me", null).statusCode()).isEqualTo(401);
+            var verified = get("/v1/me", validToken());
+            assertThat(verified.statusCode()).isEqualTo(200);
+            assertThat(verified.body()).contains(USER, "\"emailVerified\":true").doesNotContain("email_confirmed_at", "is_anonymous");
+            assertThat(verified.headers().firstValue("Cache-Control").orElse("")).isEqualTo("no-store");
+            providerBody = original.replace(USER, "235317d9-9a65-40e5-8f4d-d0032d38a7b1");
+            assertThat(get("/v1/me", validToken()).statusCode()).isEqualTo(401);
+            providerBody = original.replace("false", "true");
+            assertThat(get("/v1/me", validToken()).statusCode()).isEqualTo(403);
+            providerBody = original.replace("\"2026-01-01T00:00:00Z\"", "null");
+            assertThat(get("/v1/me", validToken()).statusCode()).isEqualTo(403);
+            providerBody = "invalid-provider-body";
+            assertThat(get("/v1/me", validToken()).statusCode()).isEqualTo(503);
+            providerBody = original;
+            for (int status : new int[] {401, 403, 429, 500, 302}) {
+                providerStatus = status;
+                var response = get("/v1/me", validToken());
+                assertThat(response.statusCode()).isEqualTo(status == 401 || status == 403 ? status : 503);
+                assertThat(response.body()).doesNotContain("Bearer", "test-publishable", USER);
+            }
+            assertThat(redirected.get()).isZero();
+        } finally { providerBody = original; providerStatus = 200; }
     }
     @Test void publicScreenMatchesGoldenAndIsNeverCached() throws Exception {
         var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/login"))
