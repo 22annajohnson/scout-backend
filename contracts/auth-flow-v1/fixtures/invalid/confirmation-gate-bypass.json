@@ -34,8 +34,8 @@
       "id" : "auth.introduction",
       "parameters" : {
         "eyebrow" : "YOUR NEXT GOOD GAME",
-        "title" : "Verify your email.",
-        "detail" : "Confirm your email to finish creating your account."
+        "title" : "One quick check.\nThen you’re in.",
+        "detail" : "Check your inbox to confirm your email address."
       },
       "presentation" : {
         "foreground" : "text.primary",
@@ -61,8 +61,8 @@
       "components" : [ {
         "id" : "auth.confirmation",
         "parameters" : {
-          "title" : "Check your inbox",
-          "detail" : "Open the confirmation link on this device. If you do not see the email, check your spam folder.",
+          "title" : "Check your email",
+          "detail" : "If confirmation is needed, a link will arrive at the address you entered. Open it to continue.",
           "tone" : "info"
         },
         "presentation" : {

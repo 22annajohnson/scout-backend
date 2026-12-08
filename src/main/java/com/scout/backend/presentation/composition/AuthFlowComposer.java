@@ -19,16 +19,16 @@ public final class AuthFlowComposer {
                 new Field("auth.password", new FieldParameters(FieldName.PASSWORD, "Password", "Create a password", "")),
                 new Field("auth.passwordConfirmation", new FieldParameters(FieldName.PASSWORD_CONFIRMATION, "Confirm password", "Re-enter your password", "")))),
             new Legal("auth.legal", new LegalParameters("By creating an account, you agree to our Terms and acknowledge our Privacy Policy.", "Terms", "Privacy Policy")))
-            : List.of(new Notice("auth.confirmation", new NoticeParameters("Check your inbox",
-                    "Open the confirmation link on this device. If you do not see the email, check your spam folder.", Tone.INFO)));
+            : List.of(new Notice("auth.confirmation", new NoticeParameters("Check your email",
+                    "If confirmation is needed, a link will arrive at the address you entered. Open it to continue.", Tone.INFO)));
         String screenId = signup ? "createAccount" : "verifyEmail";
         var document = new Document(1, requestId, new Template("auth_flow", 1), List.of(
             new Screen("auth." + screenId, new ScreenParameters(screenId,
                     signup ? NativeState.PUBLIC : NativeState.CONFIRMATION_PENDING), List.of(
                 new Navigation("auth.navigation", new NavigationParameters("SCOUT", false)),
                 new Introduction("auth.introduction", new IntroductionParameters("YOUR NEXT GOOD GAME",
-                    signup ? "Find your people.\nPlay your game." : "Verify your email.",
-                    signup ? "Create your Scout account to get started." : "Confirm your email to finish creating your account.")),
+                    signup ? "Your next game\nstarts here." : "One quick check.\nThen you’re in.",
+                    signup ? "Create your Scout account to get started." : "Check your inbox to confirm your email address.")),
                 new Stack("auth.body", new StackParameters(Spacing.REGULAR), body),
                 new Actions("auth.actions", new ActionsParameters(
                     new Button(signup ? "Create account" : "Resend confirmation email",
