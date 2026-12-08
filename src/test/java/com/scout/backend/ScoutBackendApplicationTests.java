@@ -87,6 +87,22 @@ class ScoutBackendApplicationTests {
         var golden = mapper.readTree(getClass().getResourceAsStream("/contracts/v1/fixtures/auth-login.json"));
         assertThat(actual).isEqualTo(golden);
     }
+    @Test void composablePublicScreenDoesNotTrustClaimedPrivateContext() throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port
+                + "/v1/screens/auth/login?userId=" + USER + "&onboarding=COMPLETE&entitlements=RESUME_ONBOARDING"))
+            .header("X-Scout-Capabilities", "auth-composition-v1")
+            .header("Authorization", "Bearer " + validToken())
+            .header("X-Scout-Onboarding-State", "COMPLETE").GET().build();
+        var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().firstValue("Cache-Control").orElse("")).isEqualTo("no-store");
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var actual = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(response.body());
+        actual.put("requestId", "fixture-composition-v1");
+        var golden = mapper.readTree(getClass().getResourceAsStream("/contracts/composition-v1/fixtures/anonymous.json"));
+        assertThat(actual).isEqualTo(golden);
+        assertThat(response.body()).doesNotContain(USER, "sessionVerified", "auth.onboarding.complete");
+    }
     @Test void screenRequiresSupportedCapabilityAndDeniesCredentialPosts() throws Exception {
         assertThat(get("/v1/screens/auth/login", null).statusCode()).isEqualTo(426);
         var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/login"))
