@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "requestId": "fixture-account-v1",
+  "result": {
+    "userId": "0cb40591-a91d-451f-a27f-076b4792b3dd",
+    "emailVerified": true
+  }
+}
