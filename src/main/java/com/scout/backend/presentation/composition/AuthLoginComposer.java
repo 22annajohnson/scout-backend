@@ -20,7 +20,7 @@ public final class AuthLoginComposer {
         children.add(new Navigation("auth.navigation", new NavigationParameters("SCOUT", false)));
         children.add(new Introduction("auth.introduction", new IntroductionParameters("YOUR NEXT GOOD GAME",
                 verified ? "Welcome back." : "Good to have\nyou back.",
-                verified ? "Your Scout session is verified." : "Sign in. Your next good game is waiting.")));
+                verified ? "Your Scout session is verified." : "Sign in to Scout.")));
         if (verified) {
             if (context.onboarding() == OnboardingState.IN_PROGRESS
                     && context.entitlements().contains(Entitlement.RESUME_ONBOARDING)) {

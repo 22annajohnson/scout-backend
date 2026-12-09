@@ -35,7 +35,7 @@
       "parameters" : {
         "eyebrow" : "YOUR NEXT GOOD GAME",
         "title" : "Good to have\nyou back.",
-        "detail" : "Sign in. Your next good game is waiting."
+        "detail" : "Sign in to Scout."
       },
       "presentation" : {
         "foreground" : "text.primary",
