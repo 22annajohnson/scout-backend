@@ -1,0 +1,145 @@
+{
+  "result" : {
+    "userId" : "11111111-1111-4111-8111-111111111111",
+    "revision" : 1,
+    "currentStep" : "basics",
+    "reachedStep" : "basics",
+    "completed" : false,
+    "firstName" : null,
+    "age" : null,
+    "sportId" : null,
+    "locationStatus" : "unset",
+    "latitude" : null,
+    "longitude" : null,
+    "photoStatus" : "unset",
+    "photoId" : null,
+    "screen" : {
+      "version" : 1,
+      "requestId" : "fixture-onboarding-v1",
+      "template" : {
+        "id" : "onboarding_basics",
+        "revision" : 1
+      },
+      "components" : [ {
+        "id" : "onboarding.screen",
+        "parameters" : {
+          "screenId" : "basics",
+          "requiredNativeState" : "sessionVerified"
+        },
+        "components" : [ {
+          "id" : "onboarding.navigation",
+          "parameters" : {
+            "brand" : "SCOUT",
+            "back" : true,
+            "caption" : ""
+          },
+          "item" : "OnboardingNavigation",
+          "version" : 1
+        }, {
+          "id" : "onboarding.progress",
+          "parameters" : {
+            "label" : "QUICK SETUP  /  1 OF 4",
+            "accessibilityLabel" : "Step 1 of 4",
+            "current" : 1,
+            "total" : 4
+          },
+          "item" : "AuthProgress",
+          "version" : 1
+        }, {
+          "id" : "onboarding.introduction",
+          "parameters" : {
+            "eyebrow" : "",
+            "title" : "What should\nwe call you?",
+            "detail" : "A name and age. That’s your starting lineup."
+          },
+          "item" : "AuthIntroduction",
+          "version" : 1
+        }, {
+          "id" : "onboarding.basics",
+          "parameters" : {
+            "mode" : "basics"
+          },
+          "components" : [ {
+            "id" : "onboarding.firstName",
+            "parameters" : {
+              "field" : "firstName",
+              "label" : "First name",
+              "placeholder" : "Your first name",
+              "helper" : "The name other players will see."
+            },
+            "item" : "ProfileField",
+            "version" : 1
+          }, {
+            "id" : "onboarding.age",
+            "parameters" : {
+              "field" : "age",
+              "label" : "Age",
+              "placeholder" : "18 or older",
+              "helper" : "Shown on your starter card."
+            },
+            "item" : "ProfileField",
+            "version" : 1
+          } ],
+          "presentation" : {
+            "background" : "surface.elevated",
+            "border" : "border.glass",
+            "padding" : {
+              "top" : 20,
+              "trailing" : 20,
+              "bottom" : 20,
+              "leading" : 20
+            },
+            "spacing" : 16,
+            "alignment" : "leading"
+          },
+          "item" : "ProfileForm",
+          "version" : 1
+        }, {
+          "id" : "onboarding.basics.note",
+          "parameters" : {
+            "text" : "Keep it simple. Your bio and playing style come later.",
+            "role" : "caption"
+          },
+          "item" : "Text",
+          "version" : 1
+        }, {
+          "id" : "onboarding.actions",
+          "parameters" : {
+            "primary" : {
+              "label" : "Next up",
+              "action" : {
+                "operation" : "saveBasics",
+                "kind" : "submit"
+              }
+            },
+            "secondary" : {
+              "label" : "Back",
+              "action" : {
+                "operation" : "back",
+                "kind" : "submit"
+              }
+            },
+            "placement" : "footer"
+          },
+          "item" : "OnboardingActions",
+          "version" : 1
+        } ],
+        "presentation" : {
+          "background" : "surface.canvas",
+          "padding" : {
+            "top" : 24,
+            "trailing" : 24,
+            "bottom" : 24,
+            "leading" : 24
+          },
+          "spacing" : 20,
+          "alignment" : "leading"
+        },
+        "item" : "OnboardingScreen",
+        "version" : 1
+      } ]
+    }
+  },
+  "version" : 1,
+  "requestId" : "fixture-onboarding-v1"
+}

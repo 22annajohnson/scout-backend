@@ -78,6 +78,20 @@ class ScoutBackendApplicationTests {
         if (token != null) request.header("Authorization", "Bearer " + token);
         return client.send(request.GET().build(), HttpResponse.BodyHandlers.ofString());
     }
+    @Test void onboardingRequiresCurrentVerifiedAccountAndConfiguredStorage() throws Exception {
+        assertThat(get("/v1/onboarding",null).statusCode()).isEqualTo(401);
+        var request=HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/v1/onboarding"))
+            .header("Authorization","Bearer "+validToken()).header("X-Scout-Capabilities","onboarding-v1");
+        var response=client.send(request.GET().build(),HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(503);assertThat(response.body()).contains("storage_unavailable");
+        String original=providerBody;
+        try {
+            providerBody=original.replace(USER,"235317d9-9a65-40e5-8f4d-d0032d38a7b1");
+            assertThat(client.send(request.GET().build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(401);
+            providerBody=original.replace("false","true");
+            assertThat(client.send(request.GET().build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(403);
+        } finally { providerBody=original; }
+    }
     private String token(String issuer, String audience, String subject, String role,
                          Instant expiration, ECKey key) throws Exception {
         var claims = new JWTClaimsSet.Builder().issuer(issuer).audience(audience)

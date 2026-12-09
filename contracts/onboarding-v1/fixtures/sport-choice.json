@@ -1,0 +1,153 @@
+{
+  "result" : {
+    "userId" : "11111111-1111-4111-8111-111111111111",
+    "revision" : 4,
+    "currentStep" : "sport",
+    "reachedStep" : "sport",
+    "completed" : false,
+    "firstName" : "Alex",
+    "age" : 25,
+    "sportId" : null,
+    "locationStatus" : "saved",
+    "latitude" : 40.12,
+    "longitude" : -73.99,
+    "photoStatus" : "unset",
+    "photoId" : null,
+    "screen" : {
+      "version" : 1,
+      "requestId" : "fixture-onboarding-v1",
+      "template" : {
+        "id" : "onboarding_sport",
+        "revision" : 1
+      },
+      "components" : [ {
+        "id" : "onboarding.screen",
+        "parameters" : {
+          "screenId" : "sport",
+          "requiredNativeState" : "sessionVerified"
+        },
+        "components" : [ {
+          "id" : "onboarding.navigation",
+          "parameters" : {
+            "brand" : "SCOUT",
+            "back" : true,
+            "caption" : ""
+          },
+          "item" : "OnboardingNavigation",
+          "version" : 1
+        }, {
+          "id" : "onboarding.progress",
+          "parameters" : {
+            "label" : "QUICK SETUP  /  3 OF 4",
+            "accessibilityLabel" : "Step 3 of 4",
+            "current" : 3,
+            "total" : 4
+          },
+          "item" : "AuthProgress",
+          "version" : 1
+        }, {
+          "id" : "onboarding.introduction",
+          "parameters" : {
+            "eyebrow" : "",
+            "title" : "What are\nwe playing?",
+            "detail" : "One sport to start. There’s more on the way."
+          },
+          "item" : "AuthIntroduction",
+          "version" : 1
+        }, {
+          "id" : "onboarding.pickleball",
+          "parameters" : {
+            "value" : "pickleball",
+            "title" : "Pickleball",
+            "detail" : "Start here. Find your next good game.",
+            "status" : "SELECTED ✓",
+            "selected" : true,
+            "available" : true
+          },
+          "presentation" : {
+            "background" : "surface.elevated",
+            "border" : "border.glass",
+            "padding" : {
+              "top" : 20,
+              "trailing" : 20,
+              "bottom" : 20,
+              "leading" : 20
+            },
+            "spacing" : 16,
+            "alignment" : "leading"
+          },
+          "item" : "ChoiceCard",
+          "version" : 1
+        }, {
+          "id" : "onboarding.tennis",
+          "parameters" : {
+            "value" : "tennis",
+            "title" : "Tennis",
+            "detail" : "Next up. We’ll keep you posted.",
+            "status" : "COMING SOON",
+            "selected" : false,
+            "available" : false
+          },
+          "presentation" : {
+            "background" : "surface.elevated",
+            "border" : "border.glass",
+            "padding" : {
+              "top" : 20,
+              "trailing" : 20,
+              "bottom" : 20,
+              "leading" : 20
+            },
+            "spacing" : 16,
+            "alignment" : "leading"
+          },
+          "item" : "ChoiceCard",
+          "version" : 1
+        }, {
+          "id" : "onboarding.sport.note",
+          "parameters" : {
+            "text" : "We’re starting with pickleball. Your profile can grow with your game.",
+            "role" : "caption"
+          },
+          "item" : "Text",
+          "version" : 1
+        }, {
+          "id" : "onboarding.actions",
+          "parameters" : {
+            "primary" : {
+              "label" : "That’s my game",
+              "action" : {
+                "operation" : "saveSport",
+                "kind" : "submit"
+              }
+            },
+            "secondary" : {
+              "label" : "Back",
+              "action" : {
+                "operation" : "back",
+                "kind" : "submit"
+              }
+            },
+            "placement" : "footer"
+          },
+          "item" : "OnboardingActions",
+          "version" : 1
+        } ],
+        "presentation" : {
+          "background" : "surface.canvas",
+          "padding" : {
+            "top" : 24,
+            "trailing" : 24,
+            "bottom" : 24,
+            "leading" : 24
+          },
+          "spacing" : 20,
+          "alignment" : "leading"
+        },
+        "item" : "OnboardingScreen",
+        "version" : 1
+      } ]
+    }
+  },
+  "version" : 1,
+  "requestId" : "fixture-onboarding-v1"
+}

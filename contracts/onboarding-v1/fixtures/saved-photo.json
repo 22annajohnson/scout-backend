@@ -1,0 +1,126 @@
+{
+  "result" : {
+    "userId" : "11111111-1111-4111-8111-111111111111",
+    "revision" : 5,
+    "currentStep" : "photo",
+    "reachedStep" : "photo",
+    "completed" : false,
+    "firstName" : "Alex",
+    "age" : 25,
+    "sportId" : "pickleball",
+    "locationStatus" : "saved",
+    "latitude" : 40.12,
+    "longitude" : -73.99,
+    "photoStatus" : "saved",
+    "photoId" : "22222222-2222-4222-8222-222222222222",
+    "screen" : {
+      "version" : 1,
+      "requestId" : "fixture-onboarding-v1",
+      "template" : {
+        "id" : "onboarding_photo",
+        "revision" : 1
+      },
+      "components" : [ {
+        "id" : "onboarding.screen",
+        "parameters" : {
+          "screenId" : "photo",
+          "requiredNativeState" : "sessionVerified"
+        },
+        "components" : [ {
+          "id" : "onboarding.navigation",
+          "parameters" : {
+            "brand" : "SCOUT",
+            "back" : true,
+            "caption" : ""
+          },
+          "item" : "OnboardingNavigation",
+          "version" : 1
+        }, {
+          "id" : "onboarding.progress",
+          "parameters" : {
+            "label" : "QUICK SETUP  /  4 OF 4",
+            "accessibilityLabel" : "Step 4 of 4",
+            "current" : 4,
+            "total" : 4
+          },
+          "item" : "AuthProgress",
+          "version" : 1
+        }, {
+          "id" : "onboarding.introduction",
+          "parameters" : {
+            "eyebrow" : "",
+            "title" : "Put a face\nto your game.",
+            "detail" : "Start with one photo. Your full highlight reel can come later."
+          },
+          "item" : "AuthIntroduction",
+          "version" : 1
+        }, {
+          "id" : "onboarding.photo",
+          "parameters" : {
+            "title" : "A face to the name.",
+            "detail" : "One photo is plenty to start. Or skip it for now.",
+            "available" : true
+          },
+          "presentation" : {
+            "background" : "surface.elevated",
+            "border" : "border.glass",
+            "padding" : {
+              "top" : 20,
+              "trailing" : 20,
+              "bottom" : 20,
+              "leading" : 20
+            },
+            "spacing" : 16,
+            "alignment" : "leading"
+          },
+          "item" : "PhotoStarter",
+          "version" : 1
+        }, {
+          "id" : "onboarding.photo.note",
+          "parameters" : {
+            "text" : "Your photo is saved privately with your starter profile.",
+            "role" : "caption"
+          },
+          "item" : "Text",
+          "version" : 1
+        }, {
+          "id" : "onboarding.actions",
+          "parameters" : {
+            "primary" : {
+              "label" : "Continue",
+              "action" : {
+                "operation" : "savePhoto",
+                "kind" : "submit"
+              }
+            },
+            "secondary" : {
+              "label" : "Skip for now",
+              "action" : {
+                "operation" : "skipPhoto",
+                "kind" : "submit"
+              }
+            },
+            "placement" : "footer"
+          },
+          "item" : "OnboardingActions",
+          "version" : 1
+        } ],
+        "presentation" : {
+          "background" : "surface.canvas",
+          "padding" : {
+            "top" : 24,
+            "trailing" : 24,
+            "bottom" : 24,
+            "leading" : 24
+          },
+          "spacing" : 20,
+          "alignment" : "leading"
+        },
+        "item" : "OnboardingScreen",
+        "version" : 1
+      } ]
+    }
+  },
+  "version" : 1,
+  "requestId" : "fixture-onboarding-v1"
+}
