@@ -1,0 +1,112 @@
+{
+  "requestId" : "swipe-example",
+  "result" : {
+    "candidates" : [ {
+      "screen" : {
+        "version" : 1,
+        "requestId" : "swipe-example",
+        "template" : {
+          "id" : "swipe.profile",
+          "revision" : 1
+        },
+        "components" : [ {
+          "id" : "profile.card",
+          "parameters" : {
+            "candidateId" : "20000000-0000-4000-8000-000000000001",
+            "requiredNativeState" : "sessionVerified",
+            "developmentProfile" : true,
+            "passAction" : {
+              "kind" : "submit",
+              "operation" : "pass"
+            },
+            "likeAction" : {
+              "kind" : "submit",
+              "operation" : "like"
+            }
+          },
+          "components" : [ {
+            "id" : "profile.photos",
+            "parameters" : {
+              "photos" : [ {
+                "id" : "30000000-0000-4000-8000-000000000001",
+                "accessibilityLabel" : "Alex’s first profile photo"
+              } ]
+            },
+            "components" : [ {
+              "id" : "profile.identity",
+              "parameters" : {
+                "name" : "Alex",
+                "age" : 28,
+                "introduction" : "Looking for friendly games.",
+                "sportLabel" : "Pickleball"
+              },
+              "item" : "ProfileIdentity",
+              "version" : 1
+            } ],
+            "item" : "PhotoGallery",
+            "version" : 1
+          }, {
+            "id" : "profile.body",
+            "parameters" : {
+              "spacing" : "regular"
+            },
+            "components" : [ {
+              "id" : "profile.vibe",
+              "parameters" : {
+                "eyebrow" : "YOUR MATCH VIBE",
+                "title" : "A new player to discover",
+                "detail" : "Player feedback is not available yet.",
+                "traits" : [ ]
+              },
+              "item" : "MatchVibe",
+              "version" : 1
+            }, {
+              "id" : "profile.development",
+              "parameters" : {
+                "text" : "Fictional development profile — for testing Scout only.",
+                "role" : "caption"
+              },
+              "item" : "Text",
+              "version" : 1
+            } ],
+            "presentation" : {
+              "padding" : {
+                "top" : 24,
+                "trailing" : 24,
+                "bottom" : 24,
+                "leading" : 24
+              },
+              "spacing" : 24
+            },
+            "item" : "Stack",
+            "version" : 1
+          } ],
+          "item" : "SwipeCard",
+          "version" : 1
+        } ]
+      },
+      "candidateId" : "20000000-0000-4000-8000-000000000001"
+    } ],
+    "userId" : "10000000-0000-4000-8000-000000000001",
+    "messages" : {
+      "hint" : "Browse photos above. Scroll for details. Swipe below photos to pass left or like right.",
+      "loading" : "Finding players…",
+      "emptyTitle" : "You’re all caught up",
+      "pass" : "Pass",
+      "previousPhoto" : "Previous photo",
+      "emptyDetail" : "There are no more eligible players right now. Check back later.",
+      "saving" : "Saving your choice…",
+      "title" : "Find your next game",
+      "nextPhoto" : "Next photo",
+      "likeFeedback" : "LIKE",
+      "like" : "Like",
+      "retry" : "Try again",
+      "loadFailed" : "Players could not be loaded. Please try again.",
+      "boostUnavailable" : "Boost is not available yet.",
+      "passFeedback" : "PASS",
+      "actionFailed" : "Your choice could not be saved. Your card is still here.",
+      "photoUnavailable" : "Photo unavailable"
+    }
+  },
+  "version" : 1
+}

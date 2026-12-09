@@ -5223,6 +5223,671 @@
         "parameters",
         "components"
       ]
+    },
+    "swipeIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "ProfileIdentity"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "age": {
+              "type": "integer",
+              "minimum": 18,
+              "maximum": 150
+            },
+            "introduction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "sportLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "levelLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "required": [
+            "name",
+            "age",
+            "sportLabel"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/introductionPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "swipeGallery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "PhotoGallery"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "photos": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                  },
+                  "accessibilityLabel": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  }
+                },
+                "required": [
+                  "id",
+                  "accessibilityLabel"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 3
+            },
+            "distanceLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "required": [
+            "photos"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/introductionPresentation"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/swipeIdentity"
+          },
+          "minItems": 0,
+          "maxItems": 1
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters",
+        "components"
+      ]
+    },
+    "swipeVibe": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "MatchVibe"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "detail": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "traitsHeading": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "traits": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "descriptor": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "accent": {
+                    "enum": [
+                      "mint",
+                      "blue",
+                      "violet"
+                    ]
+                  }
+                },
+                "required": [
+                  "label",
+                  "descriptor",
+                  "value",
+                  "accent"
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "detail",
+            "traits"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/introductionPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "swipeChild": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/swipeIdentity"
+        },
+        {
+          "$ref": "#/$defs/swipeVibe"
+        },
+        {
+          "$ref": "#/$defs/text"
+        },
+        {
+          "$ref": "#/$defs/swipeStack"
+        }
+      ]
+    },
+    "swipeStack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "Stack"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "spacing": {
+              "enum": [
+                "compact",
+                "regular",
+                "spacious"
+              ]
+            }
+          },
+          "required": [
+            "spacing"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/swipeChild"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters",
+        "components"
+      ]
+    },
+    "swipeCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "SwipeCard"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "candidateId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "requiredNativeState": {
+              "const": "sessionVerified"
+            },
+            "developmentProfile": {
+              "type": "boolean"
+            },
+            "passAction": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "submit"
+                },
+                "operation": {
+                  "const": "pass"
+                }
+              },
+              "required": [
+                "kind",
+                "operation"
+              ]
+            },
+            "likeAction": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "submit"
+                },
+                "operation": {
+                  "const": "like"
+                }
+              },
+              "required": [
+                "kind",
+                "operation"
+              ]
+            }
+          },
+          "required": [
+            "candidateId",
+            "requiredNativeState",
+            "developmentProfile",
+            "passAction",
+            "likeAction"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/screenPresentation"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/swipeGallery"
+              },
+              {
+                "$ref": "#/$defs/swipeChild"
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters",
+        "components"
+      ]
+    },
+    "swipeDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "template": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "id",
+            "revision"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/swipeCard"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "template",
+        "components"
+      ]
+    },
+    "swipeMessages": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "loading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "emptyTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "emptyDetail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "loadFailed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "actionFailed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "retry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "pass": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "like": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "saving": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "passFeedback": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "likeFeedback": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "photoUnavailable": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "previousPhoto": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "nextPhoto": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "boostUnavailable": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      },
+      "required": [
+        "title",
+        "hint",
+        "loading",
+        "emptyTitle",
+        "emptyDetail",
+        "loadFailed",
+        "actionFailed",
+        "retry",
+        "pass",
+        "like",
+        "saving",
+        "passFeedback",
+        "likeFeedback",
+        "photoUnavailable",
+        "previousPhoto",
+        "nextPhoto",
+        "boostUnavailable"
+      ]
+    },
+    "swipeDeck": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "candidateId": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "screen": {
+                "$ref": "#/$defs/swipeDocument"
+              }
+            },
+            "required": [
+              "candidateId",
+              "screen"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 10
+        },
+        "messages": {
+          "$ref": "#/$defs/swipeMessages"
+        }
+      },
+      "required": [
+        "userId",
+        "candidates",
+        "messages"
+      ]
+    },
+    "swipeReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "candidateId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "decision": {
+          "enum": [
+            "pass",
+            "like"
+          ]
+        },
+        "outcome": {
+          "const": "saved"
+        },
+        "matchStatus": {
+          "const": "notSupported"
+        }
+      },
+      "required": [
+        "userId",
+        "idempotencyKey",
+        "candidateId",
+        "decision",
+        "outcome",
+        "matchStatus"
+      ]
+    },
+    "swipeError": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_input",
+            "unsupported_capability",
+            "onboarding_required",
+            "candidate_unavailable",
+            "photo_not_found",
+            "idempotency_conflict",
+            "already_actioned",
+            "storage_unavailable",
+            "unauthenticated",
+            "forbidden",
+            "provider_unavailable"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ]
     }
   }
 }
