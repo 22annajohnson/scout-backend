@@ -11,6 +11,8 @@ import static com.scout.backend.presentation.composition.OnboardingComponents.Na
 public final class OnboardingComposer {
     private static final Presentation ROOT=new Presentation(null,null,null,Color.CANVAS,null,Padding.all(24),20,Alignment.LEADING);
     private static final Presentation PANEL=new Presentation(null,null,null,Color.ELEVATED,Color.BORDER,Padding.all(20),16,Alignment.LEADING);
+    private static final Presentation CHOICE=new Presentation(null,null,null,null,null,Padding.all(20),8,Alignment.LEADING);
+    private static final Presentation FOOTER=new Presentation(null,null,null,null,null,null,8,Alignment.CENTER);
     private static final Presentation CYAN=new Presentation(Color.CYAN,null,null,null,null,null,null,null);
     public Document compose(OnboardingState state,String requestId) {
         var nodes=new ArrayList<Component>(); int step=state.currentStep();
@@ -44,8 +46,8 @@ public final class OnboardingComposer {
                 nodes.add(later());nodes.add(actions("Use my location",new OnboardingComponents.Native(LOCATION),"Not now",new OnboardingComponents.Submit(Action.skipLocation)));
             }
             case 3 -> {
-                nodes.add(new OnboardingComponents.Choice("onboarding.pickleball",new OnboardingComponents.ChoiceParameters("pickleball","Pickleball","Start here. Find your next good game.","SELECTED ✓",true,true),PANEL));
-                nodes.add(new OnboardingComponents.Choice("onboarding.tennis",new OnboardingComponents.ChoiceParameters("tennis","Tennis","Next up. We’ll keep you posted.","COMING SOON",false,false),PANEL));
+                nodes.add(new OnboardingComponents.Choice("onboarding.pickleball",new OnboardingComponents.ChoiceParameters("pickleball","Pickleball","Start here. Find your next good game.","SELECTED ✓",true,true),CHOICE));
+                nodes.add(new OnboardingComponents.Choice("onboarding.tennis",new OnboardingComponents.ChoiceParameters("tennis","Tennis","Next up. We’ll keep you posted.","COMING SOON",false,false),CHOICE));
                 nodes.add(text("sport.note","We’re starting with pickleball. Your profile can grow with your game.","caption"));
                 nodes.add(actions("That’s my game",new OnboardingComponents.Submit(Action.saveSport),"Back",new OnboardingComponents.Submit(Action.back)));
             }
@@ -63,5 +65,5 @@ public final class OnboardingComposer {
     }
     private Component text(String id,String text,String role){return new OnboardingComponents.Text("onboarding."+id,new OnboardingComponents.TextParameters(text,role),null);}
     private Component later(){return new Notice("onboarding.later",new NoticeParameters("Your full card can wait.","Bio, level, availability and more photos will come later.",Tone.INFO),PANEL);}
-    private Component actions(String label,OnboardingComponents.Intent intent,String secondary,OnboardingComponents.Intent other){return new OnboardingComponents.Actions("onboarding.actions",new OnboardingComponents.ActionsParameters(new OnboardingComponents.Button(label,intent),secondary==null?null:new OnboardingComponents.Button(secondary,other),Placement.FOOTER),null);}
+    private Component actions(String label,OnboardingComponents.Intent intent,String secondary,OnboardingComponents.Intent other){return new OnboardingComponents.Actions("onboarding.actions",new OnboardingComponents.ActionsParameters(new OnboardingComponents.Button(label,intent),secondary==null?null:new OnboardingComponents.Button(secondary,other,new ButtonPresentation(Color.SECONDARY,null,null,null)),Placement.FOOTER),FOOTER);}
 }

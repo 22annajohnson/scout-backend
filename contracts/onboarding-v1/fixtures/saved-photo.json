@@ -1,4 +1,5 @@
 {
+  "version" : 1,
   "result" : {
     "userId" : "11111111-1111-4111-8111-111111111111",
     "revision" : 5,
@@ -98,9 +99,16 @@
               "action" : {
                 "operation" : "skipPhoto",
                 "kind" : "submit"
+              },
+              "presentation" : {
+                "foreground" : "text.secondary"
               }
             },
             "placement" : "footer"
+          },
+          "presentation" : {
+            "spacing" : 8,
+            "alignment" : "center"
           },
           "item" : "OnboardingActions",
           "version" : 1
@@ -121,6 +129,5 @@
       } ]
     }
   },
-  "version" : 1,
   "requestId" : "fixture-onboarding-v1"
 }
