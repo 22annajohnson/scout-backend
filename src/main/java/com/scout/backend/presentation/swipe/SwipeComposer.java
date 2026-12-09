@@ -27,7 +27,7 @@ public final class SwipeComposer {
     }
     public Map<String,String> messages() {
         return Map.ofEntries(
-            Map.entry("title", "Find your next game"), Map.entry("hint", "Browse photos above. Scroll for details. Swipe below photos to pass left or like right."),
+            Map.entry("title", "Find your next game"), Map.entry("hint", "Tap photos to browse. Scroll for details. Swipe left to pass or right to like."),
             Map.entry("loading", "Finding players…"), Map.entry("emptyTitle", "You’re all caught up"),
             Map.entry("emptyDetail", "There are no more eligible players right now. Check back later."),
             Map.entry("loadFailed", "Players could not be loaded. Please try again."),

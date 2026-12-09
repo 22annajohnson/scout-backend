@@ -89,7 +89,7 @@
     } ],
     "userId" : "10000000-0000-4000-8000-000000000001",
     "messages" : {
-      "hint" : "Browse photos above. Scroll for details. Swipe below photos to pass left or like right.",
+      "hint" : "Tap photos to browse. Scroll for details. Swipe left to pass or right to like.",
       "loading" : "Finding players…",
       "emptyTitle" : "You’re all caught up",
       "pass" : "Pass",
