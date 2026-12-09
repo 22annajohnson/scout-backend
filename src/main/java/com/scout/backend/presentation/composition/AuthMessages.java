@@ -1,6 +1,7 @@
 package com.scout.backend.presentation.composition;
 
 /** Display copy only. Native SDK outcomes select the key; messages never grant authority. */
+@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
 public record AuthMessages(
         String missingCredentials,
         String legalUnavailable,
@@ -16,9 +17,11 @@ public record AuthMessages(
         String weakPassword,
         String rateLimited,
         String sessionExpired,
-        String verificationFailed) {
+        String verificationFailed,
+        String missingEmail, String missingPassword, String resetRequestFailed, String passwordUpdateFailed, String recoveryExpired) {
     public static AuthMessages forContext(CompositionContext context) {
-        return context.capabilities().contains(CompositionContext.Capability.AUTH_FLOW_V2) ? new AuthMessages(
+        boolean recovery = context.capabilities().contains(CompositionContext.Capability.AUTH_RECOVERY_V1);
+        return recovery || context.capabilities().contains(CompositionContext.Capability.AUTH_FLOW_V2) ? new AuthMessages(
             "Enter your email address and password.",
             "Account creation is waiting for Scout’s legal information.",
             "Your passwords don’t match.",
@@ -33,6 +36,11 @@ public record AuthMessages(
             "Choose a stronger, unique password and try again.",
             "Too many requests. Please wait before trying again.",
             "Your session could not be verified. Please sign in again.",
-            "We couldn’t verify your session. Check your connection and try again.") : null;
+            "We couldn’t verify your session. Check your connection and try again.",
+            recovery ? "Enter your email address." : null,
+            recovery ? "Enter and confirm your new password." : null,
+            recovery ? "We couldn’t request a reset link. Please try again." : null,
+            recovery ? "We couldn’t update your password. Please try again." : null,
+            recovery ? "This password reset link is invalid or has expired. Request a new link." : null) : null;
     }
 }

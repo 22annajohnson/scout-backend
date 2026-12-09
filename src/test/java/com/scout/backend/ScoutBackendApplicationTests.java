@@ -232,11 +232,29 @@ class ScoutBackendApplicationTests {
                 .header("X-Scout-Capabilities", capability).GET().build();
             assertThat(client.send(request, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(426);
         }
-        assertThat(get("/v1/screens/auth/newPassword", validToken()).statusCode()).isEqualTo(403);
+        assertThat(get("/v1/screens/auth/unknownRecovery", validToken()).statusCode()).isEqualTo(403);
         var write = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/createAccount"))
             .header("Authorization", "Bearer " + validToken()).header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString("{\"password\":\"forbidden\"}")).build();
         assertThat(client.send(write, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(403);
+    }
+    @Test void recoveryScreensIgnoreClientProofAndRejectOldCapabilitiesAndWrites() throws Exception {
+        for (String screen : new String[]{"forgotPassword", "resetRequested", "newPassword", "passwordUpdated", "recoveryExpired"}) {
+            var uri=URI.create("http://localhost:"+port+"/v1/screens/auth/"+screen+"?recoveryAuthorized=true&email=untrusted");
+            var request=HttpRequest.newBuilder(uri).header("X-Scout-Capabilities","auth-recovery-v1").GET().build();
+            var response=client.send(request,HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).isEqualTo(200);
+            assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
+            assertThat(response.body()).doesNotContain("untrusted","recoveryAuthorized");
+            var tree=new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.body());
+            new com.scout.backend.presentation.ScreenContract().validateRecovery(tree);
+            for(String cap:new String[]{"auth-flow-v2","auth-flow-v1","auth-composition-v2","auth-composition-v1","auth-v1"}) {
+                var old=HttpRequest.newBuilder(uri).header("X-Scout-Capabilities",cap).GET().build();
+                assertThat(client.send(old,HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(426);
+            }
+            var write=HttpRequest.newBuilder(uri).header("Authorization","Bearer "+validToken()).POST(HttpRequest.BodyPublishers.ofString("{}" )).build();
+            assertThat(client.send(write,HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(403);
+        }
     }
     @Test void unrelatedRoutesAreDeniedEvenWithValidToken() throws Exception {
         assertThat(get("/actuator/env", validToken()).statusCode()).isEqualTo(403);

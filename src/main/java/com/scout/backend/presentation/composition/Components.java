@@ -26,7 +26,7 @@ public final class Components {
     public record ScreenParameters(String screenId, NativeState requiredNativeState, AuthMessages messages) {
         public ScreenParameters(String screenId, NativeState requiredNativeState) { this(screenId, requiredNativeState, null); }
     }
-    public enum NativeState { @JsonProperty("public") PUBLIC, @JsonProperty("sessionVerified") SESSION_VERIFIED, @JsonProperty("confirmationPending") CONFIRMATION_PENDING }
+    public enum NativeState { @JsonProperty("public") PUBLIC, @JsonProperty("sessionVerified") SESSION_VERIFIED, @JsonProperty("confirmationPending") CONFIRMATION_PENDING, @JsonProperty("resetRequested") RESET_REQUESTED, @JsonProperty("passwordRecovery") PASSWORD_RECOVERY, @JsonProperty("passwordUpdated") PASSWORD_UPDATED, @JsonProperty("recoveryExpired") RECOVERY_EXPIRED }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Stack(String id, StackParameters parameters, List<Component> components, Presentation presentation) implements Component {
         public Stack(String id, StackParameters parameters, List<Component> components) { this(id, parameters, components, null); }
@@ -55,7 +55,7 @@ public final class Components {
     }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record FormParameters(FormMode mode, Button secondary) {}
-    public enum FormMode { @JsonProperty("signIn") SIGN_IN, @JsonProperty("signUp") SIGN_UP }
+    public enum FormMode { @JsonProperty("signIn") SIGN_IN, @JsonProperty("signUp") SIGN_UP, @JsonProperty("passwordReset") PASSWORD_RESET, @JsonProperty("updatePassword") UPDATE_PASSWORD }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Field(String id, FieldParameters parameters, Presentation presentation) implements Component {
         public Field(String id, FieldParameters parameters) { this(id, parameters, null); }
@@ -116,7 +116,7 @@ public final class Components {
         @JsonProperty("kind") String kind();
     }
     public record NativeAction(Operation operation) implements Action { public String kind() { return "native"; } }
-    public enum Operation { @JsonProperty("auth.signIn") SIGN_IN, @JsonProperty("auth.signUp") SIGN_UP, @JsonProperty("auth.resendConfirmation") RESEND_CONFIRMATION }
+    public enum Operation { @JsonProperty("auth.signIn") SIGN_IN, @JsonProperty("auth.signUp") SIGN_UP, @JsonProperty("auth.resendConfirmation") RESEND_CONFIRMATION, @JsonProperty("auth.sendPasswordReset") SEND_PASSWORD_RESET, @JsonProperty("auth.updatePassword") UPDATE_PASSWORD }
     public record NavigateAction(Destination destination) implements Action { public String kind() { return "navigate"; } }
     public enum Destination {
         @JsonProperty("auth.login") LOGIN,

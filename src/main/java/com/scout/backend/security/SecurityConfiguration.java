@@ -56,7 +56,8 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/liveness",
                     "/actuator/health/readiness").permitAll()
                 .requestMatchers(HttpMethod.GET, "/v1/screens/auth/login",
-                    "/v1/screens/auth/createAccount", "/v1/screens/auth/verifyEmail").permitAll()
+                    "/v1/screens/auth/createAccount", "/v1/screens/auth/verifyEmail", "/v1/screens/auth/forgotPassword", "/v1/screens/auth/resetRequested",
+                    "/v1/screens/auth/newPassword", "/v1/screens/auth/passwordUpdated", "/v1/screens/auth/recoveryExpired").permitAll()
                 .requestMatchers(HttpMethod.GET, "/v1/session", "/v1/me").authenticated()
                 .anyRequest().denyAll())
             .oauth2ResourceServer(resource -> resource.jwt(Customizer.withDefaults()))

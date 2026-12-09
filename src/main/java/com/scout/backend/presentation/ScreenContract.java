@@ -19,6 +19,7 @@ public final class ScreenContract {
     private final JsonSchema presentationSchema;
     private final JsonSchema authFlowSchema;
     private final JsonSchema authMessagesSchema;
+    private final JsonSchema recoverySchema;
     public ScreenContract() throws IOException {
         try (var input = getClass().getResourceAsStream("/contracts/v1/screen.schema.json")) {
             if (input == null) throw new IllegalStateException("Missing screen schema");
@@ -40,6 +41,10 @@ public final class ScreenContract {
             if (input == null) throw new IllegalStateException("Missing auth-message schema");
             authMessagesSchema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
         }
+        try (var input = getClass().getResourceAsStream("/contracts/auth-recovery-v1/screen.schema.json")) {
+            if (input == null) throw new IllegalStateException("Missing recovery schema");
+            recoverySchema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
+        }
     }
     public JsonNode serialize(com.scout.backend.presentation.composition.Components.Document document) {
         return mapper.valueToTree(document);
@@ -48,6 +53,7 @@ public final class ScreenContract {
     public void validatePresentation(JsonNode screen) { validateComposition(screen, presentationSchema); }
     public void validateAuthFlow(JsonNode screen) { validateAuthFlow(screen, authFlowSchema); }
     public void validateAuthMessages(JsonNode screen) { validateAuthFlow(screen, authMessagesSchema); }
+    public void validateRecovery(JsonNode screen) { validateAuthFlow(screen, recoverySchema); }
     private void validateAuthFlow(JsonNode screen, JsonSchema selectedSchema) {
         validateComposition(screen, selectedSchema);
         JsonNode root = screen.path("components").get(0);
@@ -63,8 +69,14 @@ public final class ScreenContract {
             throw new IllegalArgumentException("Invalid sign-in action");
         if (hasOperation(root, "auth.resendConfirmation") && (!gate.equals("confirmationPending") || form != null))
             throw new IllegalArgumentException("Invalid confirmation action");
-        if (!gate.equals("public") && form != null)
+        boolean recovery = selectedSchema == recoverySchema;
+        if (form != null && !(recovery && mode.equals("updatePassword") ? gate.equals("passwordRecovery") : gate.equals("public")))
             throw new IllegalArgumentException("Invalid credential form state");
+        if (recovery && hasOperation(root, "auth.updatePassword") && (!mode.equals("updatePassword") || !gate.equals("passwordRecovery")))
+            throw new IllegalArgumentException("Invalid password update action");
+        if (recovery && hasOperation(root, "auth.sendPasswordReset")
+                && !((mode.equals("passwordReset") && gate.equals("public")) || (form == null && gate.equals("resetRequested"))))
+            throw new IllegalArgumentException("Invalid password reset action");
     }
     private JsonNode find(JsonNode node, String item) {
         if (node.path("item").asText().equals(item)) return node;
