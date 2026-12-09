@@ -11,7 +11,7 @@ public final class Components {
         public Document { components = List.copyOf(components); }
     }
     public record Template(String id, int revision) {}
-    public sealed interface Component permits Screen, Stack, Navigation, Introduction, Form, Field, Actions, Notice, Progress {
+    public sealed interface Component permits Screen, Stack, Navigation, Introduction, Form, Field, Actions, Notice, Progress, Legal {
         String id();
         @JsonProperty("item") String item();
         @JsonProperty("version") default int version() { return 1; }
@@ -24,7 +24,7 @@ public final class Components {
     }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ScreenParameters(String screenId, NativeState requiredNativeState) {}
-    public enum NativeState { @JsonProperty("public") PUBLIC, @JsonProperty("sessionVerified") SESSION_VERIFIED }
+    public enum NativeState { @JsonProperty("public") PUBLIC, @JsonProperty("sessionVerified") SESSION_VERIFIED, @JsonProperty("confirmationPending") CONFIRMATION_PENDING }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Stack(String id, StackParameters parameters, List<Component> components, Presentation presentation) implements Component {
         public Stack(String id, StackParameters parameters, List<Component> components) { this(id, parameters, components, null); }
@@ -53,14 +53,14 @@ public final class Components {
     }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record FormParameters(FormMode mode, Button secondary) {}
-    public enum FormMode { @JsonProperty("signIn") SIGN_IN }
+    public enum FormMode { @JsonProperty("signIn") SIGN_IN, @JsonProperty("signUp") SIGN_UP }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Field(String id, FieldParameters parameters, Presentation presentation) implements Component {
         public Field(String id, FieldParameters parameters) { this(id, parameters, null); }
         public String item() { return "AuthField"; }
     }
     public record FieldParameters(FieldName field, String label, String placeholder, String helper) {}
-    public enum FieldName { @JsonProperty("email") EMAIL, @JsonProperty("password") PASSWORD }
+    public enum FieldName { @JsonProperty("email") EMAIL, @JsonProperty("password") PASSWORD, @JsonProperty("passwordConfirmation") PASSWORD_CONFIRMATION }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Actions(String id, ActionsParameters parameters, Presentation presentation) implements Component {
         public Actions(String id, ActionsParameters parameters) { this(id, parameters, null); }
@@ -84,6 +84,12 @@ public final class Components {
     public record Progress(String id, ProgressParameters parameters, Presentation presentation) implements Component {
         public String item() { return "AuthProgress"; }
     }
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Legal(String id, LegalParameters parameters, Presentation presentation) implements Component {
+        public Legal(String id, LegalParameters parameters) { this(id, parameters, null); }
+        public String item() { return "AuthLegal"; }
+    }
+    public record LegalParameters(String detail, String termsLabel, String privacyLabel) {}
     public record ProgressParameters(String label, String accessibilityLabel, int current, int total) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Presentation(Color foreground, Color secondaryForeground, Color accent, Color background,
@@ -108,9 +114,10 @@ public final class Components {
         @JsonProperty("kind") String kind();
     }
     public record NativeAction(Operation operation) implements Action { public String kind() { return "native"; } }
-    public enum Operation { @JsonProperty("auth.signIn") SIGN_IN }
+    public enum Operation { @JsonProperty("auth.signIn") SIGN_IN, @JsonProperty("auth.signUp") SIGN_UP, @JsonProperty("auth.resendConfirmation") RESEND_CONFIRMATION }
     public record NavigateAction(Destination destination) implements Action { public String kind() { return "navigate"; } }
     public enum Destination {
+        @JsonProperty("auth.login") LOGIN,
         @JsonProperty("auth.createAccount") CREATE_ACCOUNT,
         @JsonProperty("auth.forgotPassword") FORGOT_PASSWORD
     }

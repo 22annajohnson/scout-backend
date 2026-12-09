@@ -65,3 +65,7 @@ The 40-case Java state matrix covers anonymous/verified identity, all four entit
 | `v1/fixtures/invalid/unknown-action.json` | ContractMutationTests: unknown-action |
 
 Run `./mvnw verify`. Test-only cleanup must leave production sources, schemas and retained example bytes unchanged. Native validation additionally checks offline provenance, decoder/rendering behavior and actual Debug/Release bundle contents.
+
+## Signup/verification increment
+
+The auth-flow-v1 milestone adds one schema and two distinct shared examples: create-account (new form/legal/operation shape) and invalid confirmation-gate-bypass (native resend boundary). Existing shared bytes remain unchanged. Account-state coverage extends to all three composable capabilities (60 Java cases); other invalid cases remain parameterized mutations. See auth-flow-v1/README.md for native requirements and enablement gates.

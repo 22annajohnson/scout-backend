@@ -1,0 +1,170 @@
+{
+  "version" : 1,
+  "requestId" : "fixture-auth-flow-v1",
+  "template" : {
+    "id" : "auth_flow",
+    "revision" : 1
+  },
+  "components" : [ {
+    "id" : "auth.verifyEmail",
+    "parameters" : {
+      "screenId" : "verifyEmail",
+      "requiredNativeState" : "public"
+    },
+    "components" : [ {
+      "id" : "auth.navigation",
+      "parameters" : {
+        "brand" : "SCOUT",
+        "back" : false
+      },
+      "presentation" : {
+        "foreground" : "text.primary",
+        "background" : "clear",
+        "padding" : {
+          "top" : 0,
+          "trailing" : 0,
+          "bottom" : 0,
+          "leading" : 0
+        },
+        "alignment" : "leading"
+      },
+      "item" : "AuthNavigation",
+      "version" : 1
+    }, {
+      "id" : "auth.introduction",
+      "parameters" : {
+        "eyebrow" : "YOUR NEXT GOOD GAME",
+        "title" : "One quick check.\nThen you’re in.",
+        "detail" : "Check your inbox to confirm your email address."
+      },
+      "presentation" : {
+        "foreground" : "text.primary",
+        "secondaryForeground" : "text.secondary",
+        "accent" : "accent.mint",
+        "background" : "clear",
+        "padding" : {
+          "top" : 0,
+          "trailing" : 0,
+          "bottom" : 0,
+          "leading" : 0
+        },
+        "spacing" : 12,
+        "alignment" : "leading"
+      },
+      "item" : "AuthIntroduction",
+      "version" : 1
+    }, {
+      "id" : "auth.body",
+      "parameters" : {
+        "spacing" : "regular"
+      },
+      "components" : [ {
+        "id" : "auth.confirmation",
+        "parameters" : {
+          "title" : "Check your email",
+          "detail" : "If confirmation is needed, a link will arrive at the address you entered. Open it to continue.",
+          "tone" : "info"
+        },
+        "presentation" : {
+          "foreground" : "text.primary",
+          "secondaryForeground" : "text.secondary",
+          "accent" : "accent.cyan",
+          "background" : "surface.elevated",
+          "border" : "border.glass",
+          "padding" : {
+            "top" : 20,
+            "trailing" : 20,
+            "bottom" : 20,
+            "leading" : 20
+          },
+          "spacing" : 8,
+          "alignment" : "leading"
+        },
+        "item" : "AuthNotice",
+        "version" : 1
+      } ],
+      "presentation" : {
+        "foreground" : "text.primary",
+        "background" : "clear",
+        "padding" : {
+          "top" : 0,
+          "trailing" : 0,
+          "bottom" : 0,
+          "leading" : 0
+        },
+        "spacing" : 16,
+        "alignment" : "leading"
+      },
+      "item" : "AuthStack",
+      "version" : 1
+    }, {
+      "id" : "auth.actions",
+      "parameters" : {
+        "primary" : {
+          "label" : "Back to sign in",
+          "action" : {
+            "destination" : "auth.login",
+            "kind" : "navigate"
+          },
+          "presentation" : {
+            "foreground" : "text.inverse",
+            "background" : "accent.mint",
+            "backgroundEnd" : "accent.blue",
+            "padding" : {
+              "top" : 16,
+              "trailing" : 16,
+              "bottom" : 16,
+              "leading" : 16
+            }
+          }
+        },
+        "secondary" : {
+          "label" : "Resend confirmation email",
+          "action" : {
+            "operation" : "auth.resendConfirmation",
+            "kind" : "native"
+          },
+          "presentation" : {
+            "foreground" : "accent.cyan",
+            "background" : "clear",
+            "padding" : {
+              "top" : 12,
+              "trailing" : 12,
+              "bottom" : 12,
+              "leading" : 12
+            }
+          }
+        },
+        "placement" : "footer"
+      },
+      "presentation" : {
+        "background" : "clear",
+        "padding" : {
+          "top" : 0,
+          "trailing" : 0,
+          "bottom" : 0,
+          "leading" : 0
+        },
+        "spacing" : 8,
+        "alignment" : "leading"
+      },
+      "item" : "AuthActions",
+      "version" : 1
+    } ],
+    "presentation" : {
+      "foreground" : "text.primary",
+      "accent" : "accent.cyan",
+      "background" : "surface.canvas",
+      "padding" : {
+        "top" : 24,
+        "trailing" : 24,
+        "bottom" : 24,
+        "leading" : 24
+      },
+      "spacing" : 16,
+      "alignment" : "leading"
+    },
+    "item" : "AuthScreen",
+    "version" : 1
+  } ]
+}
