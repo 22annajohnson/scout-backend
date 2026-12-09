@@ -14,7 +14,7 @@ CREATE TABLE app.swipe_profile (
 );
 CREATE TABLE app.swipe_photo (
     candidate_id uuid NOT NULL REFERENCES app.swipe_profile(candidate_id) ON DELETE CASCADE,
-    photo_id uuid NOT NULL,
+    photo_id uuid NOT NULL UNIQUE,
     position smallint NOT NULL CHECK (position BETWEEN 0 AND 2),
     accessibility_label text NOT NULL CHECK (char_length(accessibility_label) BETWEEN 1 AND 240),
     jpeg bytea NOT NULL CHECK (octet_length(jpeg) BETWEEN 1 AND 2097152),

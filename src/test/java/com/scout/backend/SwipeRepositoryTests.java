@@ -32,6 +32,8 @@ class SwipeRepositoryTests {
                 UUID alice=UUID.randomUUID(),bob=UUID.randomUUID(),target=UUID.randomUUID(),hidden=UUID.randomUUID(),noPhoto=UUID.randomUUID();
                 starter(c,alice);starter(c,bob);starter(c,target);starter(c,hidden);starter(c,noPhoto);
                 publish(c,alice,true,true);publish(c,target,true,true);publish(c,hidden,false,true);publish(c,noPhoto,true,false);
+                assertThatThrownBy(()->c.createStatement().execute("INSERT INTO app.swipe_photo(candidate_id,photo_id,position,accessibility_label,jpeg) SELECT '"+hidden+"',photo_id,1,'Duplicate',jpeg FROM app.swipe_photo WHERE candidate_id='"+target+"'"))
+                    .isInstanceOf(SQLException.class).extracting(error -> ((SQLException)error).getSQLState()).isEqualTo("23505");
                 assertThatThrownBy(()->repo.candidates(UUID.randomUUID())).hasMessage("onboarding_required");
                 assertThat(repo.candidates(alice)).extracting(Candidate::id).containsExactly(target);
                 assertThat(repo.candidates(bob)).extracting(Candidate::id).containsExactlyInAnyOrder(alice,target);
