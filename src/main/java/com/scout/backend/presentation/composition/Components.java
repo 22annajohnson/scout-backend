@@ -11,7 +11,7 @@ public final class Components {
         public Document { components = List.copyOf(components); }
     }
     public record Template(String id, int revision) {}
-    public sealed interface Component permits Screen, Stack, Navigation, Introduction, Form, Field, Actions, Notice, Progress, Legal {
+    public sealed interface Component permits Screen, Stack, Navigation, Introduction, Form, Field, Actions, Notice, Progress, Legal, OnboardingComponents.Screen, OnboardingComponents.Navigation, OnboardingComponents.Form, OnboardingComponents.Field, OnboardingComponents.Choice, OnboardingComponents.Photo, OnboardingComponents.Actions, OnboardingComponents.Text {
         String id();
         @JsonProperty("item") String item();
         @JsonProperty("version") default int version() { return 1; }

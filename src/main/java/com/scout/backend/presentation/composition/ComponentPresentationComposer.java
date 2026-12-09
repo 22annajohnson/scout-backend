@@ -22,6 +22,7 @@ public final class ComponentPresentationComposer {
             case Actions n -> new Actions(n.id(), new ActionsParameters(button(n.parameters().primary(), true), button(n.parameters().secondary(), false), n.parameters().placement()), defaults(n));
             case Legal n -> new Legal(n.id(), n.parameters(), defaults(n));
             case Progress n -> new Progress(n.id(), n.parameters(), defaults(n));
+            default -> throw new IllegalArgumentException("Auth presentation defaults require auth components");
         };
     }
     private Button button(Button button, boolean primary) {
@@ -43,6 +44,7 @@ public final class ComponentPresentationComposer {
             case Actions n -> existing(n.presentation(), new Presentation(null, null, null, CLEAR, null, Padding.all(0), 8, Alignment.LEADING));
             case Legal n -> existing(n.presentation(), new Presentation(SECONDARY, null, CYAN, CLEAR, null, Padding.all(0), 8, Alignment.LEADING));
             case Progress n -> existing(n.presentation(), new Presentation(SECONDARY, null, CYAN, CLEAR, BORDER, Padding.all(0), 8, Alignment.LEADING));
+            default -> throw new IllegalArgumentException("Auth presentation defaults require auth components");
         };
     }
     private Presentation existing(Presentation value, Presentation defaults) { return value == null ? defaults : value; }
