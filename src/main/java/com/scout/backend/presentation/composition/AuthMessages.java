@@ -33,7 +33,7 @@ public record AuthMessages(
             "Sign-out could not finish. Please try again before closing Scout.",
             "This account flow is not available yet.",
             "We couldn’t sign you in. Check your email and password.",
-            "Choose a stronger, unique password and try again.",
+            recovery ? "Choose a strong password that is different from your current password." : "Choose a stronger, unique password and try again.",
             "Too many requests. Please wait before trying again.",
             "Your session could not be verified. Please sign in again.",
             "We couldn’t verify your session. Check your connection and try again.",
