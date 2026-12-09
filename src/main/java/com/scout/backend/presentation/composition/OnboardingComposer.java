@@ -72,7 +72,7 @@ public final class OnboardingComposer {
             "Photo not saved","Saving your progress","Uploading your photo","Preparing your photo",
             "Finding your approximate area","Enter your first name and an age between 18 and 150.",
             "Location is unavailable. You can allow access in Settings or skip this step.",
-            "Choose a valid photo up to 2 MB.","That didn’t work. Please try again, or skip this optional step.",
+            "Choose a photo that can be opened, or try a smaller image.","That didn’t work. Please try again, or skip this optional step.",
             "Finish uploading your photo before continuing.","Your setup could not be saved. Please try again.");
     }
     private Component text(String id,String text,String role){return new OnboardingComponents.Text("onboarding."+id,new OnboardingComponents.TextParameters(text,role),null);}

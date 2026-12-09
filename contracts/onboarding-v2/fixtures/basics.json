@@ -42,7 +42,7 @@
             "locating" : "Finding your approximate area",
             "basicsInvalid" : "Enter your first name and an age between 18 and 150.",
             "locationDenied" : "Location is unavailable. You can allow access in Settings or skip this step.",
-            "photoInvalid" : "Choose a valid photo up to 2 MB.",
+            "photoInvalid" : "Choose a photo that can be opened, or try a smaller image.",
             "deviceFailed" : "That didn’t work. Please try again, or skip this optional step.",
             "uploadPending" : "Finish uploading your photo before continuing.",
             "requestFailed" : "Your setup could not be saved. Please try again."
