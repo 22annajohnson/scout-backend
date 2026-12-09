@@ -25,14 +25,16 @@ public final class AuthScreenController {
         for (Capability capability : Capability.values()) compose("login", capability, "startup-validation");
         compose("createAccount", Capability.AUTH_FLOW_V1, "startup-validation");
         compose("verifyEmail", Capability.AUTH_FLOW_V1, "startup-validation");
+        compose("createAccount", Capability.AUTH_FLOW_V2, "startup-validation");
+        compose("verifyEmail", Capability.AUTH_FLOW_V2, "startup-validation");
     }
     @GetMapping(value = "/v1/screens/auth/{screenId}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> screen(@PathVariable String screenId, @RequestHeader(value = "X-Scout-Capabilities", required = false) String capabilities) {
         String requestId = UUID.randomUUID().toString();
-        Capability capability = "auth-flow-v1".equals(capabilities) ? Capability.AUTH_FLOW_V1 : "auth-composition-v2".equals(capabilities) ? Capability.AUTH_COMPOSITION_V2
+        Capability capability = "auth-flow-v2".equals(capabilities) ? Capability.AUTH_FLOW_V2 : "auth-flow-v1".equals(capabilities) ? Capability.AUTH_FLOW_V1 : "auth-composition-v2".equals(capabilities) ? Capability.AUTH_COMPOSITION_V2
                 : "auth-composition-v1".equals(capabilities) ? Capability.AUTH_COMPOSITION_V1
                 : "auth-v1".equals(capabilities) ? Capability.AUTH_V1 : null;
-        if (capability == null || (!screenId.equals("login") && capability != Capability.AUTH_FLOW_V1)) {
+        if (capability == null || (!screenId.equals("login") && capability != Capability.AUTH_FLOW_V1 && capability != Capability.AUTH_FLOW_V2)) {
             return ResponseEntity.status(426).header("Cache-Control", "no-store")
                 .body(Map.of("version", 1, "requestId", requestId, "error", Map.of(
                     "code", "client_upgrade_required", "message", "Update Scout to display this screen.", "retryable", false)));
@@ -50,7 +52,8 @@ public final class AuthScreenController {
             default -> throw new IllegalArgumentException("Unsupported auth screen");
         };
         var response = contract.serialize(document);
-        if (capability == Capability.AUTH_FLOW_V1) contract.validateAuthFlow(response);
+        if (capability == Capability.AUTH_FLOW_V2) contract.validateAuthMessages(response);
+        else if (capability == Capability.AUTH_FLOW_V1) contract.validateAuthFlow(response);
         else if (capability == Capability.AUTH_V1) contract.validate(response);
         else if (capability == Capability.AUTH_COMPOSITION_V1) contract.validateComposition(response);
         else contract.validatePresentation(response);

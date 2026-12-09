@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "requestId": "fixture-auth-flow-v2",
+  "template": {
+    "id": "auth_flow",
+    "revision": 1
+  },
+  "components": [
+    {
+      "id": "auth.createAccount",
+      "parameters": {
+        "screenId": "createAccount",
+        "requiredNativeState": "public",
+        "messages": {
+          "missingCredentials": "Enter your email address and password.",
+          "legalUnavailable": "Account creation is waiting for Scout’s legal information.",
+          "passwordMismatch": "Your passwords don’t match.",
+          "signupUnavailable": "Account creation is unavailable. Please try again later.",
+          "confirmationRequired": "Confirm your email before signing in.",
+          "confirmationResent": "If confirmation is available, check your inbox for a new link.",
+          "resendFailed": "We couldn’t request another email. Wait a moment and try again.",
+          "invalidCallback": "This link is invalid or expired. Please request another link.",
+          "signOutFailed": "Sign-out could not finish. Please try again before closing Scout.",
+          "unavailableFlow": "This account flow is not available yet.",
+          "invalidCredentials": "We couldn’t sign you in. Check your email and password.",
+          "weakPassword": "Choose a stronger, unique password and try again.",
+          "rateLimited": "Too many requests. Please wait before trying again.",
+          "sessionExpired": "Your session could not be verified. Please sign in again.",
+          "verificationFailed": "We couldn’t verify your session. Check your connection and try again."
+        }
+      },
+      "components": [
+        {
+          "id": "auth.navigation",
+          "parameters": {
+            "brand": "SCOUT",
+            "back": false
+          },
+          "presentation": {
+            "foreground": "text.primary",
+            "background": "clear",
+            "padding": {
+              "top": 0,
+              "trailing": 0,
+              "bottom": 0,
+              "leading": 0
+            },
+            "alignment": "leading"
+          },
+          "item": "AuthNavigation",
+          "version": 1
+        },
+        {
+          "id": "auth.introduction",
+          "parameters": {
+            "eyebrow": "YOUR NEXT GOOD GAME",
+            "title": "Your next game\nstarts here.",
+            "detail": "Create your Scout account to get started."
+          },
+          "presentation": {
+            "foreground": "text.primary",
+            "secondaryForeground": "text.secondary",
+            "accent": "accent.mint",
+            "background": "clear",
+            "padding": {
+              "top": 0,
+              "trailing": 0,
+              "bottom": 0,
+              "leading": 0
+            },
+            "spacing": 12,
+            "alignment": "leading"
+          },
+          "item": "AuthIntroduction",
+          "version": 1
+        },
+        {
+          "id": "auth.body",
+          "parameters": {
+            "spacing": "regular"
+          },
+          "components": [
+            {
+              "id": "auth.form",
+              "parameters": {
+                "mode": "signUp"
+              },
+              "components": [
+                {
+                  "id": "auth.email",
+                  "parameters": {
+                    "field": "email",
+                    "label": "Email address",
+                    "placeholder": "you@example.com",
+                    "helper": ""
+                  },
+                  "presentation": {
+                    "foreground": "text.primary",
+                    "secondaryForeground": "text.secondary",
+                    "accent": "accent.cyan",
+                    "background": "surface.glass",
+                    "border": "border.glass",
+                    "padding": {
+                      "top": 0,
+                      "trailing": 16,
+                      "bottom": 0,
+                      "leading": 16
+                    },
+                    "spacing": 8,
+                    "alignment": "leading"
+                  },
+                  "item": "AuthField",
+                  "version": 1
+                },
+                {
+                  "id": "auth.password",
+                  "parameters": {
+                    "field": "password",
+                    "label": "Password",
+                    "placeholder": "Create a password",
+                    "helper": ""
+                  },
+                  "presentation": {
+                    "foreground": "text.primary",
+                    "secondaryForeground": "text.secondary",
+                    "accent": "accent.cyan",
+                    "background": "surface.glass",
+                    "border": "border.glass",
+                    "padding": {
+                      "top": 0,
+                      "trailing": 16,
+                      "bottom": 0,
+                      "leading": 16
+                    },
+                    "spacing": 8,
+                    "alignment": "leading"
+                  },
+                  "item": "AuthField",
+                  "version": 1
+                },
+                {
+                  "id": "auth.passwordConfirmation",
+                  "parameters": {
+                    "field": "passwordConfirmation",
+                    "label": "Confirm password",
+                    "placeholder": "Re-enter your password",
+                    "helper": ""
+                  },
+                  "presentation": {
+                    "foreground": "text.primary",
+                    "secondaryForeground": "text.secondary",
+                    "accent": "accent.cyan",
+                    "background": "surface.glass",
+                    "border": "border.glass",
+                    "padding": {
+                      "top": 0,
+                      "trailing": 16,
+                      "bottom": 0,
+                      "leading": 16
+                    },
+                    "spacing": 8,
+                    "alignment": "leading"
+                  },
+                  "item": "AuthField",
+                  "version": 1
+                }
+              ],
+              "presentation": {
+                "foreground": "text.primary",
+                "background": "surface.elevated",
+                "border": "border.glass",
+                "padding": {
+                  "top": 20,
+                  "trailing": 20,
+                  "bottom": 20,
+                  "leading": 20
+                },
+                "spacing": 16,
+                "alignment": "leading"
+              },
+              "item": "AuthForm",
+              "version": 1
+            },
+            {
+              "id": "auth.legal",
+              "parameters": {
+                "detail": "By creating an account, you agree to our Terms and acknowledge our Privacy Policy.",
+                "termsLabel": "Terms",
+                "privacyLabel": "Privacy Policy"
+              },
+              "presentation": {
+                "foreground": "text.secondary",
+                "accent": "accent.cyan",
+                "background": "clear",
+                "padding": {
+                  "top": 0,
+                  "trailing": 0,
+                  "bottom": 0,
+                  "leading": 0
+                },
+                "spacing": 8,
+                "alignment": "leading"
+              },
+              "item": "AuthLegal",
+              "version": 1
+            }
+          ],
+          "presentation": {
+            "foreground": "text.primary",
+            "background": "clear",
+            "padding": {
+              "top": 0,
+              "trailing": 0,
+              "bottom": 0,
+              "leading": 0
+            },
+            "spacing": 16,
+            "alignment": "leading"
+          },
+          "item": "AuthStack",
+          "version": 1
+        },
+        {
+          "id": "auth.actions",
+          "parameters": {
+            "primary": {
+              "label": "Create account",
+              "action": {
+                "operation": "auth.signUp",
+                "kind": "native"
+              },
+              "presentation": {
+                "foreground": "text.inverse",
+                "background": "accent.mint",
+                "backgroundEnd": "accent.blue",
+                "padding": {
+                  "top": 16,
+                  "trailing": 16,
+                  "bottom": 16,
+                  "leading": 16
+                }
+              }
+            },
+            "secondary": {
+              "label": "Back to sign in",
+              "action": {
+                "destination": "auth.login",
+                "kind": "navigate"
+              },
+              "presentation": {
+                "foreground": "accent.cyan",
+                "background": "clear",
+                "padding": {
+                  "top": 12,
+                  "trailing": 12,
+                  "bottom": 12,
+                  "leading": 12
+                }
+              }
+            },
+            "placement": "footer"
+          },
+          "presentation": {
+            "background": "clear",
+            "padding": {
+              "top": 0,
+              "trailing": 0,
+              "bottom": 0,
+              "leading": 0
+            },
+            "spacing": 8,
+            "alignment": "leading"
+          },
+          "item": "AuthActions",
+          "version": 1
+        }
+      ],
+      "presentation": {
+        "foreground": "text.primary",
+        "accent": "accent.cyan",
+        "background": "surface.canvas",
+        "padding": {
+          "top": 24,
+          "trailing": 24,
+          "bottom": 24,
+          "leading": 24
+        },
+        "spacing": 16,
+        "alignment": "leading"
+      },
+      "item": "AuthScreen",
+      "version": 1
+    }
+  ]
+}

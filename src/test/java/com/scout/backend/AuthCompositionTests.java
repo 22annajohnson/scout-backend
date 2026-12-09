@@ -25,7 +25,7 @@ class AuthCompositionTests {
 
     static Stream<Arguments> states() {
         var cases = new java.util.ArrayList<Arguments>();
-        for (Capability capability : List.of(Capability.AUTH_COMPOSITION_V1, Capability.AUTH_COMPOSITION_V2, Capability.AUTH_FLOW_V1)) {
+        for (Capability capability : List.of(Capability.AUTH_COMPOSITION_V1, Capability.AUTH_COMPOSITION_V2, Capability.AUTH_FLOW_V1, Capability.AUTH_FLOW_V2)) {
             for (Set<Entitlement> permissions : List.of(Set.<Entitlement>of(), Set.of(Entitlement.CREATE_ACCOUNT),
                     Set.of(Entitlement.RESUME_ONBOARDING), Set.of(Entitlement.CREATE_ACCOUNT, Entitlement.RESUME_ONBOARDING))) {
                 cases.add(Arguments.of(new CompositionContext(Optional.empty(), permissions, OnboardingState.UNKNOWN, Set.of(capability)),
@@ -47,7 +47,8 @@ class AuthCompositionTests {
     @ParameterizedTest @MethodSource("states")
     void accountAndEntitlementStateMatrixNeedsNoJsonSnapshot(CompositionContext context, boolean form, boolean signup, String notice) {
         JsonNode actual = contract.serialize(composer.compose(context, "state-test"));
-        if (context.capabilities().contains(Capability.AUTH_FLOW_V1)) contract.validateAuthFlow(actual);
+        if (context.capabilities().contains(Capability.AUTH_FLOW_V2)) contract.validateAuthMessages(actual);
+        else if (context.capabilities().contains(Capability.AUTH_FLOW_V1)) contract.validateAuthFlow(actual);
         else if (context.capabilities().contains(Capability.AUTH_COMPOSITION_V2)) contract.validatePresentation(actual);
         else contract.validateComposition(actual);
         assertThat(actual.findValuesAsText("item").contains("AuthForm")).isEqualTo(form);

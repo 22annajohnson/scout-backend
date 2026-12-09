@@ -9,7 +9,7 @@ import static com.scout.backend.presentation.composition.CompositionContext.*;
 @Component
 public final class AuthLoginComposer {
     public Document compose(CompositionContext context, String requestId) {
-        boolean flow = context.capabilities().contains(Capability.AUTH_FLOW_V1);
+        boolean flow = context.capabilities().contains(Capability.AUTH_FLOW_V1) || context.capabilities().contains(Capability.AUTH_FLOW_V2);
         boolean styled = flow || context.capabilities().contains(Capability.AUTH_COMPOSITION_V2);
         boolean modern = styled || context.capabilities().contains(Capability.AUTH_COMPOSITION_V1);
         if (!modern && !context.capabilities().contains(Capability.AUTH_V1))
@@ -20,7 +20,7 @@ public final class AuthLoginComposer {
         children.add(new Navigation("auth.navigation", new NavigationParameters("SCOUT", false)));
         children.add(new Introduction("auth.introduction", new IntroductionParameters("YOUR NEXT GOOD GAME",
                 verified ? "Welcome back." : "Good to have\nyou back.",
-                verified ? "Your Scout session is verified." : "Sign in. Your next good game is waiting.")));
+                verified ? "Your Scout session is verified." : "Sign in to Scout.")));
         if (verified) {
             if (context.onboarding() == OnboardingState.IN_PROGRESS
                     && context.entitlements().contains(Entitlement.RESUME_ONBOARDING)) {
@@ -40,7 +40,7 @@ public final class AuthLoginComposer {
         }
         Document result = new Document(1, requestId, new Template(modern ? "auth_entry" : "auth_login", 1), List.of(
                 new Screen("auth.login", new ScreenParameters("login", modern
-                        ? (verified ? NativeState.SESSION_VERIFIED : NativeState.PUBLIC) : null), children)));
+                        ? (verified ? NativeState.SESSION_VERIFIED : NativeState.PUBLIC) : null, AuthMessages.forContext(context)), children)));
         return styled ? new ComponentPresentationComposer().apply(result) : result;
     }
     private Form signInForm(boolean modern, boolean flow) {

@@ -10,7 +10,7 @@ import static com.scout.backend.presentation.composition.CompositionContext.*;
 public final class AuthFlowComposer {
     public enum ScreenName { CREATE_ACCOUNT, VERIFY_EMAIL }
     public Document compose(ScreenName name, CompositionContext context, String requestId) {
-        if (!context.capabilities().contains(Capability.AUTH_FLOW_V1))
+        if (!context.capabilities().contains(Capability.AUTH_FLOW_V1) && !context.capabilities().contains(Capability.AUTH_FLOW_V2))
             throw new IllegalArgumentException("Unsupported client capability");
         boolean signup = name == ScreenName.CREATE_ACCOUNT;
         List<Components.Component> body = signup ? List.of(
@@ -24,7 +24,7 @@ public final class AuthFlowComposer {
         String screenId = signup ? "createAccount" : "verifyEmail";
         var document = new Document(1, requestId, new Template("auth_flow", 1), List.of(
             new Screen("auth." + screenId, new ScreenParameters(screenId,
-                    signup ? NativeState.PUBLIC : NativeState.CONFIRMATION_PENDING), List.of(
+                    signup ? NativeState.PUBLIC : NativeState.CONFIRMATION_PENDING, AuthMessages.forContext(context)), List.of(
                 new Navigation("auth.navigation", new NavigationParameters("SCOUT", false)),
                 new Introduction("auth.introduction", new IntroductionParameters("YOUR NEXT GOOD GAME",
                     signup ? "Your next game\nstarts here." : "One quick check.\nThen you’re in.",

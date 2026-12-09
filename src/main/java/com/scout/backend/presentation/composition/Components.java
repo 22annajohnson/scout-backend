@@ -23,7 +23,9 @@ public final class Components {
         public String item() { return "AuthScreen"; }
     }
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record ScreenParameters(String screenId, NativeState requiredNativeState) {}
+    public record ScreenParameters(String screenId, NativeState requiredNativeState, AuthMessages messages) {
+        public ScreenParameters(String screenId, NativeState requiredNativeState) { this(screenId, requiredNativeState, null); }
+    }
     public enum NativeState { @JsonProperty("public") PUBLIC, @JsonProperty("sessionVerified") SESSION_VERIFIED, @JsonProperty("confirmationPending") CONFIRMATION_PENDING }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Stack(String id, StackParameters parameters, List<Component> components, Presentation presentation) implements Component {

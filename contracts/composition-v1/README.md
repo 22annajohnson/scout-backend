@@ -17,7 +17,7 @@ An entitlement in a composition is a presentation decision, never permission for
 | Container | Allowed direct children | Cardinality / placement |
 | --- | --- | --- |
 | Envelope | AuthScreen | Exactly one |
-| AuthScreen | AuthNavigation, AuthIntroduction, AuthNotice, AuthForm, AuthActions, AuthStack | 1–16; body preserves supplied order; only explicit `placement: footer` goes to the pinned action region |
+| AuthScreen | AuthNavigation, AuthIntroduction, AuthNotice, AuthForm, AuthActions, AuthStack | 1–16; body preserves supplied order; only explicit `placement: footer` goes after body content; pinned when the composition fits, scrolling with the whole composition on compact/keyboard overflow |
 | AuthStack | AuthStack, AuthIntroduction, AuthNotice, AuthForm, inline AuthActions | 1–12; recursive vertical layout; `spacing` compact or regular |
 | AuthForm | AuthField, AuthNotice | 2–3; exactly one email and one password field, in either order; optional notice may appear anywhere |
 | All other components | None | Leaves reject a components property |
