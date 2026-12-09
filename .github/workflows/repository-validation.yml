@@ -64,6 +64,19 @@ jobs:
       - name: Test CI guards
         run: python3 -m unittest discover -s .github/tests -v
 
+  contracts:
+    name: Contract source and artifact checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve sources and verify reproducible generated bundles and archive
+        run: python3 scripts/contracts.py --check
+      - name: Test reference and artifact guards
+        run: python3 -m unittest discover -s scripts/tests -v
+
   backend:
     name: Java build and tests
     needs: changes
@@ -107,12 +120,13 @@ jobs:
   required:
     name: Repository validation
     if: always()
-    needs: [changes, docs, config, backend]
+    needs: [changes, docs, config, backend, contracts]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check results
         env:
+          CONTRACTS_RESULT: ${{ needs.contracts.result }}
           BACKEND_REQUIRED: ${{ needs.changes.outputs.backend }}
           BACKEND_RESULT: ${{ needs.backend.result }}
           DETECTION: ${{ needs.changes.result }}
@@ -122,6 +136,7 @@ jobs:
           CONFIG_RESULT: ${{ needs.config.result }}
         run: |
           test "$DETECTION" = success
+          test "$CONTRACTS_RESULT" = success
           check_result() {
             if [ "$1" = true ]; then
               test "$2" = success
