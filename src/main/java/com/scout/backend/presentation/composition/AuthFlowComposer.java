@@ -10,7 +10,7 @@ import static com.scout.backend.presentation.composition.CompositionContext.*;
 public final class AuthFlowComposer {
     public enum ScreenName { CREATE_ACCOUNT, VERIFY_EMAIL }
     public Document compose(ScreenName name, CompositionContext context, String requestId) {
-        if (!context.capabilities().contains(Capability.AUTH_FLOW_V1) && !context.capabilities().contains(Capability.AUTH_FLOW_V2))
+        if (!context.capabilities().contains(Capability.AUTH_RECOVERY_V1) && !context.capabilities().contains(Capability.AUTH_FLOW_V1) && !context.capabilities().contains(Capability.AUTH_FLOW_V2))
             throw new IllegalArgumentException("Unsupported client capability");
         boolean signup = name == ScreenName.CREATE_ACCOUNT;
         List<Components.Component> body = signup ? List.of(

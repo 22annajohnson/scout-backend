@@ -21,7 +21,7 @@ public record CompositionContext(Optional<VerifiedIdentity> identity, Set<Entitl
     }
     public enum Entitlement { CREATE_ACCOUNT, RESUME_ONBOARDING }
     public enum OnboardingState { UNKNOWN, NOT_STARTED, IN_PROGRESS, COMPLETE }
-    public enum Capability { AUTH_V1, AUTH_COMPOSITION_V1, AUTH_COMPOSITION_V2, AUTH_FLOW_V1, AUTH_FLOW_V2 }
+    public enum Capability { AUTH_V1, AUTH_COMPOSITION_V1, AUTH_COMPOSITION_V2, AUTH_FLOW_V1, AUTH_FLOW_V2, AUTH_RECOVERY_V1 }
     public static CompositionContext publicLogin(Capability capability) {
         return new CompositionContext(Optional.empty(), Set.of(Entitlement.CREATE_ACCOUNT),
                 OnboardingState.UNKNOWN, Set.of(capability));

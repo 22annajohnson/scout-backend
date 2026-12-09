@@ -9,7 +9,8 @@ import static com.scout.backend.presentation.composition.CompositionContext.*;
 @Component
 public final class AuthLoginComposer {
     public Document compose(CompositionContext context, String requestId) {
-        boolean flow = context.capabilities().contains(Capability.AUTH_FLOW_V1) || context.capabilities().contains(Capability.AUTH_FLOW_V2);
+        boolean recovery = context.capabilities().contains(Capability.AUTH_RECOVERY_V1);
+        boolean flow = recovery || context.capabilities().contains(Capability.AUTH_FLOW_V1) || context.capabilities().contains(Capability.AUTH_FLOW_V2);
         boolean styled = flow || context.capabilities().contains(Capability.AUTH_COMPOSITION_V2);
         boolean modern = styled || context.capabilities().contains(Capability.AUTH_COMPOSITION_V1);
         if (!modern && !context.capabilities().contains(Capability.AUTH_V1))
@@ -31,7 +32,7 @@ public final class AuthLoginComposer {
                         "Your Scout setup is complete.", Tone.SUCCESS)));
             }
         } else {
-            Form form = signInForm(modern, flow);
+            Form form = signInForm(modern, flow && !recovery);
             children.add(modern ? new Stack("auth.credentials", new StackParameters(Spacing.REGULAR), List.of(form)) : form);
             Button signup = (!modern || context.entitlements().contains(Entitlement.CREATE_ACCOUNT))
                     ? new Button("New here? Create an account", new NavigateAction(Destination.CREATE_ACCOUNT)) : null;
