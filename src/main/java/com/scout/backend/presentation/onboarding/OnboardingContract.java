@@ -27,14 +27,16 @@ public final class OnboardingContract {
         var doc=tree.path("result").path("screen");
         if(!doc.isMissingNode()) {
             var ids=new HashSet<String>();var counts=new HashMap<String,Integer>();
-            walk(doc.path("components").get(0),0,ids,counts);
+            walk(doc.path("components").get(0),1,ids,counts);
             if(counts.getOrDefault("ProfileForm",0)>1 || counts.getOrDefault("OnboardingNavigation",0)>1 || counts.getOrDefault("footer",0)>1)
                 throw new IllegalArgumentException("Duplicate onboarding singleton");
         }
     }
     private void walk(JsonNode node,int depth,Set<String> ids,Map<String,Integer> counts) {
-        if(depth>6 || !ids.add(node.path("id").asText())) throw new IllegalArgumentException("Invalid onboarding tree");
+        if(depth>6 || !ids.add(node.path("id").asText()) || ids.size()>100) throw new IllegalArgumentException("Invalid onboarding tree");
         String item=node.path("item").asText();counts.merge(item,1,Integer::sum);
+        if(item.equals("AuthProgress") && node.path("parameters").path("current").asInt()>node.path("parameters").path("total").asInt())
+            throw new IllegalArgumentException("Invalid onboarding progress");
         if(node.path("parameters").path("placement").asText().equals("footer")) counts.merge("footer",1,Integer::sum);
         if(item.equals("ProfileForm")) {
             var fields=new HashSet<String>();for(var field:node.path("components")) fields.add(field.path("parameters").path("field").asText());

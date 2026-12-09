@@ -69,6 +69,23 @@ class OnboardingComposerTests {
             assertThat(actual).isEqualTo(json.readTree(Files.readString(path)));
         }
     }
+    @Test void semanticTreeLimitsMatchNativeDecoder() throws Exception {
+        var base=json.readTree(Files.readString(Path.of("contracts/onboarding-v1/fixtures/basics.json")));
+        contract.validateResponse(base);
+        var progress=base.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ObjectNode)progress.at("/result/screen/components/0/components/1/parameters")).put("current",5);
+        assertThatThrownBy(()->contract.validateResponse(progress)).hasMessage("Invalid onboarding progress");
+        var deep=base.deepCopy();var root=(com.fasterxml.jackson.databind.node.ObjectNode)deep.at("/result/screen/components/0");
+        var leaf=json.createObjectNode();leaf.put("id","leaf").put("item","Text").put("version",1);leaf.putObject("parameters").put("text","Test").put("role","body");
+        com.fasterxml.jackson.databind.JsonNode nested=leaf;
+        for(int level=0;level<4;level++){var stack=json.createObjectNode();stack.put("id","stack"+level).put("item","AuthStack").put("version",1);stack.putObject("parameters").put("spacing","regular");stack.putArray("components").add(nested);nested=stack;}
+        root.putArray("components").add(nested);contract.validateResponse(deep); // root + four stacks + leaf = six
+        var outer=json.createObjectNode();outer.put("id","outer").put("item","AuthStack").put("version",1);outer.putObject("parameters").put("spacing","regular");outer.putArray("components").add(nested);root.putArray("components").add(outer);
+        assertThatThrownBy(()->contract.validateResponse(deep)).hasMessage("Invalid onboarding tree");
+        var wide=base.deepCopy();var children=((com.fasterxml.jackson.databind.node.ObjectNode)wide.at("/result/screen/components/0")).putArray("components");
+        for(int group=0;group<9;group++){var stack=json.createObjectNode();stack.put("id","group"+group).put("item","AuthStack").put("version",1);stack.putObject("parameters").put("spacing","regular");var leaves=stack.putArray("components");for(int i=0;i<11;i++){var copy=leaf.deepCopy();copy.put("id","leaf"+group+"_"+i);leaves.add(copy);}children.add(stack);}
+        assertThatThrownBy(()->contract.validateResponse(wide)).hasMessage("Invalid onboarding tree");
+    }
     @Test void unknownFieldsAndCredentialPayloadsAreRejected() {
         String valid="{\"idempotencyKey\":\"11111111-1111-4111-8111-111111111111\",\"expectedRevision\":0,\"action\":\"start\",\"values\":{}}";
         assertThat(contract.command(valid).action()).isEqualTo(OnboardingCommand.Action.start);
