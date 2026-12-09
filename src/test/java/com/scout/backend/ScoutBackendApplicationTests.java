@@ -210,15 +210,19 @@ class ScoutBackendApplicationTests {
             Instant.now().plusSeconds(300), otherKey)).statusCode()).isEqualTo(401);
     }
     @Test void signupAndConfirmationRequireNegotiationAndIgnoreClaimedNativeState() throws Exception {
+        for (String capability : new String[]{"auth-flow-v1", "auth-flow-v2"})
         for (String screen : new String[]{"login", "createAccount", "verifyEmail"}) {
             var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v1/screens/auth/" + screen
                     + "?email=untrusted&emailVerified=true&requiredNativeState=sessionVerified"))
-                .header("X-Scout-Capabilities", "auth-flow-v1").header("X-Scout-User-Id", USER).GET().build();
+                .header("X-Scout-Capabilities", capability).header("X-Scout-User-Id", USER).GET().build();
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
             assertThat(response.statusCode()).isEqualTo(200);
             assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
             var tree = new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.body());
-            new com.scout.backend.presentation.ScreenContract().validateAuthFlow(tree);
+            var contract = new com.scout.backend.presentation.ScreenContract();
+            if (capability.equals("auth-flow-v2")) contract.validateAuthMessages(tree);
+            else contract.validateAuthFlow(tree);
+            assertThat(tree.at("/components/0/parameters").has("messages")).isEqualTo(capability.equals("auth-flow-v2"));
             assertThat(response.body()).doesNotContain(USER, "untrusted", "emailVerified");
             assertThat(tree.at("/components/0/parameters/requiredNativeState").asText())
                 .isEqualTo(screen.equals("verifyEmail") ? "confirmationPending" : "public");

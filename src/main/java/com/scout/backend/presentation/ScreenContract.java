@@ -18,6 +18,7 @@ public final class ScreenContract {
     private final JsonSchema compositionSchema;
     private final JsonSchema presentationSchema;
     private final JsonSchema authFlowSchema;
+    private final JsonSchema authMessagesSchema;
     public ScreenContract() throws IOException {
         try (var input = getClass().getResourceAsStream("/contracts/v1/screen.schema.json")) {
             if (input == null) throw new IllegalStateException("Missing screen schema");
@@ -35,14 +36,20 @@ public final class ScreenContract {
             if (input == null) throw new IllegalStateException("Missing auth-flow schema");
             authFlowSchema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
         }
+        try (var input = getClass().getResourceAsStream("/contracts/auth-flow-v2/screen.schema.json")) {
+            if (input == null) throw new IllegalStateException("Missing auth-message schema");
+            authMessagesSchema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
+        }
     }
     public JsonNode serialize(com.scout.backend.presentation.composition.Components.Document document) {
         return mapper.valueToTree(document);
     }
     public void validateComposition(JsonNode screen) { validateComposition(screen, compositionSchema); }
     public void validatePresentation(JsonNode screen) { validateComposition(screen, presentationSchema); }
-    public void validateAuthFlow(JsonNode screen) {
-        validateComposition(screen, authFlowSchema);
+    public void validateAuthFlow(JsonNode screen) { validateAuthFlow(screen, authFlowSchema); }
+    public void validateAuthMessages(JsonNode screen) { validateAuthFlow(screen, authMessagesSchema); }
+    private void validateAuthFlow(JsonNode screen, JsonSchema selectedSchema) {
+        validateComposition(screen, selectedSchema);
         JsonNode root = screen.path("components").get(0);
         String gate = root.path("parameters").path("requiredNativeState").asText();
         JsonNode form = find(root, "AuthForm");
