@@ -14,9 +14,12 @@ public final class OnboardingComposer {
     private static final Presentation CHOICE=new Presentation(null,null,null,null,null,Padding.all(20),8,Alignment.LEADING);
     private static final Presentation FOOTER=new Presentation(null,null,null,null,null,null,8,Alignment.CENTER);
     private static final Presentation CYAN=new Presentation(Color.CYAN,null,null,null,null,null,null,null);
-    public Document compose(OnboardingState state,String requestId) {
+    public Document compose(OnboardingState state,String requestId) { return compose(state,requestId,false); }
+    public Document compose(OnboardingState state,String requestId,boolean feedback) {
         var nodes=new ArrayList<Component>(); int step=state.currentStep();
-        nodes.add(new OnboardingComponents.Navigation("onboarding.navigation",new OnboardingComponents.NavigationParameters("SCOUT",step>0 && step<5,step==0 || step==5?"LET’S PLAY":""),null));
+        nodes.add(new OnboardingComponents.Navigation("onboarding.navigation",feedback ? new OnboardingComponents.NavigationV2Parameters("SCOUT",OnboardingComponents.BrandSize.compact,
+            step>0 && step<5 ? new OnboardingComponents.BackButton("Back",new OnboardingComponents.Submit(Action.back)) : new OnboardingComponents.Caption("LET’S PLAY"))
+            : new OnboardingComponents.NavigationParameters("SCOUT",step>0 && step<5,step==0 || step==5?"LET’S PLAY":""),null));
         if(step>0 && step<5) nodes.add(new Progress("onboarding.progress",new ProgressParameters("QUICK SETUP  /  "+step+" OF 4","Step "+step+" of 4",step,4),null));
         String title,detail;
         switch(step) {
@@ -61,7 +64,16 @@ public final class OnboardingComposer {
                 nodes.add(actions("Sign out",new OnboardingComponents.Native(SIGN_OUT),null,null));
             }
         }
-        return new Document(1,requestId,new Template("onboarding_"+state.stepName(),1),List.of(new OnboardingComponents.Screen("onboarding.screen",new OnboardingComponents.ScreenParameters(state.stepName(),"sessionVerified"),nodes,ROOT)));
+        return new Document(1,requestId,new Template("onboarding_"+state.stepName(),1),List.of(new OnboardingComponents.Screen("onboarding.screen",new OnboardingComponents.ScreenParameters(state.stepName(),"sessionVerified",feedback?messages():null),nodes,ROOT)));
+    }
+    private OnboardingComponents.Messages messages() {
+        return new OnboardingComponents.Messages("Getting your setup ready","Your setup is unavailable",
+            "Your progress will appear here once it is loaded.","Try again","Sign out","Scout","OK","Retry photo",
+            "Photo not saved","Saving your progress","Uploading your photo","Preparing your photo",
+            "Finding your approximate area","Enter your first name and an age between 18 and 150.",
+            "Location is unavailable. You can allow access in Settings or skip this step.",
+            "Choose a photo that can be opened, or try a smaller image.","That didn’t work. Please try again, or skip this optional step.",
+            "Finish uploading your photo before continuing.","Your setup could not be saved. Please try again.");
     }
     private Component text(String id,String text,String role){return new OnboardingComponents.Text("onboarding."+id,new OnboardingComponents.TextParameters(text,role),null);}
     private Component later(){return new Notice("onboarding.later",new NoticeParameters("Your full card can wait.","Bio, level, availability and more photos will come later.",Tone.INFO),PANEL);}

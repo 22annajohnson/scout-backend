@@ -21,11 +21,11 @@ public final class OnboardingController {
     }
     @GetMapping("/v1/onboarding")
     ResponseEntity<String> get(@AuthenticationPrincipal Jwt jwt,@RequestHeader(value="X-Scout-Capabilities",required=false)String capability) {
-        var actor=actor(jwt,capability);return state(repository.read(actor));
+        var actor=actor(jwt,capability);return state(repository.read(actor),capability);
     }
     @PostMapping(value="/v1/onboarding/actions",consumes=MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<String> submit(@AuthenticationPrincipal Jwt jwt,@RequestHeader(value="X-Scout-Capabilities",required=false)String capability,@RequestBody String body) {
-        var actor=actor(jwt,capability);return state(repository.submit(actor,contract.command(body)));
+        var actor=actor(jwt,capability);return state(repository.submit(actor,contract.command(body)),capability);
     }
     @PutMapping(value="/v1/onboarding/photo",consumes=MediaType.IMAGE_JPEG_VALUE)
     ResponseEntity<String> upload(@AuthenticationPrincipal Jwt jwt,@RequestHeader(value="X-Scout-Capabilities",required=false)String capability,
@@ -47,10 +47,14 @@ public final class OnboardingController {
         return ResponseEntity.ok().header("Cache-Control","no-store").header("X-Content-Type-Options","nosniff").contentType(MediaType.IMAGE_JPEG).body(repository.photo(actor,photoId).jpeg());
     }
     private UUID actor(Jwt jwt,String capability) {
-        if(!"onboarding-v1".equals(capability))throw new OnboardingFailure("unsupported_capability");
+        if(!"onboarding-v1".equals(capability) && !"onboarding-v2".equals(capability))throw new OnboardingFailure("unsupported_capability");
         return accounts.requireVerifiedAccount(UUID.fromString(jwt.getSubject()),jwt.getTokenValue());
     }
-    private ResponseEntity<String> state(OnboardingState state){String requestId=UUID.randomUUID().toString();return json(contract.state(state,requestId));}
+    private ResponseEntity<String> state(OnboardingState state,String capability){
+        String requestId=UUID.randomUUID().toString();
+        return ResponseEntity.ok().header("Cache-Control","no-store").contentType(MediaType.APPLICATION_JSON)
+            .body(contract.response(contract.state(state,requestId,capability),capability));
+    }
     private ResponseEntity<String> json(Object body){return ResponseEntity.ok().header("Cache-Control","no-store").contentType(MediaType.APPLICATION_JSON).body(contract.response(body));}
     static byte[] normalize(byte[] input) throws IOException {
         if(input.length<3 || input.length>2097152 || input[0]!=(byte)0xff || input[1]!=(byte)0xd8)throw new IOException("Invalid JPEG");

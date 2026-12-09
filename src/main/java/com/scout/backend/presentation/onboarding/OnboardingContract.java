@@ -8,22 +8,25 @@ import com.scout.backend.presentation.composition.*;
 
 public final class OnboardingContract {
     private final ObjectMapper mapper=new ObjectMapper().enable(com.fasterxml.jackson.core.JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
-    private final JsonSchema response,action;
+    private final JsonSchema response,responseV2,action;
     public OnboardingContract() throws IOException {
-        response=load("response");action=load("action");
+        response=load("onboarding-v1","response");responseV2=load("onboarding-v2","response");action=load("onboarding-v1","action");
     }
-    private JsonSchema load(String name) throws IOException {
-        try(var input=getClass().getResourceAsStream("/contracts/onboarding-v1/"+name+".schema.json")) {
+    private JsonSchema load(String capability,String name) throws IOException {
+        try(var input=getClass().getResourceAsStream("/contracts/"+capability+"/"+name+".schema.json")) {
             if(input==null) throw new IOException("Missing onboarding schema");
             return JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
         }
     }
-    public String response(Object value) {
-        var tree=mapper.valueToTree(value);validateResponse(tree);
+    public String response(Object value) { return response(value,"onboarding-v1"); }
+    public String response(Object value,String capability) {
+        var tree=mapper.valueToTree(value);validateResponse(tree,capability);
         try{return mapper.writeValueAsString(tree);}catch(IOException error){throw new IllegalStateException(error);}
     }
-    public void validateResponse(JsonNode tree) {
-        if(!response.validate(tree).isEmpty()) throw new IllegalArgumentException("Invalid onboarding response");
+    public void validateResponse(JsonNode tree) { validateResponse(tree,"onboarding-v1"); }
+    public void validateResponse(JsonNode tree,String capability) {
+        JsonSchema schema=switch(capability){case "onboarding-v1" -> response;case "onboarding-v2" -> responseV2;default -> throw new IllegalArgumentException("Unsupported onboarding capability");};
+        if(!schema.validate(tree).isEmpty()) throw new IllegalArgumentException("Invalid onboarding response");
         var doc=tree.path("result").path("screen");
         if(!doc.isMissingNode()) {
             var ids=new HashSet<String>();var counts=new HashMap<String,Integer>();
@@ -64,13 +67,15 @@ public final class OnboardingContract {
         } catch(IOException | IllegalArgumentException error) { throw new OnboardingFailure("invalid_input"); }
     }
     private String text(JsonNode node,String field){return node.has(field)?node.path(field).asText():null;}
-    public Map<String,Object> state(OnboardingState state,String requestId) {
+    public Map<String,Object> state(OnboardingState state,String requestId) {return state(state,requestId,"onboarding-v1");}
+    public Map<String,Object> state(OnboardingState state,String requestId,String capability) {
+        if(!Set.of("onboarding-v1","onboarding-v2").contains(capability))throw new IllegalArgumentException("Unsupported onboarding capability");
         var result=new LinkedHashMap<String,Object>();
         result.put("userId",state.userId());result.put("revision",state.revision());result.put("currentStep",state.stepName());
         result.put("reachedStep",new String[]{"welcome","basics","location","sport","photo","ready"}[state.reachedStep()]);result.put("completed",state.completed());
         result.put("firstName",state.firstName());result.put("age",state.age());result.put("sportId",state.sportId());
         result.put("locationStatus",state.locationStatus());result.put("latitude",state.latitude());result.put("longitude",state.longitude());
-        result.put("photoStatus",state.photoStatus());result.put("photoId",state.photoId());result.put("screen",new OnboardingComposer().compose(state,requestId));
+        result.put("photoStatus",state.photoStatus());result.put("photoId",state.photoId());result.put("screen",new OnboardingComposer().compose(state,requestId,"onboarding-v2".equals(capability)));
         return Map.of("version",1,"requestId",requestId,"result",result);
     }
 }

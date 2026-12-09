@@ -9,10 +9,26 @@ public final class OnboardingComponents {
     private OnboardingComponents() {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Screen(String id,ScreenParameters parameters,List<Component> components,Presentation presentation) implements Component { public String item(){return "OnboardingScreen";} }
-    public record ScreenParameters(String screenId,String requiredNativeState) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Navigation(String id,NavigationParameters parameters,Presentation presentation) implements Component { public String item(){return "OnboardingNavigation";} }
-    public record NavigationParameters(String brand,boolean back,String caption) {}
+    public record ScreenParameters(String screenId,String requiredNativeState,Messages messages) {
+        public ScreenParameters(String screenId,String requiredNativeState){this(screenId,requiredNativeState,null);}
+    }
+    public record Messages(String loading,String unavailableTitle,String unavailableDetail,String retry,String signOut,
+            String alertTitle,String dismiss,String retryPhoto,String pendingPhoto,String saving,String uploading,
+            String preparingPhoto,String locating,String basicsInvalid,String locationDenied,String photoInvalid,
+            String deviceFailed,String uploadPending,String requestFailed) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Navigation(String id,NavigationOptions parameters,Presentation presentation) implements Component { public String item(){return "OnboardingNavigation";} }
+    public sealed interface NavigationOptions permits NavigationParameters,NavigationV2Parameters {}
+    public record NavigationParameters(String brand,boolean back,String caption) implements NavigationOptions {}
+    public enum BrandSize { compact,regular }
+    public record NavigationV2Parameters(String brand,BrandSize brandSize,Trailing trailing) implements NavigationOptions {}
+    public sealed interface Trailing permits Caption,BackButton {}
+    public record Caption(String text) implements Trailing { @com.fasterxml.jackson.annotation.JsonProperty("kind") public String kind(){return "caption";} }
+    public record BackButton(String accessibilityLabel,Submit action) implements Trailing {
+        @com.fasterxml.jackson.annotation.JsonProperty("kind") public String kind(){return "button";}
+        @com.fasterxml.jackson.annotation.JsonProperty("icon") public String icon(){return "back";}
+    }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Form(String id,FormParameters parameters,List<Component> components,Presentation presentation) implements Component { public String item(){return "ProfileForm";} }
     public record FormParameters(String mode) {}
