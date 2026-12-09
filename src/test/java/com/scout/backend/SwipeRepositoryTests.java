@@ -29,15 +29,16 @@ class SwipeRepositoryTests {
                     }
                 };
                 var repo=new JdbcSwipeRepository(restricted);
-                UUID alice=UUID.randomUUID(),bob=UUID.randomUUID(),target=UUID.randomUUID(),hidden=UUID.randomUUID();
-                starter(c,alice);starter(c,bob);starter(c,target);starter(c,hidden);
-                publish(c,alice,true,true);publish(c,target,true,true);publish(c,hidden,false,true);
+                UUID alice=UUID.randomUUID(),bob=UUID.randomUUID(),target=UUID.randomUUID(),hidden=UUID.randomUUID(),noPhoto=UUID.randomUUID();
+                starter(c,alice);starter(c,bob);starter(c,target);starter(c,hidden);starter(c,noPhoto);
+                publish(c,alice,true,true);publish(c,target,true,true);publish(c,hidden,false,true);publish(c,noPhoto,true,false);
                 assertThatThrownBy(()->repo.candidates(UUID.randomUUID())).hasMessage("onboarding_required");
                 assertThat(repo.candidates(alice)).extracting(Candidate::id).containsExactly(target);
                 assertThat(repo.candidates(bob)).extracting(Candidate::id).containsExactlyInAnyOrder(alice,target);
                 assertThat(repo.photo(alice,target,target)).containsExactly((byte)1,(byte)2,(byte)3);
                 assertThatThrownBy(()->repo.photo(alice,hidden,hidden)).hasMessage("photo_not_found");
                 assertThatThrownBy(()->repo.photo(alice,alice,alice)).hasMessage("photo_not_found");
+                assertThatThrownBy(()->repo.submit(alice,new Command(UUID.randomUUID(),noPhoto,Decision.like))).hasMessage("candidate_unavailable");
                 var like=new Command(UUID.randomUUID(),target,Decision.like);
                 assertThat(repo.submit(alice,like)).isEqualTo(Receipt.saved(alice,like));
                 assertThat(repo.submit(alice,like)).isEqualTo(Receipt.saved(alice,like));
