@@ -49,6 +49,23 @@ class SwipeRepositoryTests {
                 assertThatThrownBy(()->repo.submit(alice,new Command(like.idempotencyKey(),target,Decision.pass))).hasMessage("idempotency_conflict");
                 assertThatThrownBy(()->repo.submit(alice,new Command(UUID.randomUUID(),target,Decision.pass))).hasMessage("already_actioned");
                 var same=new Command(UUID.randomUUID(),target,Decision.like);assertThat(repo.submit(alice,same)).isEqualTo(Receipt.saved(alice,same));
+                UUID concurrentActor=UUID.randomUUID();starter(c,concurrentActor);
+                var concurrent=new Command(UUID.randomUUID(),target,Decision.like);
+                try(var executor=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+                    var gate=new java.util.concurrent.CountDownLatch(1);
+                    var calls=new ArrayList<java.util.concurrent.Future<Receipt>>();
+                    for(int i=0;i<2;i++) calls.add(executor.submit(()->{
+                        gate.await();
+                        try { return repo.submit(concurrentActor,concurrent); }
+                        catch(com.scout.backend.domain.swipe.SwipeFailure retryable) {
+                            assertThat(retryable.code()).isEqualTo("storage_unavailable");
+                            return repo.submit(concurrentActor,concurrent);
+                        }
+                    }));
+                    gate.countDown();
+                    for(var call:calls) assertThat(call.get(10,java.util.concurrent.TimeUnit.SECONDS)).isEqualTo(Receipt.saved(concurrentActor,concurrent));
+                }
+                try(var rows=c.createStatement().executeQuery("SELECT count(*) FROM app.swipe_action WHERE user_id='"+concurrentActor+"'")) { rows.next();assertThat(rows.getInt(1)).isEqualTo(1); }
                 c.createStatement().execute("UPDATE app.swipe_profile SET active=false WHERE candidate_id='"+target+"'");
                 assertThat(repo.submit(alice,like)).isEqualTo(Receipt.saved(alice,like));
                 assertThatThrownBy(()->repo.submit(bob,new Command(UUID.randomUUID(),target,Decision.pass))).hasMessage("candidate_unavailable");
