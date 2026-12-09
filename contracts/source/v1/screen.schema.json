@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:scout:screen:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "auth_login"
+        },
+        "revision": {
+          "const": 1
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ]
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/screen"
+        }
+      ],
+      "items": false
+    }
+  },
+  "required": [
+    "version",
+    "requestId",
+    "template",
+    "components"
+  ],
+  "$defs": {
+    "action": {
+      "$ref": "../shared/definitions.schema.json#/$defs/action__composition_v1"
+    },
+    "button": {
+      "$ref": "../shared/definitions.schema.json#/$defs/button__composition_v1"
+    },
+    "navigation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/navigation__composition_v1"
+    },
+    "introduction": {
+      "$ref": "../shared/definitions.schema.json#/$defs/introduction__composition_v1"
+    },
+    "email": {
+      "$ref": "../shared/definitions.schema.json#/$defs/email__v1"
+    },
+    "password": {
+      "$ref": "../shared/definitions.schema.json#/$defs/password__v1"
+    },
+    "form": {
+      "$ref": "../shared/definitions.schema.json#/$defs/form__v1"
+    },
+    "actions": {
+      "$ref": "../shared/definitions.schema.json#/$defs/actions__v1"
+    },
+    "screen": {
+      "$ref": "../shared/definitions.schema.json#/$defs/screen__v1"
+    }
+  }
+}

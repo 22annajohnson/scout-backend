@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "source": "contracts/auth-flow-v1/fixtures/create-account.json",
+      "local": "Resources/AuthFlowFixtures/auth-flow-create-account.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/auth-flow-v1/fixtures/invalid/confirmation-gate-bypass.json",
+      "local": "Resources/AuthFlowFixtures/auth-flow-invalid-confirmation-gate-bypass.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/auth-flow-v1/screen.schema.json",
+      "local": "Resources/AuthFlowFixtures/auth-flow-screen.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/auth-flow-v2/fixtures/create-account.json",
+      "local": "Resources/AuthMessageFixtures/auth-messages-create-account.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/auth-flow-v2/screen.schema.json",
+      "local": "Resources/AuthMessageFixtures/auth-messages-screen.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/auth-recovery-v1/fixtures/invalid/public-password-update.json",
+      "local": "Resources/RecoveryFixtures/recovery-invalid-public-password-update.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/auth-recovery-v1/fixtures/new-password.json",
+      "local": "Resources/RecoveryFixtures/recovery-new-password.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/auth-recovery-v1/screen.schema.json",
+      "local": "Resources/RecoveryFixtures/recovery-screen.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/composition-v1/fixtures/alternate-layout.json",
+      "local": "Resources/CompositionFixtures/composition-alternate-layout.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/composition-v1/fixtures/invalid/nested-footer.json",
+      "local": "Resources/CompositionFixtures/composition-invalid-nested-footer.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/composition-v1/screen.schema.json",
+      "local": "Resources/CompositionFixtures/composition-screen.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/composition-v2/fixtures/alternate.json",
+      "local": "Resources/PresentationFixtures/presentation-alternate.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/composition-v2/fixtures/default.json",
+      "local": "Resources/PresentationFixtures/presentation-default.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/composition-v2/fixtures/invalid/unknown-token.json",
+      "local": "Resources/PresentationFixtures/presentation-invalid-unknown-token.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/composition-v2/screen.schema.json",
+      "local": "Resources/PresentationFixtures/presentation-screen.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/onboarding-v1/action.schema.json",
+      "local": "Resources/OnboardingFixtures/onboarding-action.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/onboarding-v1/fixtures/basics.json",
+      "local": "Resources/OnboardingFixtures/onboarding-basics.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/onboarding-v1/fixtures/saved-photo.json",
+      "local": "Resources/OnboardingFixtures/onboarding-saved-photo.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/onboarding-v1/fixtures/sport-choice.json",
+      "local": "Resources/OnboardingFixtures/onboarding-sport-choice.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/onboarding-v1/response.schema.json",
+      "local": "Resources/OnboardingFixtures/onboarding-response.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/onboarding-v2/fixtures/basics.json",
+      "local": "Resources/OnboardingFixtures/onboarding-v2-basics.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/onboarding-v2/response.schema.json",
+      "local": "Resources/OnboardingFixtures/onboarding-v2-response.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/v1/fixtures/auth-login.json",
+      "local": "Resources/ContractFixtures/auth-login.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/v1/fixtures/invalid/credential-value.json",
+      "local": "Resources/ContractFixtures/invalid/credential-value.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/v1/fixtures/invalid/unknown-component.json",
+      "local": "Resources/ContractFixtures/invalid/unknown-component.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/v1/fixtures/invalid/unsafe-navigation.json",
+      "local": "Resources/ContractFixtures/invalid/unsafe-navigation.json",
+      "kind": "fixture",
+      "mobileBundle": true
+    },
+    {
+      "source": "contracts/v1/fixtures/session.json",
+      "local": "Resources/ContractFixtures/session.json",
+      "kind": "fixture",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/v1/screen.schema.json",
+      "local": "Resources/ContractFixtures/screen.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/v1/session.schema.json",
+      "local": "Resources/ContractFixtures/session.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    }
+  ]
+}

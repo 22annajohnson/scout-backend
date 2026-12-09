@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scoutsports.app/contracts/onboarding-v2/response.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "result": {
+          "$ref": "#/$defs/state"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "result"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "userId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "photoId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "userId",
+            "photoId",
+            "revision"
+          ]
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "result"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "error": {
+          "$ref": "#/$defs/error"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "error"
+      ]
+    }
+  ],
+  "$defs": {
+    "action": {
+      "$ref": "../shared/definitions.schema.json#/$defs/action__onboarding_v1"
+    },
+    "button": {
+      "$ref": "../shared/definitions.schema.json#/$defs/button__onboarding_v1"
+    },
+    "navigation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/navigation__onboarding_v2"
+    },
+    "introduction": {
+      "$ref": "../shared/definitions.schema.json#/$defs/introduction__onboarding_v1"
+    },
+    "form": {
+      "$ref": "../shared/definitions.schema.json#/$defs/form__onboarding_v1"
+    },
+    "actions": {
+      "$ref": "../shared/definitions.schema.json#/$defs/actions__onboarding_v1"
+    },
+    "screen": {
+      "$ref": "../shared/definitions.schema.json#/$defs/screen__onboarding_v2"
+    },
+    "notice": {
+      "$ref": "../shared/definitions.schema.json#/$defs/notice__auth_flow_v1"
+    },
+    "inlineActions": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inlineActions__onboarding_v1"
+    },
+    "stack": {
+      "$ref": "../shared/definitions.schema.json#/$defs/stack__onboarding_v1"
+    },
+    "padding": {
+      "$ref": "../shared/definitions.schema.json#/$defs/padding"
+    },
+    "progress": {
+      "$ref": "../shared/definitions.schema.json#/$defs/progress"
+    },
+    "screenPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/screenPresentation"
+    },
+    "stackPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/stackPresentation__onboarding_v1"
+    },
+    "navigationPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/navigationPresentation__onboarding_v2"
+    },
+    "introductionPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/introductionPresentation"
+    },
+    "noticePresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/noticePresentation"
+    },
+    "formPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/formPresentation"
+    },
+    "emailPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/emailPresentation"
+    },
+    "actionsPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/actionsPresentation"
+    },
+    "progressPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/progressPresentation"
+    },
+    "buttonPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/buttonPresentation"
+    },
+    "field": {
+      "$ref": "../shared/definitions.schema.json#/$defs/field"
+    },
+    "choice": {
+      "$ref": "../shared/definitions.schema.json#/$defs/choice"
+    },
+    "photo": {
+      "$ref": "../shared/definitions.schema.json#/$defs/photo"
+    },
+    "text": {
+      "$ref": "../shared/definitions.schema.json#/$defs/text"
+    },
+    "document": {
+      "$ref": "../shared/definitions.schema.json#/$defs/document__onboarding_v2"
+    },
+    "state": {
+      "$ref": "../shared/definitions.schema.json#/$defs/state__onboarding_v2"
+    },
+    "error": {
+      "$ref": "../shared/definitions.schema.json#/$defs/error"
+    },
+    "messages": {
+      "$ref": "../shared/definitions.schema.json#/$defs/messages"
+    }
+  }
+}
