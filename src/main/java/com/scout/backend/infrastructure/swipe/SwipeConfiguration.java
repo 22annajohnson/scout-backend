@@ -15,8 +15,8 @@ public class SwipeConfiguration {
         if (dataSource != null) {
             String secret = environment.getProperty("SUPABASE_STORAGE_SECRET_KEY", "");
             SwipePhotoObjects objects = secret.isBlank() ? SwipePhotoObjects.unavailable()
-                : new SupabaseSwipePhotoObjects(environment.getRequiredProperty("SUPABASE_URL"),
-                    environment.getProperty("SWIPE_PHOTO_BUCKET", "scout-development-photos"), secret);
+                : new CachedSwipePhotoObjects(new SupabaseSwipePhotoObjects(environment.getRequiredProperty("SUPABASE_URL"),
+                    environment.getProperty("SWIPE_PHOTO_BUCKET", "scout-development-photos"), secret));
             return new JdbcSwipeRepository(dataSource, objects);
         }
         return new SwipeRepository() {

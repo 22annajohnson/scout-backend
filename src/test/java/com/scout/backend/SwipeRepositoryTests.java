@@ -45,10 +45,10 @@ class SwipeRepositoryTests {
                 // Storage is consulted only after actor-scoped metadata authorization; legacy bytes still work.
                 String hash="a".repeat(64),key="development/"+hash+".jpg";
                 var objectReads=new java.util.concurrent.atomic.AtomicInteger();
-                var stored=new JdbcSwipeRepository(restricted,(object,sha,size)->{
+                var stored=new JdbcSwipeRepository(restricted,new com.scout.backend.infrastructure.swipe.CachedSwipePhotoObjects((object,sha,size)->{
                     objectReads.incrementAndGet();assertThat(object).isEqualTo(key);assertThat(sha).isEqualTo(hash);
                     assertThat(size).isEqualTo(6);return new byte[]{(byte)255,(byte)216,1,2,(byte)255,(byte)217};
-                });
+                }));
                 assertThatThrownBy(()->c.createStatement().execute("UPDATE app.swipe_photo SET jpeg=NULL WHERE candidate_id='"+target+"'"))
                     .isInstanceOf(SQLException.class);
                 c.createStatement().execute("UPDATE app.swipe_photo SET jpeg=NULL,object_key='"+key+"',object_sha256='"+hash+"',object_bytes=6 WHERE candidate_id='"+target+"'");
@@ -56,12 +56,17 @@ class SwipeRepositoryTests {
                 assertThat(objectReads.get()).isZero(); // Real/private profiles are outside this development-only migration.
                 c.createStatement().execute("UPDATE app.swipe_profile SET development_profile=true WHERE candidate_id='"+target+"'");
                 assertThat(stored.photo(alice,target,target)).hasSize(6);
+                assertThat(stored.photo(bob,target,target)).hasSize(6);
                 assertThat(objectReads.get()).isEqualTo(1);
                 assertThatThrownBy(()->stored.photo(UUID.randomUUID(),target,target)).hasMessage("onboarding_required");
                 assertThatThrownBy(()->stored.photo(alice,hidden,target)).hasMessage("photo_not_found");
                 assertThatThrownBy(()->stored.photo(target,target,target)).hasMessage("photo_not_found");
                 assertThat(objectReads.get()).isEqualTo(1);
                 assertThatThrownBy(()->repo.photo(alice,target,target)).hasMessage("storage_unavailable");
+                c.createStatement().execute("UPDATE app.swipe_profile SET active=false WHERE candidate_id='"+target+"'");
+                assertThatThrownBy(()->stored.photo(alice,target,target)).hasMessage("photo_not_found");
+                assertThat(objectReads.get()).isEqualTo(1); // Warm shared bytes never bypass fresh authorization.
+                c.createStatement().execute("UPDATE app.swipe_profile SET active=true WHERE candidate_id='"+target+"'");
                 c.createStatement().execute("UPDATE app.swipe_photo SET jpeg=decode('010203','hex'),object_key=NULL,object_sha256=NULL,object_bytes=NULL WHERE candidate_id='"+target+"'");
                 assertThatThrownBy(()->repo.submit(alice,new Command(UUID.randomUUID(),noPhoto,Decision.like))).hasMessage("candidate_unavailable");
                 var like=new Command(UUID.randomUUID(),target,Decision.like);
