@@ -62,3 +62,7 @@ artwork at width100; actions allow only native `swipe.keepSwiping`. Current-play
 photo comes from authenticated native onboarding state with the approved fallback.
 No messaging action or promise is included until chat exists. The shared deck
 example includes this tree; reordered/invalid/gating cases are code mutations.
+Match stacks with `leadingIcon:play` default to the bundled 24pt Play icon beside
+ordered text and the native panel surface; explicit background overrides it.
+Other stacks default clear. MatchActions defaults to the outlined Keep swiping
+button, with explicit button presentation taking precedence.

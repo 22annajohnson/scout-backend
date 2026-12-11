@@ -1,6 +1,34 @@
 {
-  "version" : 1,
+  "requestId" : "swipe-example",
   "result" : {
+    "userId" : "10000000-0000-4000-8000-000000000001",
+    "messages" : {
+      "loadFailed" : "Players could not be loaded. Please try again.",
+      "matchPending" : "They liked you too. Confirming your match…",
+      "keepSwiping" : "Keep swiping",
+      "retryPending" : "Retry unsaved choices",
+      "matchConfirmed" : "It’s a match!",
+      "emptyDetail" : "There are no more eligible players right now. Check back later.",
+      "emptyTitle" : "You’re all caught up",
+      "pass" : "Pass",
+      "pendingSaves" : "Your choices are saving in the background.",
+      "nextPhoto" : "Next photo",
+      "photoUnavailable" : "Photo unavailable",
+      "hint" : "Tap photos to browse. Scroll for details. Swipe left to pass or right to like.",
+      "discardPending" : "Discard unsaved choice",
+      "matchFailed" : "Your match could not be confirmed. Please retry your choice.",
+      "likeFeedback" : "LIKE",
+      "like" : "Like",
+      "actionFailed" : "Your choice could not be saved. You can retry it.",
+      "boostUnavailable" : "Boost is not available yet.",
+      "queueStorageFailed" : "Your choice could not be kept safely on this device. Please try again.",
+      "loading" : "Finding players…",
+      "saving" : "Saving your choice…",
+      "previousPhoto" : "Previous photo",
+      "passFeedback" : "PASS",
+      "title" : "Find your next game",
+      "retry" : "Try again"
+    },
     "candidates" : [ {
       "screen" : {
         "version" : 1,
@@ -85,6 +113,8 @@
           "version" : 1
         } ]
       },
+      "incomingLike" : false,
+      "candidateId" : "20000000-0000-4000-8000-000000000001",
       "matchPresentation" : {
         "version" : 1,
         "requestId" : "swipe-example",
@@ -197,7 +227,6 @@
               "version" : 1
             } ],
             "presentation" : {
-              "background" : "surface.elevated",
               "padding" : {
                 "top" : 16,
                 "trailing" : 16,
@@ -235,38 +264,8 @@
           "item" : "MatchScreen",
           "version" : 1
         } ]
-      },
-      "candidateId" : "20000000-0000-4000-8000-000000000001",
-      "incomingLike" : false
-    } ],
-    "messages" : {
-      "matchConfirmed" : "It’s a match!",
-      "retryPending" : "Retry unsaved choices",
-      "keepSwiping" : "Keep swiping",
-      "matchPending" : "They liked you too. Confirming your match…",
-      "loadFailed" : "Players could not be loaded. Please try again.",
-      "retry" : "Try again",
-      "title" : "Find your next game",
-      "passFeedback" : "PASS",
-      "previousPhoto" : "Previous photo",
-      "saving" : "Saving your choice…",
-      "loading" : "Finding players…",
-      "queueStorageFailed" : "Your choice could not be kept safely on this device. Please try again.",
-      "boostUnavailable" : "Boost is not available yet.",
-      "actionFailed" : "Your choice could not be saved. You can retry it.",
-      "like" : "Like",
-      "likeFeedback" : "LIKE",
-      "matchFailed" : "Your match could not be confirmed. Please retry your choice.",
-      "discardPending" : "Discard unsaved choice",
-      "hint" : "Tap photos to browse. Scroll for details. Swipe left to pass or right to like.",
-      "photoUnavailable" : "Photo unavailable",
-      "nextPhoto" : "Next photo",
-      "pendingSaves" : "Your choices are saving in the background.",
-      "pass" : "Pass",
-      "emptyTitle" : "You’re all caught up",
-      "emptyDetail" : "There are no more eligible players right now. Check back later."
-    },
-    "userId" : "10000000-0000-4000-8000-000000000001"
+      }
+    } ]
   },
-  "requestId" : "swipe-example"
+  "version" : 1
 }

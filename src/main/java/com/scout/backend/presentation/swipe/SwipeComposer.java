@@ -60,7 +60,7 @@ public final class SwipeComposer {
         var shared = new SwipeComponents.Stack("match.sport", new StackParameters("compact", "play"), List.of(
             new Text("match.sport.title", new TextParameters(candidate.sportLabel() + ", anyone?", "headline"), null),
             new Text("match.sport.detail", new TextParameters("You both want to play " + candidate.sportLabel() + ".", "body"), null)),
-            new Presentation(null,null,null,Color.ELEVATED,null,Padding.all(16),3,null));
+            new Presentation(null,null,null,null,null,Padding.all(16),3,null));
         var root = new MatchScreen("match.screen", new MatchScreenParameters(candidate.id(), "matchConfirmed"), List.of(
             new MatchHeader("match.header", new MatchHeaderParameters("SCOUT", "white",100,new Close("Close match",keep)), null),
             heading,
