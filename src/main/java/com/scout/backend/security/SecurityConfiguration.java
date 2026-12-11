@@ -58,8 +58,8 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.GET, "/v1/screens/auth/login",
                     "/v1/screens/auth/createAccount", "/v1/screens/auth/verifyEmail", "/v1/screens/auth/forgotPassword", "/v1/screens/auth/resetRequested",
                     "/v1/screens/auth/newPassword", "/v1/screens/auth/passwordUpdated", "/v1/screens/auth/recoveryExpired").permitAll()
-                .requestMatchers(HttpMethod.GET, "/v1/session", "/v1/me", "/v1/onboarding", "/v1/onboarding/photo/*").authenticated()
-                .requestMatchers(HttpMethod.POST, "/v1/onboarding/actions").authenticated()
+                .requestMatchers(HttpMethod.GET, "/v1/session", "/v1/me", "/v1/onboarding", "/v1/onboarding/photo/*", "/v1/swipe/candidates", "/v1/swipe/candidates/*/photos/*").authenticated()
+                .requestMatchers(HttpMethod.POST, "/v1/onboarding/actions", "/v1/swipe/actions").authenticated()
                 .requestMatchers(HttpMethod.PUT, "/v1/onboarding/photo").authenticated()
                 .anyRequest().denyAll())
             .oauth2ResourceServer(resource -> resource.jwt(Customizer.withDefaults()))

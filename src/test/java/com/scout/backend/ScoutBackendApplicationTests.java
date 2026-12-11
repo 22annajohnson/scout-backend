@@ -78,6 +78,26 @@ class ScoutBackendApplicationTests {
         if (token != null) request.header("Authorization", "Bearer " + token);
         return client.send(request.GET().build(), HttpResponse.BodyHandlers.ofString());
     }
+    @Test void swipeRequiresVerifiedAccountCapabilityAndStorage() throws Exception {
+        for (String path : java.util.List.of("/v1/swipe/candidates", "/v1/swipe/candidates/20000000-0000-4000-8000-000000000001/photos/30000000-0000-4000-8000-000000000001")) {
+            assertThat(get(path, null).statusCode()).isEqualTo(401);
+            var builder = HttpRequest.newBuilder(URI.create("http://localhost:"+port+path))
+                .header("Authorization","Bearer "+validToken()).header("X-Scout-Capabilities","swipe-v1");
+            assertThat(client.send(builder.GET().build(),HttpResponse.BodyHandlers.ofString()).body()).contains("storage_unavailable");
+        }
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/v1/swipe/actions"))
+            .header("Content-Type","application/json").header("X-Scout-Capabilities","swipe-v1")
+            .POST(HttpRequest.BodyPublishers.ofString("{}"));
+        assertThat(client.send(request.build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(401);
+        request.header("Authorization","Bearer "+validToken());
+        assertThat(client.send(request.build(),HttpResponse.BodyHandlers.ofString()).body()).contains("invalid_input");
+        String original = providerBody;
+        try {
+            providerBody = original.replace(USER,"235317d9-9a65-40e5-8f4d-d0032d38a7b1");
+            assertThat(client.send(request.build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(401);
+        } finally { providerBody = original; }
+        assertThat(get("/v1/swipe/candidates",validToken()).statusCode()).isEqualTo(426);
+    }
     @Test void onboardingRequiresCurrentVerifiedAccountAndConfiguredStorage() throws Exception {
         assertThat(get("/v1/onboarding",null).statusCode()).isEqualTo(401);
         for(String capability:java.util.List.of("onboarding-v1","onboarding-v2")) {

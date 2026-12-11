@@ -1,0 +1,271 @@
+{
+  "requestId" : "swipe-example",
+  "result" : {
+    "userId" : "10000000-0000-4000-8000-000000000001",
+    "messages" : {
+      "loadFailed" : "Players could not be loaded. Please try again.",
+      "matchPending" : "They liked you too. Confirming your match…",
+      "keepSwiping" : "Keep swiping",
+      "retryPending" : "Retry unsaved choices",
+      "matchConfirmed" : "It’s a match!",
+      "emptyDetail" : "There are no more eligible players right now. Check back later.",
+      "emptyTitle" : "You’re all caught up",
+      "pass" : "Pass",
+      "pendingSaves" : "Your choices are saving in the background.",
+      "nextPhoto" : "Next photo",
+      "photoUnavailable" : "Photo unavailable",
+      "hint" : "Tap photos to browse. Scroll for details. Swipe left to pass or right to like.",
+      "discardPending" : "Discard unsaved choice",
+      "matchFailed" : "Your match could not be confirmed. Please retry your choice.",
+      "likeFeedback" : "LIKE",
+      "like" : "Like",
+      "actionFailed" : "Your choice could not be saved. You can retry it.",
+      "boostUnavailable" : "Boost is not available yet.",
+      "queueStorageFailed" : "Your choice could not be kept safely on this device. Please try again.",
+      "loading" : "Finding players…",
+      "saving" : "Saving your choice…",
+      "previousPhoto" : "Previous photo",
+      "passFeedback" : "PASS",
+      "title" : "Find your next game",
+      "retry" : "Try again"
+    },
+    "candidates" : [ {
+      "screen" : {
+        "version" : 1,
+        "requestId" : "swipe-example",
+        "template" : {
+          "id" : "swipe.profile",
+          "revision" : 1
+        },
+        "components" : [ {
+          "id" : "profile.card",
+          "parameters" : {
+            "candidateId" : "20000000-0000-4000-8000-000000000001",
+            "requiredNativeState" : "sessionVerified",
+            "developmentProfile" : true,
+            "passAction" : {
+              "kind" : "submit",
+              "operation" : "pass"
+            },
+            "likeAction" : {
+              "kind" : "submit",
+              "operation" : "like"
+            }
+          },
+          "components" : [ {
+            "id" : "profile.photos",
+            "parameters" : {
+              "photos" : [ {
+                "id" : "30000000-0000-4000-8000-000000000001",
+                "accessibilityLabel" : "Alex’s first profile photo"
+              } ]
+            },
+            "components" : [ {
+              "id" : "profile.identity",
+              "parameters" : {
+                "name" : "Alex",
+                "age" : 28,
+                "introduction" : "Looking for friendly games.",
+                "sportLabel" : "Pickleball"
+              },
+              "item" : "ProfileIdentity",
+              "version" : 1
+            } ],
+            "item" : "PhotoGallery",
+            "version" : 1
+          }, {
+            "id" : "profile.body",
+            "parameters" : {
+              "spacing" : "regular"
+            },
+            "components" : [ {
+              "id" : "profile.vibe",
+              "parameters" : {
+                "eyebrow" : "YOUR MATCH VIBE",
+                "title" : "A new player to discover",
+                "detail" : "Player feedback is not available yet.",
+                "traits" : [ ]
+              },
+              "item" : "MatchVibe",
+              "version" : 1
+            }, {
+              "id" : "profile.development",
+              "parameters" : {
+                "text" : "Fictional development profile — for testing Scout only.",
+                "role" : "caption"
+              },
+              "item" : "Text",
+              "version" : 1
+            } ],
+            "presentation" : {
+              "padding" : {
+                "top" : 24,
+                "trailing" : 24,
+                "bottom" : 24,
+                "leading" : 24
+              },
+              "spacing" : 24
+            },
+            "item" : "Stack",
+            "version" : 1
+          } ],
+          "item" : "SwipeCard",
+          "version" : 1
+        } ]
+      },
+      "incomingLike" : false,
+      "candidateId" : "20000000-0000-4000-8000-000000000001",
+      "matchPresentation" : {
+        "version" : 1,
+        "requestId" : "swipe-example",
+        "template" : {
+          "id" : "swipe.match",
+          "revision" : 1
+        },
+        "components" : [ {
+          "id" : "match.screen",
+          "parameters" : {
+            "candidateId" : "20000000-0000-4000-8000-000000000001",
+            "requiredNativeState" : "matchConfirmed"
+          },
+          "components" : [ {
+            "id" : "match.header",
+            "parameters" : {
+              "brand" : "SCOUT",
+              "variant" : "white",
+              "width" : 100,
+              "close" : {
+                "label" : "Close match",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "swipe.keepSwiping"
+                }
+              }
+            },
+            "item" : "MatchHeader",
+            "version" : 1
+          }, {
+            "id" : "match.heading",
+            "parameters" : {
+              "spacing" : "compact"
+            },
+            "components" : [ {
+              "id" : "match.eyebrow",
+              "parameters" : {
+                "text" : "IT’S MUTUAL",
+                "role" : "label"
+              },
+              "presentation" : {
+                "foreground" : "accent.mint",
+                "alignment" : "center"
+              },
+              "item" : "Text",
+              "version" : 1
+            }, {
+              "id" : "match.title",
+              "parameters" : {
+                "text" : "You’re a match.",
+                "role" : "display"
+              },
+              "presentation" : {
+                "spacing" : 10,
+                "alignment" : "center"
+              },
+              "item" : "Text",
+              "version" : 1
+            }, {
+              "id" : "match.detail",
+              "parameters" : {
+                "text" : "You and Alex both want to play.",
+                "role" : "body"
+              },
+              "presentation" : {
+                "foreground" : "text.secondary",
+                "alignment" : "center"
+              },
+              "item" : "Text",
+              "version" : 1
+            } ],
+            "presentation" : {
+              "spacing" : 10,
+              "alignment" : "center"
+            },
+            "item" : "Stack",
+            "version" : 1
+          }, {
+            "id" : "match.portraits",
+            "parameters" : {
+              "currentPlayerLabel" : "You",
+              "currentPlayerStatus" : "READY TO PLAY",
+              "candidateName" : "Alex",
+              "candidateSportLabel" : "Pickleball",
+              "candidatePhotoId" : "30000000-0000-4000-8000-000000000001"
+            },
+            "item" : "MatchPortraits",
+            "version" : 1
+          }, {
+            "id" : "match.sport",
+            "parameters" : {
+              "spacing" : "compact",
+              "leadingIcon" : "play"
+            },
+            "components" : [ {
+              "id" : "match.sport.title",
+              "parameters" : {
+                "text" : "Pickleball, anyone?",
+                "role" : "headline"
+              },
+              "item" : "Text",
+              "version" : 1
+            }, {
+              "id" : "match.sport.detail",
+              "parameters" : {
+                "text" : "You both want to play Pickleball.",
+                "role" : "body"
+              },
+              "item" : "Text",
+              "version" : 1
+            } ],
+            "presentation" : {
+              "padding" : {
+                "top" : 16,
+                "trailing" : 16,
+                "bottom" : 16,
+                "leading" : 16
+              },
+              "spacing" : 3
+            },
+            "item" : "Stack",
+            "version" : 1
+          }, {
+            "id" : "match.actions",
+            "parameters" : {
+              "primary" : {
+                "label" : "Keep swiping",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "swipe.keepSwiping"
+                }
+              }
+            },
+            "item" : "MatchActions",
+            "version" : 1
+          } ],
+          "presentation" : {
+            "background" : "surface.canvas",
+            "padding" : {
+              "top" : 32,
+              "trailing" : 24,
+              "bottom" : 32,
+              "leading" : 24
+            },
+            "spacing" : 24
+          },
+          "item" : "MatchScreen",
+          "version" : 1
+        } ]
+      }
+    } ]
+  },
+  "version" : 1
+}

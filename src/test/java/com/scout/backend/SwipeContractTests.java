@@ -1,0 +1,116 @@
+package com.scout.backend;
+
+import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.node.*;
+import com.scout.backend.domain.swipe.*;
+import com.scout.backend.domain.swipe.SwipeRepository.*;
+import com.scout.backend.presentation.swipe.*;
+import java.util.*;
+import java.nio.file.*;
+import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.*;
+
+class SwipeContractTests {
+    private final ObjectMapper mapper = new ObjectMapper();
+    private final UUID actor = UUID.fromString("10000000-0000-4000-8000-000000000001");
+    private Candidate candidate(boolean development, String introduction) {
+        return new Candidate(UUID.fromString("20000000-0000-4000-8000-000000000001"), "Alex", 28, introduction,
+            "Pickleball", development, List.of(new Photo(UUID.fromString("30000000-0000-4000-8000-000000000001"), "Alex’s first profile photo")));
+    }
+    @Test void representativeGoldenAndRealStateComposition() throws Exception {
+        var contract = new SwipeContract();
+        String json = contract.response(contract.deck(actor, List.of(candidate(true, "Looking for friendly games.")), "swipe-example"));
+        var fixture = Path.of("contracts/swipe-v1/examples/deck.json");
+        if (Boolean.getBoolean("updateSwipeGolden")) { Files.createDirectories(fixture.getParent()); Files.writeString(fixture, mapper.writerWithDefaultPrettyPrinter().writeValueAsString(mapper.readTree(json)) + "\n"); }
+        assertThat(mapper.readTree(json)).isEqualTo(mapper.readTree(Files.readString(fixture)));
+        for (boolean dev : List.of(false, true)) for (String intro : Arrays.asList(null, "Ready to play")) {
+            var result = mapper.readTree(contract.response(contract.deck(actor, List.of(candidate(dev, intro)), "state")));
+            var nodes = result.at("/result/candidates/0/screen/components/0/components");
+            assertThat(nodes.size()).isEqualTo(2);
+            assertThat(nodes.get(1).path("components").size()).isEqualTo(dev ? 2 : 1);
+            assertThat(nodes.get(0).at("/components/0/parameters").has("introduction")).isEqualTo(intro != null);
+            assertThat(nodes.get(1).at("/components/0/parameters/traits")).isEmpty();
+            assertThat(nodes.get(1).at("/components/0/parameters").has("basis")).isFalse();
+        }
+        contract.response(contract.deck(actor, List.of(), "empty"));
+    }
+    @Test void closedActionsAndRetryReceipt() throws Exception {
+        var contract = new SwipeContract();
+        var command = new Command(UUID.randomUUID(), candidate(false,null).id(), Decision.like);
+        String valid = mapper.writeValueAsString(command);
+        assertThat(contract.command(valid)).isEqualTo(command);
+        contract.response(contract.envelope("receipt", Receipt.saved(actor, command)));
+        var matched = mapper.valueToTree(contract.envelope("receipt", new Receipt(actor,command.idempotencyKey(),command.candidateId(),Decision.like,"saved","matched",UUID.randomUUID())));
+        contract.validateResponse(matched);
+        for (String invalid : List.of("pass", "missingId", "unexpectedId")) {
+            var changed = matched.deepCopy();
+            var result = (ObjectNode) changed.path("result");
+            if (invalid.equals("pass")) result.put("decision", "pass");
+            if (invalid.equals("missingId")) result.putNull("matchId");
+            if (invalid.equals("unexpectedId")) result.put("matchStatus", "none");
+            assertThatThrownBy(() -> contract.validateResponse(changed)).hasMessage("Invalid swipe response");
+        }
+        for (boolean incoming : List.of(false,true)) {
+            var base = candidate(false,null);
+            var profile = new Candidate(base.id(),base.name(),base.age(),base.introduction(),base.sportLabel(),false,base.photos(),incoming);
+            var deck = mapper.readTree(contract.response(contract.deck(actor,List.of(profile),"incoming")));
+            assertThat(deck.at("/result/candidates/0/incomingLike").booleanValue()).isEqualTo(incoming);
+        }
+        for (String field : List.of("password", "userId", "accessToken", "values")) {
+            var mutated = (ObjectNode) mapper.readTree(valid); mutated.put(field,"forbidden");
+            assertThatThrownBy(() -> contract.command(mutated.toString())).hasMessage("invalid_input");
+        }
+        assertThatThrownBy(() -> contract.command(valid.replace("like","boost"))).hasMessage("invalid_input");
+        assertThatThrownBy(() -> contract.command("null")).hasMessage("invalid_input");
+    }
+    @Test void semanticBoundariesRejectInvalidIndependentMutations() throws Exception {
+        var contract = new SwipeContract();
+        var baseline = mapper.readTree(contract.response(contract.deck(actor,List.of(candidate(false,null)),"test")));
+        contract.validateResponse(baseline);
+        var wrongId=baseline.deepCopy();((ObjectNode)wrongId.at("/result/candidates/0")).put("candidateId",UUID.randomUUID().toString());
+        assertThatThrownBy(()->contract.validateResponse(wrongId)).hasMessage("Invalid candidate identity");
+        var duplicate=baseline.deepCopy();var children=(ArrayNode)duplicate.at("/result/candidates/0/screen/components/0/components");children.add(children.get(1).deepCopy());
+        assertThatThrownBy(()->contract.validateResponse(duplicate)).hasMessage("Invalid swipe tree");
+        var unknown=baseline.deepCopy();((ObjectNode)unknown.at("/result/candidates/0/screen/components/0")).put("item","Unknown");
+        assertThatThrownBy(()->contract.validateResponse(unknown)).hasMessage("Invalid swipe response");
+    }
+    @Test void matchPresentationIsComposableButCannotAuthorizeOrReferenceAnotherCandidate() throws Exception {
+        var contract = new SwipeContract();
+        var baseline = mapper.readTree(contract.response(contract.deck(actor,List.of(candidate(false,null)),"match")));
+        contract.validateResponse(baseline);
+        String path="/result/candidates/0/matchPresentation/components/0";
+        var reordered=baseline.deepCopy();
+        var nodes=(ArrayNode)reordered.at(path+"/components");
+        var header=nodes.remove(0);nodes.add(header);
+        contract.validateResponse(reordered); // order is data, not a fixed native template
+        for (String retained : List.of("MatchHeader", "MatchActions", "neither")) {
+            var changed=baseline.deepCopy();
+            var children=(ArrayNode)changed.at(path+"/components");
+            for(int i=children.size()-1;i>=0;i--) {
+                String item=children.get(i).path("item").asText();
+                if((item.equals("MatchHeader")||item.equals("MatchActions"))&&!item.equals(retained)) children.remove(i);
+            }
+            if(retained.equals("neither"))
+                assertThatThrownBy(()->contract.validateResponse(changed)).hasMessage("Match dismissal required");
+            else contract.validateResponse(changed);
+        }
+        for(String invalid:List.of("identity","photo","gate","action","duplicate","nestedHeader","icon","cardIcon")) {
+            var changed=baseline.deepCopy();
+            var root=(ObjectNode)changed.at(path);
+            var children=(ArrayNode)root.path("components");
+            String expected="Invalid swipe response";
+            switch(invalid) {
+                case "identity" -> {((ObjectNode)root.path("parameters")).put("candidateId",UUID.randomUUID().toString());expected="Invalid match identity";}
+                case "photo" -> {((ObjectNode)children.get(2).path("parameters")).put("candidatePhotoId",UUID.randomUUID().toString());expected="Invalid match photo";}
+                case "gate" -> ((ObjectNode)root.path("parameters")).put("requiredNativeState","sessionVerified");
+                case "action" -> ((ObjectNode)children.get(0).at("/parameters/close/action")).put("operation","chat.open");
+                case "duplicate" -> {var copy=children.get(2).deepCopy();((ObjectNode)copy).put("id","match.otherPortraits");children.add(copy);expected="Duplicate match singleton";}
+                case "nestedHeader" -> ((ArrayNode)children.get(1).path("components")).add(children.remove(0));
+                case "icon" -> ((ObjectNode)children.get(3).path("parameters")).put("leadingIcon","remote-image");
+                case "cardIcon" -> ((ObjectNode)changed.at("/result/candidates/0/screen/components/0/components/1/parameters")).put("leadingIcon","play");
+            }
+            String message=expected;
+            assertThatThrownBy(()->contract.validateResponse(changed)).hasMessage(message);
+        }
+    }
+}

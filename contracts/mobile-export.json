@@ -174,6 +174,24 @@
       "local": "Resources/ContractFixtures/session.schema.json",
       "kind": "schema",
       "mobileBundle": false
+    },
+    {
+      "source": "contracts/swipe-v1/response.schema.json",
+      "local": "Resources/ContractFixtures/swipe-response.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/swipe-v1/action.schema.json",
+      "local": "Resources/ContractFixtures/swipe-action.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/swipe-v1/examples/deck.json",
+      "local": "Resources/ContractFixtures/swipe-deck.json",
+      "kind": "fixture",
+      "mobileBundle": true
     }
   ]
 }

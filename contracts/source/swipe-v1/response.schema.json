@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scoutsports.app/contracts/swipe-v1/response.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "result": {
+          "$ref": "#/$defs/swipeDeck"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "result"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "result": {
+          "$ref": "#/$defs/swipeReceipt"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "result"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "error": {
+          "$ref": "#/$defs/swipeError"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "error"
+      ]
+    }
+  ],
+  "$defs": {
+    "introductionPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/introductionPresentation"
+    },
+    "padding": {
+      "$ref": "../shared/definitions.schema.json#/$defs/padding"
+    },
+    "screenPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/screenPresentation"
+    },
+    "stackPresentation__onboarding_v1": {
+      "$ref": "../shared/definitions.schema.json#/$defs/stackPresentation__onboarding_v1"
+    },
+    "swipeCard": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeCard"
+    },
+    "swipeChild": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeChild"
+    },
+    "swipeDeck": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeDeck"
+    },
+    "swipeDocument": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeDocument"
+    },
+    "swipeError": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeError"
+    },
+    "swipeGallery": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeGallery"
+    },
+    "swipeIdentity": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeIdentity"
+    },
+    "swipeMessages": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeMessages"
+    },
+    "swipeReceipt": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeReceipt"
+    },
+    "swipeStack": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeStack"
+    },
+    "swipeVibe": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeVibe"
+    },
+    "text": {
+      "$ref": "../shared/definitions.schema.json#/$defs/text"
+    },
+    "matchHeader": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchHeader"
+    },
+    "matchPortraits": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchPortraits"
+    },
+    "matchActions": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchActions"
+    },
+    "matchChild": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchChild"
+    },
+    "matchStack": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchStack"
+    },
+    "matchScreen": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchScreen"
+    },
+    "matchDocument": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchDocument"
+    },
+    "buttonPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/buttonPresentation"
+    },
+    "navigationPresentation__onboarding_v2": {
+      "$ref": "../shared/definitions.schema.json#/$defs/navigationPresentation__onboarding_v2"
+    },
+    "matchText": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchText"
+    }
+  }
+}
