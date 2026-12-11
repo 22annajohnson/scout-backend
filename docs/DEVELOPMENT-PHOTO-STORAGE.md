@@ -12,6 +12,24 @@ configuration, wrong MIME, size or SHA-256 return the existing retryable 503 res
 The Storage request has a 15-second deadline and 2 MiB ceiling. Network I/O does not
 hold a database connection. Existing database JPEGs continue working.
 
+## Download traffic
+
+Each backend process caches verified object bytes for five minutes, bounded to
+16 MiB and 64 entries with least-recently-used eviction. Concurrent requests for
+the same content share one Storage download; at most eight distinct downloads run
+at once. Failed downloads are not cached. Every photo request still checks actor
+authorization before accessing cached bytes, so unpublishing blocks access even
+with a warm cache. Immutable SHA-256 paths allow the three shared demo images to
+be reused across all nine photo IDs without another Storage transfer while cached.
+
+This reduces **Supabase-to-Render** traffic. Render still sends bytes to each client
+request; the native in-memory cache avoids repeat requests within an account's
+session. No public CDN, persistent client cache or changed HTTP privacy headers
+are introduced. Cache contents are local to each instance and disappear on restart;
+cold starts, expiry and eviction trigger downloads again. Storage deletion alone
+can take up to five minutes to affect cached bytes; unpublish the profile first for
+immediate access revocation. Hosted billing savings have not been measured yet.
+
 ## Reviewed development rollout
 
 1. Apply `db/migrations/V005__swipe_photo_storage.sql` after V001–V004, using the
