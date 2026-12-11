@@ -60,6 +60,8 @@ public final class SwipeContract {
             walk(match,1,new HashSet<>(),matchCounts);
             for (String item : List.of("MatchHeader","MatchPortraits","MatchActions"))
                 if (matchCounts.getOrDefault(item,0)>1) throw new IllegalArgumentException("Duplicate match singleton");
+            if (matchCounts.getOrDefault("MatchHeader",0)+matchCounts.getOrDefault("MatchActions",0)==0)
+                throw new IllegalArgumentException("Match dismissal required");
             var photoIds = new HashSet<String>();
             collectGalleryPhotos(root,photoIds);
             validatePortraitPhotos(match,photoIds);

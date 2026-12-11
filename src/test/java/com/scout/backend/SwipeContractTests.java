@@ -83,6 +83,17 @@ class SwipeContractTests {
         var nodes=(ArrayNode)reordered.at(path+"/components");
         var header=nodes.remove(0);nodes.add(header);
         contract.validateResponse(reordered); // order is data, not a fixed native template
+        for (String retained : List.of("MatchHeader", "MatchActions", "neither")) {
+            var changed=baseline.deepCopy();
+            var children=(ArrayNode)changed.at(path+"/components");
+            for(int i=children.size()-1;i>=0;i--) {
+                String item=children.get(i).path("item").asText();
+                if((item.equals("MatchHeader")||item.equals("MatchActions"))&&!item.equals(retained)) children.remove(i);
+            }
+            if(retained.equals("neither"))
+                assertThatThrownBy(()->contract.validateResponse(changed)).hasMessage("Match dismissal required");
+            else contract.validateResponse(changed);
+        }
         for(String invalid:List.of("identity","photo","gate","action","duplicate","nestedHeader","icon","cardIcon")) {
             var changed=baseline.deepCopy();
             var root=(ObjectNode)changed.at(path);
