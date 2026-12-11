@@ -20,7 +20,7 @@ class SwipeMatchRepositoryTests {
         try(var c=admin.getConnection()) {
             c.createStatement().execute(Files.readString(Path.of("db/migrations/V001__onboarding.sql")));
             try {
-                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql"))
+                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql"))
                     c.createStatement().execute(Files.readString(Path.of("db/migrations/"+migration)));
                 var restricted=new DelegatingDataSource(admin) {
                     @Override public Connection getConnection() throws SQLException {

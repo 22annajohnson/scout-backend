@@ -9,7 +9,9 @@ import java.util.*;
 /** All JDBC work runs under the restricted role with a transaction-local verified actor. */
 public final class JdbcSwipeRepository implements SwipeRepository {
     private final DataSource source;
-    public JdbcSwipeRepository(DataSource source) { this.source = source; }
+    private final SwipePhotoObjects objects;
+    public JdbcSwipeRepository(DataSource source) { this(source, SwipePhotoObjects.unavailable()); }
+    public JdbcSwipeRepository(DataSource source, SwipePhotoObjects objects) { this.source = source; this.objects = objects; }
     @FunctionalInterface private interface Work<T> { T run(Connection c) throws SQLException; }
     private <T> T transaction(UUID actor, Work<T> work) {
         try (var c = source.getConnection()) {
@@ -151,14 +153,22 @@ public final class JdbcSwipeRepository implements SwipeRepository {
         }
     }
     @Override public byte[] photo(UUID actor, UUID candidate, UUID photo) {
-        return transaction(actor, c -> {
-            try (var q = c.prepareStatement("SELECT jpeg FROM app.swipe_photo WHERE candidate_id=? AND photo_id=?")) {
+        // Release the database connection before network I/O. Only authorized metadata leaves this transaction.
+        record Source(byte[] jpeg, String key, String hash, int size) {}
+        Source source = transaction(actor, c -> {
+            try (var q = c.prepareStatement("""
+                SELECT f.jpeg, f.object_key, f.object_sha256, f.object_bytes, p.development_profile
+                FROM app.swipe_photo f JOIN app.swipe_profile p USING(candidate_id)
+                WHERE f.candidate_id=? AND f.photo_id=?
+                """)) {
                 q.setObject(1, candidate); q.setObject(2, photo);
                 try (var rows = q.executeQuery()) {
                     if (!rows.next()) throw new SwipeFailure("photo_not_found");
-                    return rows.getBytes(1);
+                    if (rows.getString(2) != null && !rows.getBoolean(5)) throw new SwipeFailure("storage_unavailable");
+                    return new Source(rows.getBytes(1), rows.getString(2), rows.getString(3), rows.getInt(4));
                 }
             }
         });
+        return source.jpeg() != null ? source.jpeg() : objects.read(source.key(), source.hash(), source.size());
     }
 }
