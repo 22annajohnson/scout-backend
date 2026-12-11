@@ -10,12 +10,24 @@ import java.util.*;
 public final class SwipeComponents {
     private SwipeComponents() {}
     public record Document(int version, String requestId, Template template, List<Node> components) {}
-    public sealed interface Node permits Card, Gallery, Identity, Vibe, Text, Stack, MatchScreen, MatchHeader, MatchPortraits, MatchActions {
+    public sealed interface Node permits Card, Gallery, Identity, Vibe, Text, Stack, MatchScreen, MatchHeader, MatchPortraits, MatchActions, StatGrid, IconRows {
         String id();
         @JsonProperty("item") String item();
         @JsonProperty("version") default int version() { return 1; }
     }
     public record Action(String kind, String operation) {}
+    public record Stat(String id, String label, String value) {}
+    public record StatGridParameters(int columns, List<Stat> items) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record StatGrid(String id, StatGridParameters parameters, Presentation presentation) implements Node {
+        public String item() { return "StatGrid"; }
+    }
+    public record IconRow(String id, String icon, String title, String detail) {}
+    public record IconRowsParameters(List<IconRow> rows) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record IconRows(String id, IconRowsParameters parameters, Presentation presentation) implements Node {
+        public String item() { return "IconRows"; }
+    }
     public record MatchScreenParameters(UUID candidateId, String requiredNativeState) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record MatchScreen(String id, MatchScreenParameters parameters, List<Node> components, Presentation presentation) implements Node {
