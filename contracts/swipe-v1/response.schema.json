@@ -390,12 +390,16 @@
               },
               "incomingLike": {
                 "type": "boolean"
+              },
+              "matchPresentation": {
+                "$ref": "#/$defs/matchDocument"
               }
             },
             "required": [
               "candidateId",
               "screen",
-              "incomingLike"
+              "incomingLike",
+              "matchPresentation"
             ]
           },
           "minItems": 0,
@@ -748,6 +752,11 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 240
+        },
+        "discardPending": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
         }
       },
       "required": [
@@ -774,7 +783,8 @@
         "matchPending",
         "matchConfirmed",
         "matchFailed",
-        "keepSwiping"
+        "keepSwiping",
+        "discardPending"
       ]
     },
     "swipeReceipt": {
@@ -1039,6 +1049,523 @@
                 "body",
                 "headline",
                 "label"
+              ]
+            }
+          },
+          "required": [
+            "text",
+            "role"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/introductionPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "matchHeader": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "MatchHeader"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "brand": {
+              "const": "SCOUT"
+            },
+            "variant": {
+              "const": "white"
+            },
+            "width": {
+              "const": 100
+            },
+            "close": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "action": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "native"
+                    },
+                    "operation": {
+                      "const": "swipe.keepSwiping"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "operation"
+                  ]
+                }
+              },
+              "required": [
+                "label",
+                "action"
+              ]
+            }
+          },
+          "required": [
+            "brand",
+            "variant",
+            "width",
+            "close"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/navigationPresentation__onboarding_v2"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "matchPortraits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "MatchPortraits"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "currentPlayerLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "currentPlayerStatus": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "candidateName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "candidateSportLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "candidatePhotoId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          "required": [
+            "currentPlayerLabel",
+            "currentPlayerStatus",
+            "candidateName",
+            "candidateSportLabel",
+            "candidatePhotoId"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "matchActions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "MatchActions"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "primary": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "action": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "native"
+                    },
+                    "operation": {
+                      "const": "swipe.keepSwiping"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "operation"
+                  ]
+                },
+                "presentation": {
+                  "$ref": "#/$defs/buttonPresentation"
+                }
+              },
+              "required": [
+                "label",
+                "action"
+              ]
+            }
+          },
+          "required": [
+            "primary"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "matchChild": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/matchText"
+        },
+        {
+          "$ref": "#/$defs/matchStack"
+        },
+        {
+          "$ref": "#/$defs/matchPortraits"
+        }
+      ]
+    },
+    "matchStack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "Stack"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "spacing": {
+              "enum": [
+                "compact",
+                "regular",
+                "spacious"
+              ]
+            }
+          },
+          "required": [
+            "spacing"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/matchChild"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters",
+        "components"
+      ]
+    },
+    "matchScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "MatchScreen"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "candidateId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "requiredNativeState": {
+              "const": "matchConfirmed"
+            }
+          },
+          "required": [
+            "candidateId",
+            "requiredNativeState"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/screenPresentation"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/matchHeader"
+              },
+              {
+                "$ref": "#/$defs/matchActions"
+              },
+              {
+                "$ref": "#/$defs/matchChild"
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters",
+        "components"
+      ]
+    },
+    "matchDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "template": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "id",
+            "revision"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/matchScreen"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "template",
+        "components"
+      ]
+    },
+    "buttonPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "backgroundEnd": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        }
+      },
+      "required": [],
+      "dependentRequired": {
+        "backgroundEnd": [
+          "background"
+        ]
+      }
+    },
+    "navigationPresentation__onboarding_v2": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        }
+      },
+      "required": []
+    },
+    "matchText": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "Text"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "role": {
+              "enum": [
+                "caption",
+                "body",
+                "headline",
+                "label",
+                "display"
               ]
             }
           },

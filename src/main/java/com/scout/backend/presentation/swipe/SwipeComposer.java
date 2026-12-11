@@ -4,6 +4,8 @@ import com.scout.backend.domain.swipe.SwipeRepository.Candidate;
 import com.scout.backend.presentation.composition.Components.Template;
 import com.scout.backend.presentation.composition.Components.Presentation;
 import com.scout.backend.presentation.composition.Components.Padding;
+import com.scout.backend.presentation.composition.Components.Color;
+import com.scout.backend.presentation.composition.Components.Alignment;
 import com.scout.backend.presentation.swipe.SwipeComponents.*;
 import java.util.*;
 
@@ -43,6 +45,30 @@ public final class SwipeComposer {
             Map.entry("matchPending", "They liked you too. Confirming your match…"),
             Map.entry("matchConfirmed", "It’s a match!"),
             Map.entry("matchFailed", "Your match could not be confirmed. Please retry your choice."),
-            Map.entry("keepSwiping", "Keep swiping"));
+            Map.entry("keepSwiping", "Keep swiping"),
+            Map.entry("discardPending", "Discard unsaved choice"));
+    }
+    public Document matchPresentation(Candidate candidate, String requestId) {
+        var keep = new Action("native", "swipe.keepSwiping");
+        var centered = new Presentation(null,null,null,null,null,null,10,Alignment.CENTER);
+        var heading = new SwipeComponents.Stack("match.heading", new StackParameters("compact"), List.of(
+            new Text("match.eyebrow", new TextParameters("IT’S MUTUAL", "label"),
+                new Presentation(Color.MINT,null,null,null,null,null,null,Alignment.CENTER)),
+            new Text("match.title", new TextParameters("You’re a match.", "display"), centered),
+            new Text("match.detail", new TextParameters("You and " + candidate.name() + " both want to play.", "body"),
+                new Presentation(Color.SECONDARY,null,null,null,null,null,null,Alignment.CENTER))), centered);
+        var shared = new SwipeComponents.Stack("match.sport", new StackParameters("compact"), List.of(
+            new Text("match.sport.title", new TextParameters(candidate.sportLabel() + ", anyone?", "headline"), null),
+            new Text("match.sport.detail", new TextParameters("You both want to play " + candidate.sportLabel() + ".", "body"), null)),
+            new Presentation(null,null,null,Color.ELEVATED,null,Padding.all(16),3,null));
+        var root = new MatchScreen("match.screen", new MatchScreenParameters(candidate.id(), "matchConfirmed"), List.of(
+            new MatchHeader("match.header", new MatchHeaderParameters("SCOUT", "white",100,new Close("Close match",keep)), null),
+            heading,
+            new MatchPortraits("match.portraits", new MatchPortraitsParameters("You","READY TO PLAY",candidate.name(),
+                candidate.sportLabel(),candidate.photos().getFirst().id()),null),
+            shared,
+            new MatchActions("match.actions",new MatchActionsParameters(new MatchButton("Keep swiping",keep,null)),null)),
+            new Presentation(null,null,null,Color.CANVAS,null,new Padding(32,24,32,24),24,null));
+        return new Document(1,requestId,new Template("swipe.match",1),List.of(root));
     }
 }

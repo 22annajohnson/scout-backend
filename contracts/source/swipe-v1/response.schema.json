@@ -117,6 +117,36 @@
     },
     "text": {
       "$ref": "../shared/definitions.schema.json#/$defs/text"
+    },
+    "matchHeader": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchHeader"
+    },
+    "matchPortraits": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchPortraits"
+    },
+    "matchActions": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchActions"
+    },
+    "matchChild": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchChild"
+    },
+    "matchStack": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchStack"
+    },
+    "matchScreen": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchScreen"
+    },
+    "matchDocument": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchDocument"
+    },
+    "buttonPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/buttonPresentation"
+    },
+    "navigationPresentation__onboarding_v2": {
+      "$ref": "../shared/definitions.schema.json#/$defs/navigationPresentation__onboarding_v2"
+    },
+    "matchText": {
+      "$ref": "../shared/definitions.schema.json#/$defs/matchText"
     }
   }
 }

@@ -74,4 +74,30 @@ class SwipeContractTests {
         var unknown=baseline.deepCopy();((ObjectNode)unknown.at("/result/candidates/0/screen/components/0")).put("item","Unknown");
         assertThatThrownBy(()->contract.validateResponse(unknown)).hasMessage("Invalid swipe response");
     }
+    @Test void matchPresentationIsComposableButCannotAuthorizeOrReferenceAnotherCandidate() throws Exception {
+        var contract = new SwipeContract();
+        var baseline = mapper.readTree(contract.response(contract.deck(actor,List.of(candidate(false,null)),"match")));
+        contract.validateResponse(baseline);
+        String path="/result/candidates/0/matchPresentation/components/0";
+        var reordered=baseline.deepCopy();
+        var nodes=(ArrayNode)reordered.at(path+"/components");
+        var header=nodes.remove(0);nodes.add(header);
+        contract.validateResponse(reordered); // order is data, not a fixed native template
+        for(String invalid:List.of("identity","photo","gate","action","duplicate","nestedHeader")) {
+            var changed=baseline.deepCopy();
+            var root=(ObjectNode)changed.at(path);
+            var children=(ArrayNode)root.path("components");
+            String expected="Invalid swipe response";
+            switch(invalid) {
+                case "identity" -> {((ObjectNode)root.path("parameters")).put("candidateId",UUID.randomUUID().toString());expected="Invalid match identity";}
+                case "photo" -> {((ObjectNode)children.get(2).path("parameters")).put("candidatePhotoId",UUID.randomUUID().toString());expected="Invalid match photo";}
+                case "gate" -> ((ObjectNode)root.path("parameters")).put("requiredNativeState","sessionVerified");
+                case "action" -> ((ObjectNode)children.get(0).at("/parameters/close/action")).put("operation","chat.open");
+                case "duplicate" -> {var copy=children.get(2).deepCopy();((ObjectNode)copy).put("id","match.otherPortraits");children.add(copy);expected="Duplicate match singleton";}
+                case "nestedHeader" -> ((ArrayNode)children.get(1).path("components")).add(children.remove(0));
+            }
+            String message=expected;
+            assertThatThrownBy(()->contract.validateResponse(changed)).hasMessage(message);
+        }
+    }
 }

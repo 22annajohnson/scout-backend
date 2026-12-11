@@ -30,7 +30,7 @@ public final class SwipeContract {
     public Object deck(UUID actor, List<Candidate> candidates, String requestId) {
         var composer = new SwipeComposer();
         return envelope(requestId, Map.of("userId", actor, "messages", composer.messages(), "candidates", candidates.stream()
-            .map(candidate -> Map.of("candidateId", candidate.id(), "incomingLike", candidate.incomingLike(), "screen", composer.compose(candidate, requestId))).toList()));
+            .map(candidate -> Map.of("candidateId", candidate.id(), "incomingLike", candidate.incomingLike(), "screen", composer.compose(candidate, requestId), "matchPresentation", composer.matchPresentation(candidate, requestId))).toList()));
     }
     public Object envelope(String requestId, Object result) { return Map.of("version", 1, "requestId", requestId, "result", result); }
     public String response(Object value) {
@@ -53,7 +53,28 @@ public final class SwipeContract {
             walk(root, 1, new HashSet<>(), counts);
             for (String item : List.of("PhotoGallery", "ProfileIdentity", "MatchVibe"))
                 if (counts.getOrDefault(item, 0) > 1) throw new IllegalArgumentException("Duplicate swipe singleton");
+            var match = candidate.path("matchPresentation").path("components").get(0);
+            if (!id.equals(match.path("parameters").path("candidateId").asText()))
+                throw new IllegalArgumentException("Invalid match identity");
+            var matchCounts = new HashMap<String,Integer>();
+            walk(match,1,new HashSet<>(),matchCounts);
+            for (String item : List.of("MatchHeader","MatchPortraits","MatchActions"))
+                if (matchCounts.getOrDefault(item,0)>1) throw new IllegalArgumentException("Duplicate match singleton");
+            var photoIds = new HashSet<String>();
+            collectGalleryPhotos(root,photoIds);
+            validatePortraitPhotos(match,photoIds);
         }
+    }
+    private void collectGalleryPhotos(JsonNode node, Set<String> photos) {
+        if (node.path("item").asText().equals("PhotoGallery"))
+            for (var photo : node.path("parameters").path("photos")) photos.add(photo.path("id").asText());
+        for (var child : node.path("components")) collectGalleryPhotos(child,photos);
+    }
+    private void validatePortraitPhotos(JsonNode node, Set<String> photos) {
+        if (node.path("item").asText().equals("MatchPortraits") &&
+            !photos.contains(node.path("parameters").path("candidatePhotoId").asText()))
+            throw new IllegalArgumentException("Invalid match photo");
+        for (var child : node.path("components")) validatePortraitPhotos(child,photos);
     }
     private void walk(JsonNode node, int depth, Set<String> ids, Map<String,Integer> counts) {
         if (depth > 6 || !ids.add(node.path("id").asText()) || ids.size() > 100)

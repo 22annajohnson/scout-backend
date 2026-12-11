@@ -50,3 +50,15 @@ new submission, not fabricated into historical receipts. It does not publish pro
 This revision changes the unreleased swipe-v1 contract in place: PR25 is unmerged,
 with only the paired PR21 local development consumer. Upgrade that consumer and
 backend together; leave the older local test service running until then.
+
+Each candidate also preloads `matchPresentation`, a normal version-1 document.
+Its `MatchScreen` requires `matchConfirmed` for the same actor/candidate receipt;
+preloading or `incomingLike` alone never authorizes display. Ordered children are
+root-only `MatchHeader`/`MatchActions`, `MatchPortraits`, `Text`, and recursive
+`Stack`. Maximum one header/actions/portraits, depth six and 100 unique nodes.
+Portrait photo IDs must belong to the candidate gallery. Match-only Text adds
+`display`; other Text roles remain unchanged. Header uses bundled white SCOUT
+artwork at width100; actions allow only native `swipe.keepSwiping`. Current-player
+photo comes from authenticated native onboarding state with the approved fallback.
+No messaging action or promise is included until chat exists. The shared deck
+example includes this tree; reordered/invalid/gating cases are code mutations.
