@@ -71,7 +71,10 @@ public final class SwipeComponents {
     public record Text(String id, TextParameters parameters, Presentation presentation) implements Node {
         public String item() { return "Text"; }
     }
-    public record StackParameters(String spacing) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record StackParameters(String spacing, String leadingIcon) {
+        public StackParameters(String spacing) { this(spacing, null); }
+    }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Stack(String id, StackParameters parameters, List<Node> components, Presentation presentation) implements Node {
         public String item() { return "Stack"; }

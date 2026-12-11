@@ -57,7 +57,7 @@ public final class SwipeComposer {
             new Text("match.title", new TextParameters("You’re a match.", "display"), centered),
             new Text("match.detail", new TextParameters("You and " + candidate.name() + " both want to play.", "body"),
                 new Presentation(Color.SECONDARY,null,null,null,null,null,null,Alignment.CENTER))), centered);
-        var shared = new SwipeComponents.Stack("match.sport", new StackParameters("compact"), List.of(
+        var shared = new SwipeComponents.Stack("match.sport", new StackParameters("compact", "play"), List.of(
             new Text("match.sport.title", new TextParameters(candidate.sportLabel() + ", anyone?", "headline"), null),
             new Text("match.sport.detail", new TextParameters("You both want to play " + candidate.sportLabel() + ".", "body"), null)),
             new Presentation(null,null,null,Color.ELEVATED,null,Padding.all(16),3,null));

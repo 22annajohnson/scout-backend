@@ -1312,6 +1312,11 @@
                 "regular",
                 "spacious"
               ]
+            },
+            "leadingIcon": {
+              "enum": [
+                "play"
+              ]
             }
           },
           "required": [

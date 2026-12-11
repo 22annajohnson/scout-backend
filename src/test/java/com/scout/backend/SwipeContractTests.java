@@ -83,7 +83,7 @@ class SwipeContractTests {
         var nodes=(ArrayNode)reordered.at(path+"/components");
         var header=nodes.remove(0);nodes.add(header);
         contract.validateResponse(reordered); // order is data, not a fixed native template
-        for(String invalid:List.of("identity","photo","gate","action","duplicate","nestedHeader")) {
+        for(String invalid:List.of("identity","photo","gate","action","duplicate","nestedHeader","icon","cardIcon")) {
             var changed=baseline.deepCopy();
             var root=(ObjectNode)changed.at(path);
             var children=(ArrayNode)root.path("components");
@@ -95,6 +95,8 @@ class SwipeContractTests {
                 case "action" -> ((ObjectNode)children.get(0).at("/parameters/close/action")).put("operation","chat.open");
                 case "duplicate" -> {var copy=children.get(2).deepCopy();((ObjectNode)copy).put("id","match.otherPortraits");children.add(copy);expected="Duplicate match singleton";}
                 case "nestedHeader" -> ((ArrayNode)children.get(1).path("components")).add(children.remove(0));
+                case "icon" -> ((ObjectNode)children.get(3).path("parameters")).put("leadingIcon","remote-image");
+                case "cardIcon" -> ((ObjectNode)changed.at("/result/candidates/0/screen/components/0/components/1/parameters")).put("leadingIcon","play");
             }
             String message=expected;
             assertThatThrownBy(()->contract.validateResponse(changed)).hasMessage(message);
