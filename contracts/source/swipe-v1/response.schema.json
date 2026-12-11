@@ -147,6 +147,15 @@
     },
     "matchText": {
       "$ref": "../shared/definitions.schema.json#/$defs/matchText"
+    },
+    "swipeDetailsPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeDetailsPresentation"
+    },
+    "swipeStatGrid": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeStatGrid"
+    },
+    "swipeIconRows": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeIconRows"
     }
   }
 }

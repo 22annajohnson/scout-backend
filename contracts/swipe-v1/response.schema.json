@@ -364,6 +364,12 @@
         },
         {
           "$ref": "#/$defs/swipeStack"
+        },
+        {
+          "$ref": "#/$defs/swipeStatGrid"
+        },
+        {
+          "$ref": "#/$defs/swipeIconRows"
         }
       ]
     },
@@ -1581,6 +1587,201 @@
         },
         "presentation": {
           "$ref": "#/$defs/introductionPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "swipeDetailsPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        },
+        "border": {
+          "enum": [
+            "border.glass",
+            "clear"
+          ]
+        },
+        "secondaryForeground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        }
+      },
+      "required": []
+    },
+    "swipeStatGrid": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "StatGrid"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "columns": {
+              "const": 3
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "id",
+                  "label",
+                  "value"
+                ]
+              }
+            }
+          },
+          "required": [
+            "columns",
+            "items"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/swipeDetailsPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "swipeIconRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "IconRows"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+                  },
+                  "icon": {
+                    "enum": [
+                      "shield"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "detail": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  }
+                },
+                "required": [
+                  "id",
+                  "icon",
+                  "title",
+                  "detail"
+                ]
+              }
+            }
+          },
+          "required": [
+            "rows"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/swipeDetailsPresentation"
         }
       },
       "required": [

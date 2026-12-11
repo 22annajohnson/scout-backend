@@ -27,12 +27,39 @@ class SwipeContractTests {
             var result = mapper.readTree(contract.response(contract.deck(actor, List.of(candidate(dev, intro)), "state")));
             var nodes = result.at("/result/candidates/0/screen/components/0/components");
             assertThat(nodes.size()).isEqualTo(2);
-            assertThat(nodes.get(1).path("components").size()).isEqualTo(dev ? 2 : 1);
-            assertThat(nodes.get(0).at("/components/0/parameters").has("introduction")).isEqualTo(intro != null);
+            assertThat(nodes.get(1).path("components").size()).isEqualTo(dev ? 9 : 8);
+            assertThat(nodes.get(0).at("/components/0/parameters").has("introduction")).isFalse();
+            assertThat(nodes.get(1).at("/components/6/components/1/parameters/text").asText())
+                .isEqualTo(intro==null?"No introduction shared yet.":intro);
             assertThat(nodes.get(1).at("/components/0/parameters/traits")).isEmpty();
             assertThat(nodes.get(1).at("/components/0/parameters").has("basis")).isFalse();
         }
         contract.response(contract.deck(actor, List.of(), "empty"));
+    }
+    @Test void detailLeavesAreClosedReusableAndHaveUniqueEntryIds() throws Exception {
+        var contract=new SwipeContract();
+        var baseline=mapper.readTree(contract.response(contract.deck(actor,List.of(candidate(false,null)),"details")));
+        String body="/result/candidates/0/screen/components/0/components/1/components";
+        contract.validateResponse(baseline);
+        for(String invalid:List.of("duplicateStat","duplicateRow","icon","columns","extraDetail","accent","children")) {
+            var changed=baseline.deepCopy();
+            var stats=(ObjectNode)changed.at(body+"/3");var rows=(ObjectNode)changed.at(body+"/5");
+            String expected="Invalid swipe response";
+            switch(invalid) {
+                case "duplicateStat" -> {((ObjectNode)stats.at("/parameters/items/1")).put("id","format");expected="Duplicate swipe entry";}
+                case "duplicateRow" -> {((ObjectNode)rows.at("/parameters/rows/1")).put("id","reliability");expected="Duplicate swipe entry";}
+                case "icon" -> ((ObjectNode)rows.at("/parameters/rows/0")).put("icon","remote");
+                case "columns" -> ((ObjectNode)stats.path("parameters")).put("columns",4);
+                case "extraDetail" -> ((ObjectNode)stats.at("/parameters/items/0")).put("detail","not supported");
+                case "accent" -> stats.putObject("presentation").put("accent","accent.mint");
+                case "children" -> stats.putArray("components");
+            }
+            String error=expected;
+            assertThatThrownBy(()->contract.validateResponse(changed)).hasMessage(error);
+        }
+        var nested=baseline.deepCopy();
+        ((ObjectNode)nested.at(body+"/3")).putObject("presentation").put("secondaryForeground","text.secondary");
+        contract.validateResponse(nested);
     }
     @Test void closedActionsAndRetryReceipt() throws Exception {
         var contract = new SwipeContract();

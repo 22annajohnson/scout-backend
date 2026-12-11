@@ -66,3 +66,18 @@ Match stacks with `leadingIcon:play` default to the bundled 24pt Play icon besid
 ordered text and the native panel surface; explicit background overrides it.
 Other stacks default clear. MatchActions defaults to the outlined Keep swiping
 button, with explicit button presentation taking precedence.
+
+Card-detail follow-up: `StatGrid` and `IconRows` are reusable leaves in the card
+root or any card Stack. StatGrid has `columns:3` and 1–3 `{id,label,value}` items;
+IconRows has 1–3 `{id,icon:"shield",title,detail}` rows. IDs use the existing stable
+identifier grammar and are unique per collection. Labels/values/titles are 1–80
+characters, row details 1–240. No actions, URLs or numeric score semantics.
+Both accept existing stack presentation fields plus `secondaryForeground`, but
+no accent. Native defaults: grid gap16/cell padding12/radius22/minimum height80;
+rows gap4/padding12/icon24/copy gap4. Accessibility sizes can use one column.
+Availability uses ordinary Stack/Text without fabricated selected days or times;
+About uses the published introduction once, or explicit unavailable copy. Court
+history, reliability, playing style and scores remain unavailable until owned
+sources exist. This changes presentation only: no new profile writes or migrations.
+Deploy with the paired card-detail consumer; older strict swipe clients reject
+unknown components. The existing unmerged swipe/match PR is a prerequisite.

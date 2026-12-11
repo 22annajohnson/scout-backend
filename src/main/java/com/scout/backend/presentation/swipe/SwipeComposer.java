@@ -12,17 +12,36 @@ import java.util.*;
 public final class SwipeComposer {
     public Document compose(Candidate candidate, String requestId) {
         var identity = new Identity("profile.identity", new IdentityParameters(candidate.name(), candidate.age(),
-            candidate.introduction(), candidate.sportLabel(), null), null);
+            null, candidate.sportLabel(), null), null);
         var children = new ArrayList<Node>();
         children.add(new Gallery("profile.photos", new GalleryParameters(candidate.photos().stream()
             .map(photo -> new Photo(photo.id(), photo.accessibilityLabel())).toList(), null), List.of(identity), null));
         var body = new ArrayList<Node>();
         body.add(new Vibe("profile.vibe", new VibeParameters("YOUR MATCH VIBE", "A new player to discover",
             "Player feedback is not available yet.", null, null, List.of()), null));
+        body.add(new SwipeComponents.Stack("profile.availability",new StackParameters("regular"),List.of(
+            new Text("availability.label",new TextParameters("AVAILABILITY OVERLAP","label"),null),
+            new Text("availability.title",new TextParameters("Availability not shared","headline"),null),
+            new Text("availability.detail",new TextParameters("Shared times are unavailable. Availability has not been added.","body"),null)),
+            new Presentation(null,null,null,Color.GLASS,Color.BORDER,Padding.all(16),12,null)));
+        body.add(new Text("profile.court.title",new TextParameters("On the court","headline"),null));
+        body.add(new StatGrid("profile.court.stats",new StatGridParameters(3,List.of(
+            new Stat("format","Format","Not shared"),new Stat("games","Games played","Unavailable"),
+            new Stat("attendance","Attendance","Unavailable"))),null));
+        body.add(new Text("profile.highlights.title",new TextParameters("Player highlights","headline"),null));
+        body.add(new IconRows("profile.highlights",new IconRowsParameters(List.of(
+            new IconRow("reliability","shield","Reliability unavailable","Attendance information is not available yet."),
+            new IconRow("games","shield","Game history unavailable","Community game history is not available yet."),
+            new IconRow("style","shield","Playing style not shared","Player feedback is not available yet."))),null));
+        body.add(new SwipeComponents.Stack("profile.about",new StackParameters("compact"),List.of(
+            new Text("about.title",new TextParameters("A little more about " + candidate.name(),"headline"),null),
+            new Text("about.detail",new TextParameters(candidate.introduction()==null?"No introduction shared yet.":candidate.introduction(),"body"),
+                new Presentation(Color.SECONDARY,null,null,null,null,null,null,null))),null));
+        body.add(new Text("profile.score",new TextParameters("Scout score unavailable","caption"),null));
         if (candidate.developmentProfile()) body.add(new Text("profile.development",
             new TextParameters("Fictional development profile — for testing Scout only.", "caption"), null));
         children.add(new SwipeComponents.Stack("profile.body", new StackParameters("regular"), List.copyOf(body),
-            new Presentation(null,null,null,null,null,new Padding(24,24,24,24),24,null)));
+            new Presentation(null,null,null,null,null,new Padding(8,24,24,24),16,null)));
         var card = new Card("profile.card", new CardParameters(candidate.id(), "sessionVerified", candidate.developmentProfile(),
             new Action("submit", "pass"), new Action("submit", "like")), List.copyOf(children), null);
         return new Document(1, requestId, new Template("swipe.profile", 1), List.of(card));

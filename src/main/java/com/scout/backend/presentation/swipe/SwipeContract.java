@@ -82,8 +82,8 @@ public final class SwipeContract {
         if (depth > 6 || !ids.add(node.path("id").asText()) || ids.size() > 100)
             throw new IllegalArgumentException("Invalid swipe tree");
         String item = node.path("item").asText(); counts.merge(item, 1, Integer::sum);
-        String collection = item.equals("PhotoGallery") ? "photos" : "traits";
-        String key = item.equals("PhotoGallery") ? "id" : "label";
+        String collection = switch(item) { case "PhotoGallery" -> "photos"; case "StatGrid" -> "items"; case "IconRows" -> "rows"; default -> "traits"; };
+        String key = item.equals("MatchVibe") ? "label" : "id";
         var unique = new HashSet<String>();
         for (var entry : node.path("parameters").path(collection))
             if (!unique.add(entry.path(key).asText())) throw new IllegalArgumentException("Duplicate swipe entry");
