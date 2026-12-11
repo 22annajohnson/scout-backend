@@ -40,6 +40,22 @@ class SwipeContractTests {
         String valid = mapper.writeValueAsString(command);
         assertThat(contract.command(valid)).isEqualTo(command);
         contract.response(contract.envelope("receipt", Receipt.saved(actor, command)));
+        var matched = mapper.valueToTree(contract.envelope("receipt", new Receipt(actor,command.idempotencyKey(),command.candidateId(),Decision.like,"saved","matched",UUID.randomUUID())));
+        contract.validateResponse(matched);
+        for (String invalid : List.of("pass", "missingId", "unexpectedId")) {
+            var changed = matched.deepCopy();
+            var result = (ObjectNode) changed.path("result");
+            if (invalid.equals("pass")) result.put("decision", "pass");
+            if (invalid.equals("missingId")) result.putNull("matchId");
+            if (invalid.equals("unexpectedId")) result.put("matchStatus", "none");
+            assertThatThrownBy(() -> contract.validateResponse(changed)).hasMessage("Invalid swipe response");
+        }
+        for (boolean incoming : List.of(false,true)) {
+            var base = candidate(false,null);
+            var profile = new Candidate(base.id(),base.name(),base.age(),base.introduction(),base.sportLabel(),false,base.photos(),incoming);
+            var deck = mapper.readTree(contract.response(contract.deck(actor,List.of(profile),"incoming")));
+            assertThat(deck.at("/result/candidates/0/incomingLike").booleanValue()).isEqualTo(incoming);
+        }
         for (String field : List.of("password", "userId", "accessToken", "values")) {
             var mutated = (ObjectNode) mapper.readTree(valid); mutated.put(field,"forbidden");
             assertThatThrownBy(() -> contract.command(mutated.toString())).hasMessage("invalid_input");

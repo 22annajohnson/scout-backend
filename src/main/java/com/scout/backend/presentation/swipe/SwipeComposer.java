@@ -31,11 +31,18 @@ public final class SwipeComposer {
             Map.entry("loading", "Finding players…"), Map.entry("emptyTitle", "You’re all caught up"),
             Map.entry("emptyDetail", "There are no more eligible players right now. Check back later."),
             Map.entry("loadFailed", "Players could not be loaded. Please try again."),
-            Map.entry("actionFailed", "Your choice could not be saved. Your card is still here."),
+            Map.entry("actionFailed", "Your choice could not be saved. You can retry it."),
             Map.entry("retry", "Try again"), Map.entry("pass", "Pass"), Map.entry("like", "Like"),
             Map.entry("saving", "Saving your choice…"), Map.entry("passFeedback", "PASS"),
             Map.entry("likeFeedback", "LIKE"), Map.entry("photoUnavailable", "Photo unavailable"),
             Map.entry("previousPhoto", "Previous photo"), Map.entry("nextPhoto", "Next photo"),
-            Map.entry("boostUnavailable", "Boost is not available yet."));
+            Map.entry("boostUnavailable", "Boost is not available yet."),
+            Map.entry("queueStorageFailed", "Your choice could not be kept safely on this device. Please try again."),
+            Map.entry("pendingSaves", "Your choices are saving in the background."),
+            Map.entry("retryPending", "Retry unsaved choices"),
+            Map.entry("matchPending", "They liked you too. Confirming your match…"),
+            Map.entry("matchConfirmed", "It’s a match!"),
+            Map.entry("matchFailed", "Your match could not be confirmed. Please retry your choice."),
+            Map.entry("keepSwiping", "Keep swiping"));
     }
 }

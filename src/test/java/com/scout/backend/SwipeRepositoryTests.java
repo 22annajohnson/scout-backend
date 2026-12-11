@@ -23,6 +23,7 @@ class SwipeRepositoryTests {
             try {
                 c.createStatement().execute(Files.readString(Path.of("db/migrations/V002__onboarding_optional_data.sql")));
                 c.createStatement().execute(Files.readString(Path.of("db/migrations/V003__swipe.sql")));
+                c.createStatement().execute(Files.readString(Path.of("db/migrations/V004__swipe_matches.sql")));
                 var restricted=new DelegatingDataSource(admin) {
                     @Override public Connection getConnection() throws SQLException {
                         var connection=super.getConnection();connection.createStatement().execute("SET ROLE scout_app_runtime");return connection;

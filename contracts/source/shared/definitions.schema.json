@@ -5755,6 +5755,41 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 240
+        },
+        "queueStorageFailed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "pendingSaves": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "retryPending": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "matchPending": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "matchConfirmed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "matchFailed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "keepSwiping": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
         }
       },
       "required": [
@@ -5774,7 +5809,14 @@
         "photoUnavailable",
         "previousPhoto",
         "nextPhoto",
-        "boostUnavailable"
+        "boostUnavailable",
+        "queueStorageFailed",
+        "pendingSaves",
+        "retryPending",
+        "matchPending",
+        "matchConfirmed",
+        "matchFailed",
+        "keepSwiping"
       ]
     },
     "swipeDeck": {
@@ -5797,11 +5839,15 @@
               },
               "screen": {
                 "$ref": "#/$defs/swipeDocument"
+              },
+              "incomingLike": {
+                "type": "boolean"
               }
             },
             "required": [
               "candidateId",
-              "screen"
+              "screen",
+              "incomingLike"
             ]
           },
           "minItems": 0,
@@ -5843,7 +5889,21 @@
           "const": "saved"
         },
         "matchStatus": {
-          "const": "notSupported"
+          "enum": [
+            "none",
+            "matched"
+          ]
+        },
+        "matchId": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          ]
         }
       },
       "required": [
@@ -5852,7 +5912,37 @@
         "candidateId",
         "decision",
         "outcome",
-        "matchStatus"
+        "matchStatus",
+        "matchId"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "matchStatus": {
+                "const": "matched"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decision": {
+                "const": "like"
+              },
+              "matchId": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "matchId": {
+                "type": "null"
+              }
+            }
+          }
+        }
       ]
     },
     "swipeError": {

@@ -36,7 +36,9 @@ public final class JdbcSwipeRepository implements SwipeRepository {
         return transaction(actor, c -> {
             var result = new ArrayList<Candidate>();
             try (var q = c.prepareStatement("""
-                SELECT p.candidate_id, p.name, p.age, p.introduction, p.development_profile
+                SELECT p.candidate_id, p.name, p.age, p.introduction, p.development_profile,
+                    EXISTS (SELECT 1 FROM app.swipe_like l WHERE l.sender_user_id=p.user_id
+                        AND l.recipient_user_id=NULLIF(current_setting('scout.actor', true),'')::uuid) AS incoming_like
                 FROM app.swipe_profile p
                 WHERE EXISTS (SELECT 1 FROM app.swipe_photo f WHERE f.candidate_id=p.candidate_id)
                   AND NOT EXISTS (SELECT 1 FROM app.swipe_action a WHERE a.user_id=? AND a.candidate_id=p.candidate_id)
@@ -47,7 +49,7 @@ public final class JdbcSwipeRepository implements SwipeRepository {
                     while (rows.next()) {
                         UUID id = rows.getObject(1, UUID.class);
                         result.add(new Candidate(id, rows.getString(2), rows.getInt(3), rows.getString(4),
-                            "Pickleball", rows.getBoolean(5), photos(c, id)));
+                            "Pickleball", rows.getBoolean(5), photos(c, id), rows.getBoolean(6)));
                     }
                 }
             }
@@ -72,13 +74,14 @@ public final class JdbcSwipeRepository implements SwipeRepository {
             try (var q = c.prepareStatement("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))")) {
                 q.setString(1, actor.toString()); q.execute();
             }
-            try (var q = c.prepareStatement("SELECT candidate_id, decision FROM app.swipe_submission WHERE user_id=? AND idempotency_key=?")) {
+            try (var q = c.prepareStatement("SELECT candidate_id, decision, match_status, match_id FROM app.swipe_submission WHERE user_id=? AND idempotency_key=?")) {
                 q.setObject(1, actor); q.setObject(2, command.idempotencyKey());
                 try (var rows = q.executeQuery()) {
                     if (rows.next()) {
                         if (!command.candidateId().equals(rows.getObject(1, UUID.class)) || !command.decision().name().equals(rows.getString(2)))
                             throw new SwipeFailure("idempotency_conflict");
-                        return Receipt.saved(actor, command);
+                        return new Receipt(actor, command.idempotencyKey(), command.candidateId(), command.decision(),
+                            "saved", rows.getString(3), rows.getObject(4, UUID.class));
                     }
                 }
             }
@@ -108,12 +111,44 @@ public final class JdbcSwipeRepository implements SwipeRepository {
                     q.setObject(1, actor); q.setObject(2, command.candidateId()); q.setString(3, command.decision().name()); q.executeUpdate();
                 }
             }
-            try (var q = c.prepareStatement("INSERT INTO app.swipe_submission(user_id,idempotency_key,candidate_id,decision) VALUES (?,?,?,?)")) {
+            UUID matchId = command.decision() == Decision.like ? match(c, actor, command.candidateId()) : null;
+            String matchStatus = matchId == null ? "none" : "matched";
+            try (var q = c.prepareStatement("INSERT INTO app.swipe_submission(user_id,idempotency_key,candidate_id,decision,match_status,match_id) VALUES (?,?,?,?,?,?)")) {
                 q.setObject(1, actor); q.setObject(2, command.idempotencyKey()); q.setObject(3, command.candidateId());
-                q.setString(4, command.decision().name()); q.executeUpdate();
+                q.setString(4, command.decision().name()); q.setString(5, matchStatus); q.setObject(6, matchId); q.executeUpdate();
             }
-            return Receipt.saved(actor, command);
+            return new Receipt(actor, command.idempotencyKey(), command.candidateId(), command.decision(), "saved", matchStatus, matchId);
         });
+    }
+    private UUID match(Connection c, UUID actor, UUID candidate) throws SQLException {
+        // Projection exposes only participant likes, never other users' passes.
+        try (var q = c.prepareStatement("""
+            INSERT INTO app.swipe_like(sender_user_id,recipient_user_id,candidate_id)
+            SELECT ?,p.user_id,p.candidate_id FROM app.swipe_profile p WHERE p.candidate_id=?
+            ON CONFLICT (sender_user_id,recipient_user_id) DO NOTHING
+            """)) {
+            q.setObject(1,actor); q.setObject(2,candidate); q.executeUpdate();
+        }
+        UUID peer;
+        try (var q = c.prepareStatement("SELECT recipient_user_id FROM app.swipe_like WHERE sender_user_id=? AND candidate_id=?")) {
+            q.setObject(1,actor); q.setObject(2,candidate);
+            try(var rows=q.executeQuery()) { if(!rows.next()) return null; peer=rows.getObject(1,UUID.class); }
+        }
+        // PostgreSQL compares UUIDs as unsigned bytes; canonical strings preserve that order.
+        UUID low=actor.toString().compareTo(peer.toString())<0?actor:peer;
+        UUID high=low.equals(actor)?peer:actor;
+        try (var q = c.prepareStatement("""
+            INSERT INTO app.swipe_match(match_id,user_low,user_high)
+            SELECT ?,?,? WHERE EXISTS (SELECT 1 FROM app.swipe_like WHERE sender_user_id=? AND recipient_user_id=?)
+            ON CONFLICT (user_low,user_high) DO NOTHING
+            """)) {
+            q.setObject(1,UUID.randomUUID()); q.setObject(2,low); q.setObject(3,high);
+            q.setObject(4,peer); q.setObject(5,actor); q.executeUpdate();
+        }
+        try (var q = c.prepareStatement("SELECT match_id FROM app.swipe_match WHERE user_low=? AND user_high=?")) {
+            q.setObject(1,low); q.setObject(2,high);
+            try(var rows=q.executeQuery()) { return rows.next()?rows.getObject(1,UUID.class):null; }
+        }
     }
     @Override public byte[] photo(UUID actor, UUID candidate, UUID photo) {
         return transaction(actor, c -> {

@@ -1,6 +1,33 @@
 {
-  "requestId" : "swipe-example",
+  "version" : 1,
   "result" : {
+    "messages" : {
+      "pass" : "Pass",
+      "nextPhoto" : "Next photo",
+      "emptyDetail" : "There are no more eligible players right now. Check back later.",
+      "previousPhoto" : "Previous photo",
+      "matchConfirmed" : "It’s a match!",
+      "queueStorageFailed" : "Your choice could not be kept safely on this device. Please try again.",
+      "hint" : "Tap photos to browse. Scroll for details. Swipe left to pass or right to like.",
+      "actionFailed" : "Your choice could not be saved. You can retry it.",
+      "keepSwiping" : "Keep swiping",
+      "retryPending" : "Retry unsaved choices",
+      "saving" : "Saving your choice…",
+      "title" : "Find your next game",
+      "passFeedback" : "PASS",
+      "loadFailed" : "Players could not be loaded. Please try again.",
+      "pendingSaves" : "Your choices are saving in the background.",
+      "boostUnavailable" : "Boost is not available yet.",
+      "photoUnavailable" : "Photo unavailable",
+      "likeFeedback" : "LIKE",
+      "loading" : "Finding players…",
+      "emptyTitle" : "You’re all caught up",
+      "retry" : "Try again",
+      "like" : "Like",
+      "matchFailed" : "Your match could not be confirmed. Please retry your choice.",
+      "matchPending" : "They liked you too. Confirming your match…"
+    },
+    "userId" : "10000000-0000-4000-8000-000000000001",
     "candidates" : [ {
       "screen" : {
         "version" : 1,
@@ -85,28 +112,9 @@
           "version" : 1
         } ]
       },
+      "incomingLike" : false,
       "candidateId" : "20000000-0000-4000-8000-000000000001"
-    } ],
-    "userId" : "10000000-0000-4000-8000-000000000001",
-    "messages" : {
-      "hint" : "Tap photos to browse. Scroll for details. Swipe left to pass or right to like.",
-      "loading" : "Finding players…",
-      "emptyTitle" : "You’re all caught up",
-      "pass" : "Pass",
-      "previousPhoto" : "Previous photo",
-      "emptyDetail" : "There are no more eligible players right now. Check back later.",
-      "saving" : "Saving your choice…",
-      "title" : "Find your next game",
-      "nextPhoto" : "Next photo",
-      "likeFeedback" : "LIKE",
-      "like" : "Like",
-      "retry" : "Try again",
-      "loadFailed" : "Players could not be loaded. Please try again.",
-      "boostUnavailable" : "Boost is not available yet.",
-      "passFeedback" : "PASS",
-      "actionFailed" : "Your choice could not be saved. Your card is still here.",
-      "photoUnavailable" : "Photo unavailable"
-    }
+    } ]
   },
-  "version" : 1
+  "requestId" : "swipe-example"
 }

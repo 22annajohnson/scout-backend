@@ -5,7 +5,8 @@ confirmed, nonanonymous Supabase account with a completed starter profile.
 
 - `GET /v1/swipe/candidates`: up to ten published, active adult profiles, ordered
   by stable candidate ID. Excludes self, profiles without photos, and every
-  previously actioned profile. No ranking, recycling, or mutual matching yet.
+  previously actioned profile. No ranking or recycling. `incomingLike` reports a prior like from that player;
+  incoming passes are never exposed.
 - `POST /v1/swipe/actions`: `{idempotencyKey,candidateId,decision}` where decision
   is `pass` or `like`. Same key/body replays a saved receipt, even after unpublish;
   changed body conflicts. A fresh key with the same prior decision returns saved
@@ -14,8 +15,14 @@ confirmed, nonanonymous Supabase account with a completed starter profile.
   at most 2 MiB, no-store. Publication eligibility remains required; prior action
   does not interrupt a photo already being displayed.
 
-Only a matching saved receipt authorizes advancing the native deck. A failure
-retains the current card/key for retry. `matchStatus:notSupported` is explicit.
+Native may advance after durably storing the decision in an account/environment-scoped
+outbox, before the request finishes. Retry the same key/body after uncertain failures.
+A preloaded incoming like is provisional: only a matching receipt with
+`matchStatus:matched` and a nonnull `matchId` confirms a saved mutual match.
+`none` requires a null ID; passes cannot match. Reciprocal likes create one pair
+match transactionally. Original receipts remain immutable even if a match forms later;
+this slice has no notification/list endpoint for the earlier liker. Failed saves
+remain visible and retryable, never silently discarded.
 Responses are at most 512 KiB. Unknown fields/components/actions fail closed.
 
 `SwipeCard` has ordered children; `PhotoGallery` is root-only and can contain one
@@ -31,7 +38,15 @@ The single deck example protects composition, identity overlay, padded body,
 truthful missing feedback, and fictional-data disclosure. Account/eligibility
 combinations and malformed variants belong in Java/Swift parameterized tests.
 
-Deployment requires reviewed V003 after V001/V002 and an explicit development
+Deployment requires reviewed V003 then V004 after V001/V002 and an explicit development
 seed/publication operation. V003 never publishes existing private onboarding
 photos. Runtime cannot modify published profile/photo data. Migration credentials
 remain separate. No new environment variables or storage service are required.
+
+V004 projects existing likes (not passes) into participant-scoped rows, adds unique
+mutual-match storage, and adds immutable match outcomes to submission receipts.
+Existing receipts start as `none`; existing reciprocal likes are recognized on a
+new submission, not fabricated into historical receipts. It does not publish profiles.
+This revision changes the unreleased swipe-v1 contract in place: PR25 is unmerged,
+with only the paired PR21 local development consumer. Upgrade that consumer and
+backend together; leave the older local test service running until then.

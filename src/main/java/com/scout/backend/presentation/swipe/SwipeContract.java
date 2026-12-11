@@ -30,7 +30,7 @@ public final class SwipeContract {
     public Object deck(UUID actor, List<Candidate> candidates, String requestId) {
         var composer = new SwipeComposer();
         return envelope(requestId, Map.of("userId", actor, "messages", composer.messages(), "candidates", candidates.stream()
-            .map(candidate -> Map.of("candidateId", candidate.id(), "screen", composer.compose(candidate, requestId))).toList()));
+            .map(candidate -> Map.of("candidateId", candidate.id(), "incomingLike", candidate.incomingLike(), "screen", composer.compose(candidate, requestId))).toList()));
     }
     public Object envelope(String requestId, Object result) { return Map.of("version", 1, "requestId", requestId, "result", result); }
     public String response(Object value) {

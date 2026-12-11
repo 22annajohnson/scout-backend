@@ -7,16 +7,20 @@ import java.util.UUID;
 public interface SwipeRepository {
     record Photo(UUID id, String accessibilityLabel) {}
     record Candidate(UUID id, String name, int age, String introduction, String sportLabel,
-                     boolean developmentProfile, List<Photo> photos) {
+                     boolean developmentProfile, List<Photo> photos, boolean incomingLike) {
         public Candidate { photos = List.copyOf(photos); }
+        public Candidate(UUID id, String name, int age, String introduction, String sportLabel,
+                         boolean developmentProfile, List<Photo> photos) {
+            this(id, name, age, introduction, sportLabel, developmentProfile, photos, false);
+        }
     }
     enum Decision { pass, like }
     record Command(UUID idempotencyKey, UUID candidateId, Decision decision) {}
     record Receipt(UUID userId, UUID idempotencyKey, UUID candidateId, Decision decision,
-                   String outcome, String matchStatus) {
+                   String outcome, String matchStatus, UUID matchId) {
         public static Receipt saved(UUID actor, Command command) {
             return new Receipt(actor, command.idempotencyKey(), command.candidateId(),
-                command.decision(), "saved", "notSupported");
+                command.decision(), "saved", "none", null);
         }
     }
     List<Candidate> candidates(UUID actor);
