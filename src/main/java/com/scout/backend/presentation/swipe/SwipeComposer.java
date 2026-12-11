@@ -21,20 +21,20 @@ public final class SwipeComposer {
             "Player feedback is not available yet.", null, null, List.of()), null));
         body.add(new SwipeComponents.Stack("profile.availability",new StackParameters("regular"),List.of(
             new Text("availability.label",new TextParameters("AVAILABILITY OVERLAP","label"),null),
-            new Text("availability.title",new TextParameters("Availability not shared","headline"),null),
+            new Text("availability.title",new TextParameters("Availability not shared","headline"),primaryText()),
             new Text("availability.detail",new TextParameters("Shared times are unavailable. Availability has not been added.","body"),null)),
             new Presentation(null,null,null,Color.GLASS,Color.BORDER,Padding.all(16),12,null)));
-        body.add(new Text("profile.court.title",new TextParameters("On the court","headline"),null));
+        body.add(new Text("profile.court.title",new TextParameters("On the court","headline"),primaryText()));
         body.add(new StatGrid("profile.court.stats",new StatGridParameters(3,List.of(
             new Stat("format","Format","Not shared"),new Stat("games","Games played","Unavailable"),
             new Stat("attendance","Attendance","Unavailable"))),null));
-        body.add(new Text("profile.highlights.title",new TextParameters("Player highlights","headline"),null));
+        body.add(new Text("profile.highlights.title",new TextParameters("Player highlights","headline"),primaryText()));
         body.add(new IconRows("profile.highlights",new IconRowsParameters(List.of(
             new IconRow("reliability","shield","Reliability unavailable","Attendance information is not available yet."),
             new IconRow("games","shield","Game history unavailable","Community game history is not available yet."),
             new IconRow("style","shield","Playing style not shared","Player feedback is not available yet."))),null));
         body.add(new SwipeComponents.Stack("profile.about",new StackParameters("compact"),List.of(
-            new Text("about.title",new TextParameters("A little more about " + candidate.name(),"headline"),null),
+            new Text("about.title",new TextParameters("A little more about " + candidate.name(),"headline"),primaryText()),
             new Text("about.detail",new TextParameters(candidate.introduction()==null?"No introduction shared yet.":candidate.introduction(),"body"),
                 new Presentation(Color.SECONDARY,null,null,null,null,null,null,null))),null));
         body.add(new Text("profile.score",new TextParameters("Scout score unavailable","caption"),null));
@@ -46,6 +46,7 @@ public final class SwipeComposer {
             new Action("submit", "pass"), new Action("submit", "like")), List.copyOf(children), null);
         return new Document(1, requestId, new Template("swipe.profile", 1), List.of(card));
     }
+    private Presentation primaryText() { return new Presentation(Color.PRIMARY,null,null,null,null,null,null,null); }
     public Map<String,String> messages() {
         return Map.ofEntries(
             Map.entry("title", "Find your next game"), Map.entry("hint", "Tap photos to browse. Scroll for details. Swipe left to pass or right to like."),

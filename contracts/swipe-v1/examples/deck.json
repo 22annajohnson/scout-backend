@@ -1,225 +1,8 @@
 {
+  "requestId" : "swipe-example",
   "version" : 1,
   "result" : {
     "candidates" : [ {
-      "screen" : {
-        "version" : 1,
-        "requestId" : "swipe-example",
-        "template" : {
-          "id" : "swipe.profile",
-          "revision" : 1
-        },
-        "components" : [ {
-          "id" : "profile.card",
-          "parameters" : {
-            "candidateId" : "20000000-0000-4000-8000-000000000001",
-            "requiredNativeState" : "sessionVerified",
-            "developmentProfile" : true,
-            "passAction" : {
-              "kind" : "submit",
-              "operation" : "pass"
-            },
-            "likeAction" : {
-              "kind" : "submit",
-              "operation" : "like"
-            }
-          },
-          "components" : [ {
-            "id" : "profile.photos",
-            "parameters" : {
-              "photos" : [ {
-                "id" : "30000000-0000-4000-8000-000000000001",
-                "accessibilityLabel" : "Alex’s first profile photo"
-              } ]
-            },
-            "components" : [ {
-              "id" : "profile.identity",
-              "parameters" : {
-                "name" : "Alex",
-                "age" : 28,
-                "sportLabel" : "Pickleball"
-              },
-              "item" : "ProfileIdentity",
-              "version" : 1
-            } ],
-            "item" : "PhotoGallery",
-            "version" : 1
-          }, {
-            "id" : "profile.body",
-            "parameters" : {
-              "spacing" : "regular"
-            },
-            "components" : [ {
-              "id" : "profile.vibe",
-              "parameters" : {
-                "eyebrow" : "YOUR MATCH VIBE",
-                "title" : "A new player to discover",
-                "detail" : "Player feedback is not available yet.",
-                "traits" : [ ]
-              },
-              "item" : "MatchVibe",
-              "version" : 1
-            }, {
-              "id" : "profile.availability",
-              "parameters" : {
-                "spacing" : "regular"
-              },
-              "components" : [ {
-                "id" : "availability.label",
-                "parameters" : {
-                  "text" : "AVAILABILITY OVERLAP",
-                  "role" : "label"
-                },
-                "item" : "Text",
-                "version" : 1
-              }, {
-                "id" : "availability.title",
-                "parameters" : {
-                  "text" : "Availability not shared",
-                  "role" : "headline"
-                },
-                "item" : "Text",
-                "version" : 1
-              }, {
-                "id" : "availability.detail",
-                "parameters" : {
-                  "text" : "Shared times are unavailable. Availability has not been added.",
-                  "role" : "body"
-                },
-                "item" : "Text",
-                "version" : 1
-              } ],
-              "presentation" : {
-                "background" : "surface.glass",
-                "border" : "border.glass",
-                "padding" : {
-                  "top" : 16,
-                  "trailing" : 16,
-                  "bottom" : 16,
-                  "leading" : 16
-                },
-                "spacing" : 12
-              },
-              "item" : "Stack",
-              "version" : 1
-            }, {
-              "id" : "profile.court.title",
-              "parameters" : {
-                "text" : "On the court",
-                "role" : "headline"
-              },
-              "item" : "Text",
-              "version" : 1
-            }, {
-              "id" : "profile.court.stats",
-              "parameters" : {
-                "columns" : 3,
-                "items" : [ {
-                  "id" : "format",
-                  "label" : "Format",
-                  "value" : "Not shared"
-                }, {
-                  "id" : "games",
-                  "label" : "Games played",
-                  "value" : "Unavailable"
-                }, {
-                  "id" : "attendance",
-                  "label" : "Attendance",
-                  "value" : "Unavailable"
-                } ]
-              },
-              "item" : "StatGrid",
-              "version" : 1
-            }, {
-              "id" : "profile.highlights.title",
-              "parameters" : {
-                "text" : "Player highlights",
-                "role" : "headline"
-              },
-              "item" : "Text",
-              "version" : 1
-            }, {
-              "id" : "profile.highlights",
-              "parameters" : {
-                "rows" : [ {
-                  "id" : "reliability",
-                  "icon" : "shield",
-                  "title" : "Reliability unavailable",
-                  "detail" : "Attendance information is not available yet."
-                }, {
-                  "id" : "games",
-                  "icon" : "shield",
-                  "title" : "Game history unavailable",
-                  "detail" : "Community game history is not available yet."
-                }, {
-                  "id" : "style",
-                  "icon" : "shield",
-                  "title" : "Playing style not shared",
-                  "detail" : "Player feedback is not available yet."
-                } ]
-              },
-              "item" : "IconRows",
-              "version" : 1
-            }, {
-              "id" : "profile.about",
-              "parameters" : {
-                "spacing" : "compact"
-              },
-              "components" : [ {
-                "id" : "about.title",
-                "parameters" : {
-                  "text" : "A little more about Alex",
-                  "role" : "headline"
-                },
-                "item" : "Text",
-                "version" : 1
-              }, {
-                "id" : "about.detail",
-                "parameters" : {
-                  "text" : "Looking for friendly games.",
-                  "role" : "body"
-                },
-                "presentation" : {
-                  "foreground" : "text.secondary"
-                },
-                "item" : "Text",
-                "version" : 1
-              } ],
-              "item" : "Stack",
-              "version" : 1
-            }, {
-              "id" : "profile.score",
-              "parameters" : {
-                "text" : "Scout score unavailable",
-                "role" : "caption"
-              },
-              "item" : "Text",
-              "version" : 1
-            }, {
-              "id" : "profile.development",
-              "parameters" : {
-                "text" : "Fictional development profile — for testing Scout only.",
-                "role" : "caption"
-              },
-              "item" : "Text",
-              "version" : 1
-            } ],
-            "presentation" : {
-              "padding" : {
-                "top" : 8,
-                "trailing" : 24,
-                "bottom" : 24,
-                "leading" : 24
-              },
-              "spacing" : 16
-            },
-            "item" : "Stack",
-            "version" : 1
-          } ],
-          "item" : "SwipeCard",
-          "version" : 1
-        } ]
-      },
       "matchPresentation" : {
         "version" : 1,
         "requestId" : "swipe-example",
@@ -371,14 +154,239 @@
         } ]
       },
       "candidateId" : "20000000-0000-4000-8000-000000000001",
-      "incomingLike" : false
+      "incomingLike" : false,
+      "screen" : {
+        "version" : 1,
+        "requestId" : "swipe-example",
+        "template" : {
+          "id" : "swipe.profile",
+          "revision" : 1
+        },
+        "components" : [ {
+          "id" : "profile.card",
+          "parameters" : {
+            "candidateId" : "20000000-0000-4000-8000-000000000001",
+            "requiredNativeState" : "sessionVerified",
+            "developmentProfile" : true,
+            "passAction" : {
+              "kind" : "submit",
+              "operation" : "pass"
+            },
+            "likeAction" : {
+              "kind" : "submit",
+              "operation" : "like"
+            }
+          },
+          "components" : [ {
+            "id" : "profile.photos",
+            "parameters" : {
+              "photos" : [ {
+                "id" : "30000000-0000-4000-8000-000000000001",
+                "accessibilityLabel" : "Alex’s first profile photo"
+              } ]
+            },
+            "components" : [ {
+              "id" : "profile.identity",
+              "parameters" : {
+                "name" : "Alex",
+                "age" : 28,
+                "sportLabel" : "Pickleball"
+              },
+              "item" : "ProfileIdentity",
+              "version" : 1
+            } ],
+            "item" : "PhotoGallery",
+            "version" : 1
+          }, {
+            "id" : "profile.body",
+            "parameters" : {
+              "spacing" : "regular"
+            },
+            "components" : [ {
+              "id" : "profile.vibe",
+              "parameters" : {
+                "eyebrow" : "YOUR MATCH VIBE",
+                "title" : "A new player to discover",
+                "detail" : "Player feedback is not available yet.",
+                "traits" : [ ]
+              },
+              "item" : "MatchVibe",
+              "version" : 1
+            }, {
+              "id" : "profile.availability",
+              "parameters" : {
+                "spacing" : "regular"
+              },
+              "components" : [ {
+                "id" : "availability.label",
+                "parameters" : {
+                  "text" : "AVAILABILITY OVERLAP",
+                  "role" : "label"
+                },
+                "item" : "Text",
+                "version" : 1
+              }, {
+                "id" : "availability.title",
+                "parameters" : {
+                  "text" : "Availability not shared",
+                  "role" : "headline"
+                },
+                "presentation" : {
+                  "foreground" : "text.primary"
+                },
+                "item" : "Text",
+                "version" : 1
+              }, {
+                "id" : "availability.detail",
+                "parameters" : {
+                  "text" : "Shared times are unavailable. Availability has not been added.",
+                  "role" : "body"
+                },
+                "item" : "Text",
+                "version" : 1
+              } ],
+              "presentation" : {
+                "background" : "surface.glass",
+                "border" : "border.glass",
+                "padding" : {
+                  "top" : 16,
+                  "trailing" : 16,
+                  "bottom" : 16,
+                  "leading" : 16
+                },
+                "spacing" : 12
+              },
+              "item" : "Stack",
+              "version" : 1
+            }, {
+              "id" : "profile.court.title",
+              "parameters" : {
+                "text" : "On the court",
+                "role" : "headline"
+              },
+              "presentation" : {
+                "foreground" : "text.primary"
+              },
+              "item" : "Text",
+              "version" : 1
+            }, {
+              "id" : "profile.court.stats",
+              "parameters" : {
+                "columns" : 3,
+                "items" : [ {
+                  "id" : "format",
+                  "label" : "Format",
+                  "value" : "Not shared"
+                }, {
+                  "id" : "games",
+                  "label" : "Games played",
+                  "value" : "Unavailable"
+                }, {
+                  "id" : "attendance",
+                  "label" : "Attendance",
+                  "value" : "Unavailable"
+                } ]
+              },
+              "item" : "StatGrid",
+              "version" : 1
+            }, {
+              "id" : "profile.highlights.title",
+              "parameters" : {
+                "text" : "Player highlights",
+                "role" : "headline"
+              },
+              "presentation" : {
+                "foreground" : "text.primary"
+              },
+              "item" : "Text",
+              "version" : 1
+            }, {
+              "id" : "profile.highlights",
+              "parameters" : {
+                "rows" : [ {
+                  "id" : "reliability",
+                  "icon" : "shield",
+                  "title" : "Reliability unavailable",
+                  "detail" : "Attendance information is not available yet."
+                }, {
+                  "id" : "games",
+                  "icon" : "shield",
+                  "title" : "Game history unavailable",
+                  "detail" : "Community game history is not available yet."
+                }, {
+                  "id" : "style",
+                  "icon" : "shield",
+                  "title" : "Playing style not shared",
+                  "detail" : "Player feedback is not available yet."
+                } ]
+              },
+              "item" : "IconRows",
+              "version" : 1
+            }, {
+              "id" : "profile.about",
+              "parameters" : {
+                "spacing" : "compact"
+              },
+              "components" : [ {
+                "id" : "about.title",
+                "parameters" : {
+                  "text" : "A little more about Alex",
+                  "role" : "headline"
+                },
+                "presentation" : {
+                  "foreground" : "text.primary"
+                },
+                "item" : "Text",
+                "version" : 1
+              }, {
+                "id" : "about.detail",
+                "parameters" : {
+                  "text" : "Looking for friendly games.",
+                  "role" : "body"
+                },
+                "presentation" : {
+                  "foreground" : "text.secondary"
+                },
+                "item" : "Text",
+                "version" : 1
+              } ],
+              "item" : "Stack",
+              "version" : 1
+            }, {
+              "id" : "profile.score",
+              "parameters" : {
+                "text" : "Scout score unavailable",
+                "role" : "caption"
+              },
+              "item" : "Text",
+              "version" : 1
+            }, {
+              "id" : "profile.development",
+              "parameters" : {
+                "text" : "Fictional development profile — for testing Scout only.",
+                "role" : "caption"
+              },
+              "item" : "Text",
+              "version" : 1
+            } ],
+            "presentation" : {
+              "padding" : {
+                "top" : 8,
+                "trailing" : 24,
+                "bottom" : 24,
+                "leading" : 24
+              },
+              "spacing" : 16
+            },
+            "item" : "Stack",
+            "version" : 1
+          } ],
+          "item" : "SwipeCard",
+          "version" : 1
+        } ]
+      }
     } ],
     "messages" : {
-      "matchPending" : "They liked you too. Confirming your match…",
-      "loadFailed" : "Players could not be loaded. Please try again.",
-      "retry" : "Try again",
-      "title" : "Find your next game",
-      "passFeedback" : "PASS",
       "previousPhoto" : "Previous photo",
       "saving" : "Saving your choice…",
       "loading" : "Finding players…",
@@ -398,9 +406,13 @@
       "emptyDetail" : "There are no more eligible players right now. Check back later.",
       "matchConfirmed" : "It’s a match!",
       "retryPending" : "Retry unsaved choices",
-      "keepSwiping" : "Keep swiping"
+      "keepSwiping" : "Keep swiping",
+      "matchPending" : "They liked you too. Confirming your match…",
+      "loadFailed" : "Players could not be loaded. Please try again.",
+      "retry" : "Try again",
+      "title" : "Find your next game",
+      "passFeedback" : "PASS"
     },
     "userId" : "10000000-0000-4000-8000-000000000001"
-  },
-  "requestId" : "swipe-example"
+  }
 }
