@@ -13,7 +13,9 @@ import java.nio.charset.StandardCharsets;
 public final class JdbcProfileRepository implements ProfileRepository {
     private final DataSource source;
     private final ObjectMapper json=new ObjectMapper();
-    public JdbcProfileRepository(DataSource source){this.source=source;}
+    private final boolean developmentPlayers;
+    public JdbcProfileRepository(DataSource source){this(source,false);}
+    public JdbcProfileRepository(DataSource source,boolean developmentPlayers){this.source=source;this.developmentPlayers=developmentPlayers;}
     @FunctionalInterface private interface Work<T>{T run(Connection c)throws Exception;}
     private <T>T transaction(UUID actor,Work<T> work) {
         try(var c=source.getConnection()) {
@@ -21,6 +23,7 @@ public final class JdbcProfileRepository implements ProfileRepository {
             try {
                 c.createStatement().execute("SET LOCAL ROLE scout_app_runtime");
                 try(var q=c.prepareStatement("SELECT set_config('scout.actor',?,true)")){q.setString(1,actor.toString());q.execute();}
+                try(var q=c.prepareStatement("SELECT set_config('scout.development_players',?,true)")){q.setString(1,Boolean.toString(developmentPlayers));q.execute();}
                 T result=work.run(c);c.commit();return result;
             }catch(Exception e){c.rollback();if(e instanceof ProfileFailure failure)throw failure;throw new ProfileFailure("storage_unavailable");}
         }catch(SQLException e){throw new ProfileFailure("storage_unavailable");}

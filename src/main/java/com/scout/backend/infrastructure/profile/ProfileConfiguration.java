@@ -7,8 +7,8 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.*;
 @Configuration
 public class ProfileConfiguration {
-    @Bean ProfileRepository profileRepository(ObjectProvider<DataSource> source) {
-        var data=source.getIfAvailable();if(data!=null)return new JdbcProfileRepository(data);
+    @Bean ProfileRepository profileRepository(ObjectProvider<DataSource> source,org.springframework.core.env.Environment environment) {
+        var data=source.getIfAvailable();if(data!=null)return new JdbcProfileRepository(data,environment.getProperty("scout.development.players",Boolean.class,false));
         return new ProfileRepository() {
             public State read(UUID actor){throw new ProfileFailure("storage_unavailable");}
             public State submit(UUID actor,JsonNode command){throw new ProfileFailure("storage_unavailable");}

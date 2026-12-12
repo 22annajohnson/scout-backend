@@ -27,7 +27,7 @@ public class SwipeConfiguration {
             SwipePhotoObjects objects = secret.isBlank() ? SwipePhotoObjects.unavailable()
                 : new CachedSwipePhotoObjects(new SupabaseSwipePhotoObjects(environment.getRequiredProperty("SUPABASE_URL"),
                     environment.getProperty("SWIPE_PHOTO_BUCKET", "scout-development-photos"), secret));
-            return new JdbcSwipeRepository(dataSource, objects);
+            return new JdbcSwipeRepository(dataSource, objects, new com.scout.backend.infrastructure.profile.ProfileDiscovery(java.time.Clock.systemUTC(),environment.getProperty("scout.development.players",Boolean.class,false)));
         }
         return new SwipeRepository() {
             public List<Candidate> candidates(UUID actor) { throw new SwipeFailure("storage_unavailable"); }

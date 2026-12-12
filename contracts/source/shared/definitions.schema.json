@@ -5977,7 +5977,8 @@
             "storage_unavailable",
             "unauthenticated",
             "forbidden",
-            "provider_unavailable"
+            "provider_unavailable",
+            "profile_required"
           ]
         },
         "message": {

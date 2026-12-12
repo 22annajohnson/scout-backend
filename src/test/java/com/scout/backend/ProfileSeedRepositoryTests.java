@@ -1,0 +1,51 @@
+package com.scout.backend;
+import com.scout.backend.infrastructure.profile.*;
+import com.scout.backend.infrastructure.swipe.*;
+import com.scout.backend.domain.swipe.SwipeRepository.*;
+import java.nio.file.*;
+import java.sql.*;
+import java.time.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.jdbc.datasource.*;
+import static org.assertj.core.api.Assertions.*;
+
+@EnabledIfEnvironmentVariable(named="TEST_POSTGRES",matches="true")
+class ProfileSeedRepositoryTests {
+    @Test void repeatableSeedAndFreshPublicationScenarioWithScopedReset()throws Exception {
+        String url=System.getenv("DATABASE_URL");assertThat(url).matches("jdbc:postgresql://(localhost|127\\.0\\.0\\.1):[0-9]+/scout_test");
+        var admin=new DriverManagerDataSource(url,System.getenv("DATABASE_USERNAME"),System.getenv("DATABASE_PASSWORD"));
+        Path seed=Files.createTempFile("profile-seed", ".sql"),reset=Files.createTempFile("profile-reset", ".sql");
+        try(var c=admin.getConnection()) {
+            c.createStatement().execute(Files.readString(Path.of("db/migrations/V001__onboarding.sql")));
+            try {
+                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql","V006__match_inbox.sql","V007__player_profiles.sql"))c.createStatement().execute(Files.readString(Path.of("db/migrations/"+migration)));
+                assertThat(new ProcessBuilder("python3","scripts/profile_seed.py","--development-project","lrcpifrphqymisfdltue","--output",seed.toString()).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor()).isZero();
+                String sql=Files.readString(seed);c.createStatement().execute(sql);c.createStatement().execute(sql);
+                try(var r=c.createStatement().executeQuery("SELECT count(*) FROM app.development_seed_player")){r.next();assertThat(r.getInt(1)).isEqualTo(30);}
+                UUID actor=UUID.randomUUID(),photo=UUID.randomUUID();
+                try(var q=c.prepareStatement("INSERT INTO app.onboarding_draft(user_id,revision,current_step,reached_step,first_name,age,sport_id,completed_at) VALUES(?,1,5,5,'Real test',28,'pickleball',CURRENT_TIMESTAMP); INSERT INTO app.starter_profile(user_id,first_name,age,sport_id,latitude,longitude) VALUES(?,'Real test',28,'pickleball',40.78,-73.97)")){q.setObject(1,actor);q.setObject(2,actor);q.execute();}
+                try(var q=c.prepareStatement("INSERT INTO app.player_profile_photo(photo_id,user_id,jpeg) SELECT ?,?,jpeg FROM app.player_profile_photo LIMIT 1")){q.setObject(1,photo);q.setObject(2,actor);q.executeUpdate();}
+                try(var q=c.prepareStatement("INSERT INTO app.player_profile_draft(user_id,revision,draft,resume_section) SELECT ?,1,jsonb_set(jsonb_set(draft,'{firstName}','\"Real test\"'),'{photoIds}',jsonb_build_array(?::text)),'overview' FROM app.player_profile_draft LIMIT 1")){q.setObject(1,actor);q.setString(2,photo.toString());q.executeUpdate();}
+                var restricted=new DelegatingDataSource(admin){@Override public Connection getConnection()throws SQLException{var v=super.getConnection();v.createStatement().execute("SET ROLE scout_app_runtime");return v;}};
+                var profiles=new JdbcProfileRepository(restricted,true);var command=new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode().put("operation","publish").put("expectedRevision",1).put("idempotencyKey",UUID.randomUUID().toString());
+                var before=new JdbcSwipeRepository(restricted,SwipePhotoObjects.unavailable(),new ProfileDiscovery(Clock.systemUTC(),true));
+                var browsing=before.candidates(actor);assertThat(browsing).hasSize(10);
+                assertThatThrownBy(()->before.submit(actor,new Command(UUID.randomUUID(),browsing.getFirst().id(),Decision.like))).hasMessage("profile_required");
+                assertThat(profiles.submit(actor,command).canSwipe()).isTrue();
+                var disabled=new JdbcSwipeRepository(restricted,SwipePhotoObjects.unavailable(),new ProfileDiscovery());assertThat(disabled.candidates(actor)).isEmpty();
+                var enabled=new JdbcSwipeRepository(restricted,SwipePhotoObjects.unavailable(),new ProfileDiscovery(Clock.systemUTC(),true));
+                var deck=enabled.candidates(actor);assertThat(deck).hasSize(10);assertThat(deck).allMatch(v->v.details()!=null&&v.details().profile().complete()&&v.details().distanceKm()<=25);
+                var contract=new com.scout.backend.presentation.swipe.SwipeContract();
+                assertThat(contract.response(contract.deck(actor,deck,"real-profile-deck"),true)).contains("Based on shared profile preferences").doesNotContain("96%");
+                var liked=deck.stream().filter(Candidate::incomingLike).findFirst().orElseThrow();
+                var choice=new Command(UUID.randomUUID(),liked.id(),Decision.like);var receipt=enabled.submit(actor,choice);assertThat(receipt.matchStatus()).isEqualTo("matched");assertThat(enabled.submit(actor,choice)).isEqualTo(receipt);
+                // Seed reruns preserve saved decisions/matches and never overwrite the real user's profile.
+                c.createStatement().execute(sql);assertThat(enabled.candidates(actor)).noneMatch(v->v.id().equals(liked.id()));assertThat(profiles.read(actor).draft().firstName()).isEqualTo("Real test");
+                assertThat(new ProcessBuilder("python3","scripts/profile_seed.py","--development-project","lrcpifrphqymisfdltue","--reset-actor",actor.toString(),"--output",reset.toString()).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor()).isZero();
+                c.createStatement().execute(Files.readString(reset));assertThat(enabled.candidates(actor)).anyMatch(v->v.id().equals(liked.id())&&v.incomingLike());assertThat(profiles.read(actor).draft().firstName()).isEqualTo("Real test");
+            }finally{c.createStatement().execute("ROLLBACK;DROP SCHEMA app CASCADE; DROP ROLE scout_app_runtime");Files.deleteIfExists(seed);Files.deleteIfExists(reset);}
+        }
+    }
+}

@@ -10,8 +10,10 @@ import java.util.*;
 public final class JdbcSwipeRepository implements SwipeRepository {
     private final DataSource source;
     private final SwipePhotoObjects objects;
+    private final com.scout.backend.infrastructure.profile.ProfileDiscovery profiles;
     public JdbcSwipeRepository(DataSource source) { this(source, SwipePhotoObjects.unavailable()); }
-    public JdbcSwipeRepository(DataSource source, SwipePhotoObjects objects) { this.source = source; this.objects = objects; }
+    public JdbcSwipeRepository(DataSource source, SwipePhotoObjects objects) { this(source,objects,null); }
+    public JdbcSwipeRepository(DataSource source, SwipePhotoObjects objects,com.scout.backend.infrastructure.profile.ProfileDiscovery profiles) { this.source=source;this.objects=objects;this.profiles=profiles; }
     @FunctionalInterface private interface Work<T> { T run(Connection c) throws SQLException; }
     private <T> T transaction(UUID actor, Work<T> work) {
         try (var c = source.getConnection()) {
@@ -36,6 +38,7 @@ public final class JdbcSwipeRepository implements SwipeRepository {
     }
     @Override public List<Candidate> candidates(UUID actor) {
         return transaction(actor, c -> {
+            if(profiles!=null)return profiles.candidates(c,actor);
             var result = new ArrayList<Candidate>();
             try (var q = c.prepareStatement("""
                 SELECT p.candidate_id, p.name, p.age, p.introduction, p.development_profile,
@@ -98,6 +101,7 @@ public final class JdbcSwipeRepository implements SwipeRepository {
                 }
             }
             if (!saved) {
+                if(profiles!=null)profiles.authorize(c,actor,command.candidateId());
                 // RLS excludes actor/unpublished/inactive profiles in this serializable transaction.
                 try (var q = c.prepareStatement("""
                     SELECT p.candidate_id FROM app.swipe_profile p

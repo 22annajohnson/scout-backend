@@ -15,10 +15,10 @@ public final class SwipeComposer {
     public SwipeComposer(boolean demoPreview) { this.demoPreview = demoPreview; }
     public Document compose(Candidate candidate, String requestId) {
         var identity = new Identity("profile.identity", new IdentityParameters(candidate.name(), candidate.age(),
-            null, candidate.sportLabel(), null), null);
+            null, candidate.sportLabel(), candidate.details()==null?null:skill(candidate.details().profile().skill())), null);
         var children = new ArrayList<Node>();
         children.add(new Gallery("profile.photos", new GalleryParameters(candidate.photos().stream()
-            .map(photo -> new Photo(photo.id(), photo.accessibilityLabel())).toList(), null), List.of(identity), null));
+            .map(photo -> new Photo(photo.id(), photo.accessibilityLabel())).toList(), candidate.details()==null?null:Math.max(1,Math.round(candidate.details().distanceKm()))+" km away"), List.of(identity), null));
         var body = new ArrayList<Node>();
         body.add(new Vibe("profile.vibe", new VibeParameters("YOUR MATCH VIBE", "A new player to discover",
             "Player feedback is not available yet.", null, null, List.of()), null));
@@ -41,8 +41,15 @@ public final class SwipeComposer {
             new Text("about.detail",new TextParameters(candidate.introduction()==null?"No introduction shared yet.":candidate.introduction(),"body"),
                 new Presentation(Color.SECONDARY,null,null,null,null,null,null,null))),null));
         body.add(new Text("profile.score",new TextParameters("Scout score unavailable","caption"),null));
+        if(candidate.details()!=null) {
+            var detail=candidate.details();var profile=detail.profile();
+            String times=detail.viewerZone()==null?"Add your availability to see shared times.":detail.overlap().isEmpty()?"No shared times in the next seven days.":detail.overlap().stream().limit(3).map(interval->java.time.format.DateTimeFormatter.ofPattern("EEE h:mm a",Locale.US).withZone(detail.viewerZone()).format(interval.start())+"–"+java.time.format.DateTimeFormatter.ofPattern("h:mm a",Locale.US).withZone(detail.viewerZone()).format(interval.end())).collect(java.util.stream.Collectors.joining(" · "))+" ("+detail.viewerZone().getId()+")";
+            body.set(0,new Vibe("profile.vibe",new VibeParameters("YOUR MATCH VIBE",profile.intensity().equals("goodCompany")?"Good company on court":"Ready for a challenge","Based on shared profile preferences, not player reviews.",null,null,List.of()),null));
+            body.set(1,new SwipeComponents.Stack("profile.availability",new StackParameters("regular"),List.of(new Text("availability.label",new TextParameters("AVAILABILITY OVERLAP","label"),null),new Text("availability.title",new TextParameters(detail.overlap().isEmpty()?"Find your next time":"Time to play together","headline"),primaryText()),new Text("availability.detail",new TextParameters(times,"body"),null)),new Presentation(null,null,null,Color.GLASS,Color.BORDER,Padding.all(16),12,null)));
+            body.set(5,new IconRows("profile.highlights",new IconRowsParameters(List.of(new IconRow("experience","shield",skill(profile.skill()),"Experience shared by this player."),new IconRow("preference","shield",profile.intensity().equals("goodCompany")?"Good company":"A challenge","Their preferred game intensity."),new IconRow("lookingFor","shield","Looking for",profile.intents().stream().sorted().map(this::intent).collect(java.util.stream.Collectors.joining(" · "))))),null));
+        }
         // Explicit opt-in and administrator-owned fictional marker are both required.
-        if (demoPreview && candidate.developmentProfile()) {
+        if (demoPreview && candidate.developmentProfile() && candidate.details()==null) {
             body.set(0, new Vibe("profile.vibe", new VibeParameters("YOUR MATCH VIBE · DEMO",
                 "Friendly rallies, good company", "Fictional sample feedback for previewing Scout.",
                 "SAMPLE TRAITS", "Illustrative values — not player reviews", List.of(
@@ -70,6 +77,8 @@ public final class SwipeComposer {
             new Action("submit", "pass"), new Action("submit", "like")), List.copyOf(children), null);
         return new Document(1, requestId, new Template("swipe.profile", 1), List.of(card));
     }
+    private String skill(String value){return switch(value){case "justStarting"->"Just starting";case "gettingComfortable"->"Getting comfortable";default->"Confident";};}
+    private String intent(String value){return switch(value){case "regularPartner"->"A regular partner";case "pickupGames"->"Pickup games";case "learnTogether"->"Learn together";default->"Tournaments";};}
     private Presentation primaryText() { return new Presentation(Color.PRIMARY,null,null,null,null,null,null,null); }
     public Map<String,String> messages() {
         return Map.ofEntries(

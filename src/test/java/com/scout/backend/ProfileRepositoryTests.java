@@ -49,6 +49,16 @@ class ProfileRepositoryTests {
                 repo.submit(alice,command(7,"savePhotosBio","{\"photoIds\":[],\"bio\":\"\"}"));
                 var restored=new JdbcProfileRepository(restricted).read(alice);assertThat(restored.canSwipe()).isTrue();assertThat(restored.draft().complete()).isFalse();assertThat(repo.photo(alice,photoId)).containsExactly(1,2,3);
                 try(var r=c.createStatement().executeQuery("SELECT introduction FROM app.swipe_profile")){r.next();assertThat(r.getString(1)).isEqualTo("Friendly games");}
+                // Production discovery uses the same published state and gates new actions inside its transaction.
+                UUID far=UUID.randomUUID(),hidden=UUID.randomUUID();
+                publishSample(c,alice,bob,40.79,-73.97,true);publishSample(c,alice,far,34.05,-118.24,true);publishSample(c,alice,hidden,40.78,-73.97,false);
+                var discovery=new com.scout.backend.infrastructure.profile.ProfileDiscovery(java.time.Clock.fixed(java.time.Instant.parse("2026-12-12T12:00:00Z"),java.time.ZoneOffset.UTC));
+                var swipe=new com.scout.backend.infrastructure.swipe.JdbcSwipeRepository(restricted,com.scout.backend.infrastructure.swipe.SwipePhotoObjects.unavailable(),discovery);
+                var candidates=swipe.candidates(alice);assertThat(candidates).hasSize(1);assertThat(candidates.getFirst().name()).isEqualTo("Sample");assertThat(candidates.getFirst().details().distanceKm()).isBetween(1.0,1.2);
+                UUID peer=candidates.getFirst().id();var choice=new com.scout.backend.domain.swipe.SwipeRepository.Command(UUID.randomUUID(),peer,com.scout.backend.domain.swipe.SwipeRepository.Decision.like);
+                var receipt=swipe.submit(alice,choice);assertThat(swipe.submit(alice,choice)).isEqualTo(receipt);assertThat(swipe.candidates(alice)).isEmpty();
+                UUID aliceCandidate;try(var q=c.prepareStatement("SELECT candidate_id FROM app.player_profile_publication WHERE user_id=?")){q.setObject(1,alice);try(var r=q.executeQuery()){r.next();aliceCandidate=r.getObject(1,UUID.class);}}
+                var mutual=swipe.submit(bob,new com.scout.backend.domain.swipe.SwipeRepository.Command(UUID.randomUUID(),aliceCandidate,com.scout.backend.domain.swipe.SwipeRepository.Decision.like));assertThat(mutual.matchStatus()).isEqualTo("matched");assertThat(mutual.matchId()).isNotNull();
                 try(var runtime=restricted.getConnection()) {
                     try(var r=runtime.createStatement().executeQuery("SELECT count(*) FROM app.player_profile_draft")){r.next();assertThat(r.getInt(1)).isZero();}
                     assertThatThrownBy(()->runtime.createStatement().execute("SELECT app.publish_player_profile()")).isInstanceOf(SQLException.class);
@@ -57,4 +67,15 @@ class ProfileRepositoryTests {
             }finally{c.createStatement().execute("DROP SCHEMA app CASCADE; DROP ROLE scout_app_runtime");}
         }
     }
+    private void publishSample(Connection c,UUID source,UUID actor,double lat,double lon,boolean active)throws Exception {
+        ObjectNode draft;
+        try(var q=c.prepareStatement("SELECT snapshot::text FROM app.player_profile_publication WHERE user_id=?")){q.setObject(1,source);try(var r=q.executeQuery()){r.next();draft=(ObjectNode)json.readTree(r.getString(1));}}
+        UUID photo=UUID.randomUUID();draft.put("firstName","Sample");draft.putArray("photoIds").add(photo.toString());((ObjectNode)draft.path("location")).put("latitude",lat).put("longitude",lon);
+        try(var q=c.prepareStatement("INSERT INTO app.onboarding_draft(user_id,revision,current_step,reached_step,first_name,age,sport_id,completed_at) VALUES(?,1,5,5,'Sample',28,'pickleball',CURRENT_TIMESTAMP) ON CONFLICT DO NOTHING; INSERT INTO app.starter_profile(user_id,first_name,age,sport_id) VALUES(?,'Sample',28,'pickleball') ON CONFLICT DO NOTHING")){q.setObject(1,actor);q.setObject(2,actor);q.execute();}
+        try(var q=c.prepareStatement("INSERT INTO app.player_profile_photo(photo_id,user_id,jpeg) VALUES(?,?,?)")){q.setObject(1,photo);q.setObject(2,actor);q.setBytes(3,new byte[]{1,2,3});q.executeUpdate();}
+        try(var q=c.prepareStatement("INSERT INTO app.player_profile_draft(user_id,revision,draft,resume_section) VALUES(?,1,?::jsonb,'overview')")){q.setObject(1,actor);q.setString(2,json.writeValueAsString(draft));q.executeUpdate();}
+        try(var q=c.prepareStatement("SELECT set_config('scout.actor',?,false)")){q.setString(1,actor.toString());q.execute();}c.createStatement().execute("SELECT app.publish_player_profile()");c.createStatement().execute("SELECT set_config('scout.actor','',false)");
+        try(var q=c.prepareStatement("UPDATE app.swipe_profile SET active=? WHERE user_id=?")){q.setBoolean(1,active);q.setObject(2,actor);q.executeUpdate();}
+    }
+
 }
