@@ -1,0 +1,1521 @@
+{
+  "version" : 1,
+  "requestId" : "profile-example",
+  "result" : {
+    "draft" : {
+      "firstName" : "Alex",
+      "age" : 28,
+      "sportId" : "pickleball",
+      "bio" : "",
+      "skill" : null,
+      "intensity" : null,
+      "photoIds" : [ "30000000-0000-4000-8000-000000000001" ],
+      "intents" : [ ],
+      "location" : {
+        "latitude" : 40.78,
+        "longitude" : -73.97,
+        "radiusKm" : 25
+      },
+      "availability" : null
+    },
+    "userId" : "10000000-0000-4000-8000-000000000001",
+    "nextSection" : "photosBio",
+    "screens" : {
+      "overview" : {
+        "version" : 1,
+        "requestId" : "profile-example",
+        "template" : {
+          "id" : "profile.overview",
+          "revision" : 1
+        },
+        "components" : [ {
+          "id" : "profile",
+          "parameters" : {
+            "section" : "overview",
+            "requiredNativeState" : "sessionVerified"
+          },
+          "components" : [ {
+            "id" : "navigation",
+            "parameters" : {
+              "brand" : "SCOUT",
+              "closeLabel" : "Close profile",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.close"
+              }
+            },
+            "item" : "ProfileNavigation",
+            "version" : 1
+          }, {
+            "id" : "completion",
+            "parameters" : {
+              "title" : "Your player card starts here.",
+              "summary" : "0 of 3 essentials complete",
+              "detail" : "Your draft stays private until you save your profile.",
+              "current" : 0,
+              "total" : 3
+            },
+            "item" : "ProfileCompletion",
+            "version" : 1
+          }, {
+            "id" : "section.basics",
+            "parameters" : {
+              "title" : "Your basics",
+              "detail" : "Name, age and sport",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.editSection",
+                "section" : "basics"
+              }
+            },
+            "item" : "ProfileSectionRow",
+            "version" : 1
+          }, {
+            "id" : "section.photosBio",
+            "parameters" : {
+              "title" : "Photos + bio",
+              "detail" : "Help players get to know you",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.editSection",
+                "section" : "photosBio"
+              }
+            },
+            "item" : "ProfileSectionRow",
+            "version" : 1
+          }, {
+            "id" : "section.game",
+            "parameters" : {
+              "title" : "Your game",
+              "detail" : "Experience and play preferences",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.editSection",
+                "section" : "game"
+              }
+            },
+            "item" : "ProfileSectionRow",
+            "version" : 1
+          }, {
+            "id" : "section.location",
+            "parameters" : {
+              "title" : "Where you play",
+              "detail" : "Location and search radius",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.editSection",
+                "section" : "location"
+              }
+            },
+            "item" : "ProfileSectionRow",
+            "version" : 1
+          }, {
+            "id" : "section.availability",
+            "parameters" : {
+              "title" : "Availability",
+              "detail" : "Find a time that works",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.editSection",
+                "section" : "availability"
+              }
+            },
+            "item" : "ProfileSectionRow",
+            "version" : 1
+          }, {
+            "id" : "publish",
+            "parameters" : {
+              "buttons" : [ {
+                "label" : "Save my profile",
+                "style" : "primary",
+                "action" : {
+                  "kind" : "submit",
+                  "operation" : "profile.publish"
+                }
+              }, {
+                "label" : "Save for later",
+                "style" : "text",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "profile.close"
+                }
+              } ]
+            },
+            "item" : "ProfileActions",
+            "version" : 1
+          } ],
+          "item" : "ProfileScreen",
+          "version" : 1
+        } ]
+      },
+      "basics" : {
+        "version" : 1,
+        "requestId" : "profile-example",
+        "template" : {
+          "id" : "profile.basics",
+          "revision" : 1
+        },
+        "components" : [ {
+          "id" : "profile",
+          "parameters" : {
+            "section" : "basics",
+            "requiredNativeState" : "sessionVerified"
+          },
+          "components" : [ {
+            "id" : "navigation",
+            "parameters" : {
+              "brand" : "SCOUT",
+              "closeLabel" : "Close profile",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.close"
+              }
+            },
+            "item" : "ProfileNavigation",
+            "version" : 1
+          }, {
+            "id" : "title",
+            "parameters" : {
+              "text" : "Your basics",
+              "role" : "headline"
+            },
+            "item" : "Text",
+            "version" : 1
+          }, {
+            "id" : "name",
+            "parameters" : {
+              "binding" : "firstName",
+              "label" : "First name",
+              "placeholder" : "Your first name",
+              "helper" : "",
+              "multiline" : false
+            },
+            "item" : "ProfileTextInput",
+            "version" : 1
+          }, {
+            "id" : "age",
+            "parameters" : {
+              "binding" : "age",
+              "label" : "Age",
+              "placeholder" : "Your age",
+              "helper" : "Scout is for players aged 18 and over.",
+              "multiline" : false
+            },
+            "item" : "ProfileTextInput",
+            "version" : 1
+          }, {
+            "id" : "sport",
+            "parameters" : {
+              "binding" : "sportId",
+              "title" : "Sport",
+              "helper" : "Pickleball is available now.",
+              "multiple" : false,
+              "options" : [ {
+                "id" : "pickleball",
+                "label" : "Pickleball",
+                "detail" : ""
+              } ]
+            },
+            "item" : "ProfileChoiceGroup",
+            "version" : 1
+          }, {
+            "id" : "save",
+            "parameters" : {
+              "buttons" : [ {
+                "label" : "Save changes",
+                "style" : "primary",
+                "action" : {
+                  "kind" : "submit",
+                  "operation" : "profile.saveSection",
+                  "section" : "basics"
+                }
+              } ]
+            },
+            "item" : "ProfileActions",
+            "version" : 1
+          } ],
+          "item" : "ProfileScreen",
+          "version" : 1
+        } ]
+      },
+      "photosBio" : {
+        "version" : 1,
+        "requestId" : "profile-example",
+        "template" : {
+          "id" : "profile.photosBio",
+          "revision" : 1
+        },
+        "components" : [ {
+          "id" : "profile",
+          "parameters" : {
+            "section" : "photosBio",
+            "requiredNativeState" : "sessionVerified"
+          },
+          "components" : [ {
+            "id" : "navigation",
+            "parameters" : {
+              "brand" : "SCOUT",
+              "closeLabel" : "Close profile",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.close"
+              }
+            },
+            "item" : "ProfileNavigation",
+            "version" : 1
+          }, {
+            "id" : "title",
+            "parameters" : {
+              "text" : "Photos + bio",
+              "role" : "headline"
+            },
+            "item" : "Text",
+            "version" : 1
+          }, {
+            "id" : "photos",
+            "parameters" : {
+              "binding" : "photos",
+              "title" : "Show your player side",
+              "helper" : "Add one to three photos. Your first photo leads your card.",
+              "choose" : {
+                "label" : "Add photo",
+                "style" : "secondary",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "profile.choosePhoto"
+                }
+              },
+              "replace" : {
+                "label" : "Replace",
+                "style" : "text",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "profile.replacePhoto"
+                }
+              },
+              "remove" : {
+                "label" : "Remove",
+                "style" : "text",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "profile.removePhoto"
+                }
+              },
+              "makeMain" : {
+                "label" : "Make main photo",
+                "style" : "text",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "profile.makeMain"
+                }
+              },
+              "mainLabel" : "Main photo",
+              "extraLabel" : "Extra photo",
+              "emptyLabel" : "Add a photo"
+            },
+            "item" : "ProfilePhotoManager",
+            "version" : 1
+          }, {
+            "id" : "bio",
+            "parameters" : {
+              "binding" : "bio",
+              "label" : "About you",
+              "placeholder" : "A little about how you like to play",
+              "helper" : "Keep it under 200 characters.",
+              "multiline" : true
+            },
+            "item" : "ProfileTextInput",
+            "version" : 1
+          }, {
+            "id" : "save",
+            "parameters" : {
+              "buttons" : [ {
+                "label" : "Save changes",
+                "style" : "primary",
+                "action" : {
+                  "kind" : "submit",
+                  "operation" : "profile.saveSection",
+                  "section" : "photosBio"
+                }
+              } ]
+            },
+            "item" : "ProfileActions",
+            "version" : 1
+          } ],
+          "item" : "ProfileScreen",
+          "version" : 1
+        } ]
+      },
+      "game" : {
+        "version" : 1,
+        "requestId" : "profile-example",
+        "template" : {
+          "id" : "profile.game",
+          "revision" : 1
+        },
+        "components" : [ {
+          "id" : "profile",
+          "parameters" : {
+            "section" : "game",
+            "requiredNativeState" : "sessionVerified"
+          },
+          "components" : [ {
+            "id" : "navigation",
+            "parameters" : {
+              "brand" : "SCOUT",
+              "closeLabel" : "Close profile",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.close"
+              }
+            },
+            "item" : "ProfileNavigation",
+            "version" : 1
+          }, {
+            "id" : "title",
+            "parameters" : {
+              "text" : "Your game",
+              "role" : "headline"
+            },
+            "item" : "Text",
+            "version" : 1
+          }, {
+            "id" : "skill",
+            "parameters" : {
+              "binding" : "skill",
+              "title" : "How is your game?",
+              "helper" : "Choose the level that feels right today.",
+              "multiple" : false,
+              "options" : [ {
+                "id" : "justStarting",
+                "label" : "Just starting",
+                "detail" : "Learning the basics"
+              }, {
+                "id" : "gettingComfortable",
+                "label" : "Getting comfortable",
+                "detail" : "Building consistency"
+              }, {
+                "id" : "confident",
+                "label" : "Confident",
+                "detail" : "Comfortable on court"
+              } ]
+            },
+            "item" : "ProfileChoiceGroup",
+            "version" : 1
+          }, {
+            "id" : "intensity",
+            "parameters" : {
+              "binding" : "intensity",
+              "title" : "Your kind of game",
+              "helper" : "",
+              "multiple" : false,
+              "options" : [ {
+                "id" : "goodCompany",
+                "label" : "Good company",
+                "detail" : "Friendly games and good people"
+              }, {
+                "id" : "challenge",
+                "label" : "A challenge",
+                "detail" : "Push your game further"
+              } ]
+            },
+            "item" : "ProfileChoiceGroup",
+            "version" : 1
+          }, {
+            "id" : "intents",
+            "parameters" : {
+              "binding" : "intents",
+              "title" : "What are you looking for?",
+              "helper" : "Choose all that fit.",
+              "multiple" : true,
+              "options" : [ {
+                "id" : "regularPartner",
+                "label" : "A regular partner",
+                "detail" : ""
+              }, {
+                "id" : "pickupGames",
+                "label" : "Pickup games",
+                "detail" : ""
+              }, {
+                "id" : "learnTogether",
+                "label" : "Learn together",
+                "detail" : ""
+              }, {
+                "id" : "tournaments",
+                "label" : "Tournaments",
+                "detail" : ""
+              } ]
+            },
+            "item" : "ProfileChoiceGroup",
+            "version" : 1
+          }, {
+            "id" : "save",
+            "parameters" : {
+              "buttons" : [ {
+                "label" : "Save changes",
+                "style" : "primary",
+                "action" : {
+                  "kind" : "submit",
+                  "operation" : "profile.saveSection",
+                  "section" : "game"
+                }
+              } ]
+            },
+            "item" : "ProfileActions",
+            "version" : 1
+          } ],
+          "item" : "ProfileScreen",
+          "version" : 1
+        } ]
+      },
+      "location" : {
+        "version" : 1,
+        "requestId" : "profile-example",
+        "template" : {
+          "id" : "profile.location",
+          "revision" : 1
+        },
+        "components" : [ {
+          "id" : "profile",
+          "parameters" : {
+            "section" : "location",
+            "requiredNativeState" : "sessionVerified"
+          },
+          "components" : [ {
+            "id" : "navigation",
+            "parameters" : {
+              "brand" : "SCOUT",
+              "closeLabel" : "Close profile",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.close"
+              }
+            },
+            "item" : "ProfileNavigation",
+            "version" : 1
+          }, {
+            "id" : "title",
+            "parameters" : {
+              "text" : "Where you play",
+              "role" : "headline"
+            },
+            "item" : "Text",
+            "version" : 1
+          }, {
+            "id" : "location",
+            "parameters" : {
+              "binding" : "location",
+              "title" : "Find players nearby",
+              "helper" : "Only an approximate location is saved. Your exact position is never shown.",
+              "radiusLabel" : "Search radius",
+              "minimumKm" : 1,
+              "maximumKm" : 100,
+              "useLocation" : {
+                "label" : "Use my location",
+                "style" : "secondary",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "profile.useLocation"
+                }
+              },
+              "unitLabel" : "km"
+            },
+            "item" : "ProfileLocation",
+            "version" : 1
+          }, {
+            "id" : "save",
+            "parameters" : {
+              "buttons" : [ {
+                "label" : "Save changes",
+                "style" : "primary",
+                "action" : {
+                  "kind" : "submit",
+                  "operation" : "profile.saveSection",
+                  "section" : "location"
+                }
+              } ]
+            },
+            "item" : "ProfileActions",
+            "version" : 1
+          } ],
+          "item" : "ProfileScreen",
+          "version" : 1
+        } ]
+      },
+      "availability" : {
+        "version" : 1,
+        "requestId" : "profile-example",
+        "template" : {
+          "id" : "profile.availability",
+          "revision" : 1
+        },
+        "components" : [ {
+          "id" : "profile",
+          "parameters" : {
+            "section" : "availability",
+            "requiredNativeState" : "sessionVerified"
+          },
+          "components" : [ {
+            "id" : "navigation",
+            "parameters" : {
+              "brand" : "SCOUT",
+              "closeLabel" : "Close profile",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.close"
+              }
+            },
+            "item" : "ProfileNavigation",
+            "version" : 1
+          }, {
+            "id" : "title",
+            "parameters" : {
+              "text" : "When do you like to play?",
+              "role" : "headline"
+            },
+            "item" : "Text",
+            "version" : 1
+          }, {
+            "id" : "timeZone",
+            "parameters" : {
+              "label" : "Time zone",
+              "helper" : "Your weekly times use this time zone.",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.chooseTimeZone"
+              },
+              "searchLabel" : "Search time zones",
+              "confirmLabel" : "Use time zone",
+              "cancelLabel" : "Cancel"
+            },
+            "item" : "AvailabilityTimeZone",
+            "version" : 1
+          }, {
+            "id" : "day.1",
+            "parameters" : {
+              "binding" : {
+                "kind" : "draftDay",
+                "day" : 1
+              },
+              "label" : "Monday",
+              "emptySummary" : "Not available",
+              "addLabel" : "Add times",
+              "editLabel" : "Edit times",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.editDay",
+                "day" : 1
+              }
+            },
+            "item" : "AvailabilityDayRow",
+            "version" : 1
+          }, {
+            "id" : "day.2",
+            "parameters" : {
+              "binding" : {
+                "kind" : "draftDay",
+                "day" : 2
+              },
+              "label" : "Tuesday",
+              "emptySummary" : "Not available",
+              "addLabel" : "Add times",
+              "editLabel" : "Edit times",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.editDay",
+                "day" : 2
+              }
+            },
+            "item" : "AvailabilityDayRow",
+            "version" : 1
+          }, {
+            "id" : "day.3",
+            "parameters" : {
+              "binding" : {
+                "kind" : "draftDay",
+                "day" : 3
+              },
+              "label" : "Wednesday",
+              "emptySummary" : "Not available",
+              "addLabel" : "Add times",
+              "editLabel" : "Edit times",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.editDay",
+                "day" : 3
+              }
+            },
+            "item" : "AvailabilityDayRow",
+            "version" : 1
+          }, {
+            "id" : "day.4",
+            "parameters" : {
+              "binding" : {
+                "kind" : "draftDay",
+                "day" : 4
+              },
+              "label" : "Thursday",
+              "emptySummary" : "Not available",
+              "addLabel" : "Add times",
+              "editLabel" : "Edit times",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.editDay",
+                "day" : 4
+              }
+            },
+            "item" : "AvailabilityDayRow",
+            "version" : 1
+          }, {
+            "id" : "day.5",
+            "parameters" : {
+              "binding" : {
+                "kind" : "draftDay",
+                "day" : 5
+              },
+              "label" : "Friday",
+              "emptySummary" : "Not available",
+              "addLabel" : "Add times",
+              "editLabel" : "Edit times",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.editDay",
+                "day" : 5
+              }
+            },
+            "item" : "AvailabilityDayRow",
+            "version" : 1
+          }, {
+            "id" : "day.6",
+            "parameters" : {
+              "binding" : {
+                "kind" : "draftDay",
+                "day" : 6
+              },
+              "label" : "Saturday",
+              "emptySummary" : "Not available",
+              "addLabel" : "Add times",
+              "editLabel" : "Edit times",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.editDay",
+                "day" : 6
+              }
+            },
+            "item" : "AvailabilityDayRow",
+            "version" : 1
+          }, {
+            "id" : "day.7",
+            "parameters" : {
+              "binding" : {
+                "kind" : "draftDay",
+                "day" : 7
+              },
+              "label" : "Sunday",
+              "emptySummary" : "Not available",
+              "addLabel" : "Add times",
+              "editLabel" : "Edit times",
+              "action" : {
+                "kind" : "native",
+                "operation" : "profile.editDay",
+                "day" : 7
+              }
+            },
+            "item" : "AvailabilityDayRow",
+            "version" : 1
+          }, {
+            "id" : "save",
+            "parameters" : {
+              "buttons" : [ {
+                "label" : "Save changes",
+                "style" : "primary",
+                "action" : {
+                  "kind" : "submit",
+                  "operation" : "profile.saveSection",
+                  "section" : "availability"
+                }
+              } ]
+            },
+            "item" : "ProfileActions",
+            "version" : 1
+          } ],
+          "item" : "ProfileScreen",
+          "version" : 1
+        } ]
+      },
+      "days" : [ {
+        "day" : 1,
+        "screen" : {
+          "version" : 1,
+          "requestId" : "profile-example",
+          "template" : {
+            "id" : "profile.availability",
+            "revision" : 1
+          },
+          "components" : [ {
+            "id" : "profile",
+            "parameters" : {
+              "section" : "availability",
+              "requiredNativeState" : "sessionVerified"
+            },
+            "components" : [ {
+              "id" : "navigation",
+              "parameters" : {
+                "brand" : "SCOUT",
+                "closeLabel" : "Close profile",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "profile.close"
+                }
+              },
+              "item" : "ProfileNavigation",
+              "version" : 1
+            }, {
+              "id" : "title",
+              "parameters" : {
+                "text" : "Monday",
+                "role" : "headline"
+              },
+              "item" : "Text",
+              "version" : 1
+            }, {
+              "id" : "rangeBar",
+              "parameters" : {
+                "scaleLabels" : [ "12 AM", "6 AM", "12 PM", "6 PM", "12 AM" ],
+                "accessibilityLabel" : "Available times",
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 1
+                }
+              },
+              "item" : "AvailabilityRangeBar",
+              "version" : 1
+            }, {
+              "id" : "ranges",
+              "parameters" : {
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 1
+                },
+                "fromLabel" : "From",
+                "toLabel" : "To",
+                "nextDayLabel" : "Ends next day",
+                "emptyLabel" : "No times added",
+                "add" : {
+                  "label" : "Add time",
+                  "style" : "secondary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.addRange",
+                    "day" : 1
+                  }
+                },
+                "remove" : {
+                  "label" : "Remove time",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.removeRange",
+                    "day" : 1
+                  }
+                }
+              },
+              "item" : "AvailabilityRangeEditor",
+              "version" : 1
+            }, {
+              "id" : "apply",
+              "parameters" : {
+                "buttons" : [ {
+                  "label" : "Save times",
+                  "style" : "primary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.applyDay",
+                    "day" : 1
+                  }
+                }, {
+                  "label" : "Back",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.back"
+                  }
+                } ]
+              },
+              "item" : "ProfileActions",
+              "version" : 1
+            } ],
+            "item" : "ProfileScreen",
+            "version" : 1
+          } ]
+        }
+      }, {
+        "day" : 2,
+        "screen" : {
+          "version" : 1,
+          "requestId" : "profile-example",
+          "template" : {
+            "id" : "profile.availability",
+            "revision" : 1
+          },
+          "components" : [ {
+            "id" : "profile",
+            "parameters" : {
+              "section" : "availability",
+              "requiredNativeState" : "sessionVerified"
+            },
+            "components" : [ {
+              "id" : "navigation",
+              "parameters" : {
+                "brand" : "SCOUT",
+                "closeLabel" : "Close profile",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "profile.close"
+                }
+              },
+              "item" : "ProfileNavigation",
+              "version" : 1
+            }, {
+              "id" : "title",
+              "parameters" : {
+                "text" : "Tuesday",
+                "role" : "headline"
+              },
+              "item" : "Text",
+              "version" : 1
+            }, {
+              "id" : "rangeBar",
+              "parameters" : {
+                "scaleLabels" : [ "12 AM", "6 AM", "12 PM", "6 PM", "12 AM" ],
+                "accessibilityLabel" : "Available times",
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 2
+                }
+              },
+              "item" : "AvailabilityRangeBar",
+              "version" : 1
+            }, {
+              "id" : "ranges",
+              "parameters" : {
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 2
+                },
+                "fromLabel" : "From",
+                "toLabel" : "To",
+                "nextDayLabel" : "Ends next day",
+                "emptyLabel" : "No times added",
+                "add" : {
+                  "label" : "Add time",
+                  "style" : "secondary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.addRange",
+                    "day" : 2
+                  }
+                },
+                "remove" : {
+                  "label" : "Remove time",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.removeRange",
+                    "day" : 2
+                  }
+                }
+              },
+              "item" : "AvailabilityRangeEditor",
+              "version" : 1
+            }, {
+              "id" : "apply",
+              "parameters" : {
+                "buttons" : [ {
+                  "label" : "Save times",
+                  "style" : "primary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.applyDay",
+                    "day" : 2
+                  }
+                }, {
+                  "label" : "Back",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.back"
+                  }
+                } ]
+              },
+              "item" : "ProfileActions",
+              "version" : 1
+            } ],
+            "item" : "ProfileScreen",
+            "version" : 1
+          } ]
+        }
+      }, {
+        "day" : 3,
+        "screen" : {
+          "version" : 1,
+          "requestId" : "profile-example",
+          "template" : {
+            "id" : "profile.availability",
+            "revision" : 1
+          },
+          "components" : [ {
+            "id" : "profile",
+            "parameters" : {
+              "section" : "availability",
+              "requiredNativeState" : "sessionVerified"
+            },
+            "components" : [ {
+              "id" : "navigation",
+              "parameters" : {
+                "brand" : "SCOUT",
+                "closeLabel" : "Close profile",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "profile.close"
+                }
+              },
+              "item" : "ProfileNavigation",
+              "version" : 1
+            }, {
+              "id" : "title",
+              "parameters" : {
+                "text" : "Wednesday",
+                "role" : "headline"
+              },
+              "item" : "Text",
+              "version" : 1
+            }, {
+              "id" : "rangeBar",
+              "parameters" : {
+                "scaleLabels" : [ "12 AM", "6 AM", "12 PM", "6 PM", "12 AM" ],
+                "accessibilityLabel" : "Available times",
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 3
+                }
+              },
+              "item" : "AvailabilityRangeBar",
+              "version" : 1
+            }, {
+              "id" : "ranges",
+              "parameters" : {
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 3
+                },
+                "fromLabel" : "From",
+                "toLabel" : "To",
+                "nextDayLabel" : "Ends next day",
+                "emptyLabel" : "No times added",
+                "add" : {
+                  "label" : "Add time",
+                  "style" : "secondary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.addRange",
+                    "day" : 3
+                  }
+                },
+                "remove" : {
+                  "label" : "Remove time",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.removeRange",
+                    "day" : 3
+                  }
+                }
+              },
+              "item" : "AvailabilityRangeEditor",
+              "version" : 1
+            }, {
+              "id" : "apply",
+              "parameters" : {
+                "buttons" : [ {
+                  "label" : "Save times",
+                  "style" : "primary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.applyDay",
+                    "day" : 3
+                  }
+                }, {
+                  "label" : "Back",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.back"
+                  }
+                } ]
+              },
+              "item" : "ProfileActions",
+              "version" : 1
+            } ],
+            "item" : "ProfileScreen",
+            "version" : 1
+          } ]
+        }
+      }, {
+        "day" : 4,
+        "screen" : {
+          "version" : 1,
+          "requestId" : "profile-example",
+          "template" : {
+            "id" : "profile.availability",
+            "revision" : 1
+          },
+          "components" : [ {
+            "id" : "profile",
+            "parameters" : {
+              "section" : "availability",
+              "requiredNativeState" : "sessionVerified"
+            },
+            "components" : [ {
+              "id" : "navigation",
+              "parameters" : {
+                "brand" : "SCOUT",
+                "closeLabel" : "Close profile",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "profile.close"
+                }
+              },
+              "item" : "ProfileNavigation",
+              "version" : 1
+            }, {
+              "id" : "title",
+              "parameters" : {
+                "text" : "Thursday",
+                "role" : "headline"
+              },
+              "item" : "Text",
+              "version" : 1
+            }, {
+              "id" : "rangeBar",
+              "parameters" : {
+                "scaleLabels" : [ "12 AM", "6 AM", "12 PM", "6 PM", "12 AM" ],
+                "accessibilityLabel" : "Available times",
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 4
+                }
+              },
+              "item" : "AvailabilityRangeBar",
+              "version" : 1
+            }, {
+              "id" : "ranges",
+              "parameters" : {
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 4
+                },
+                "fromLabel" : "From",
+                "toLabel" : "To",
+                "nextDayLabel" : "Ends next day",
+                "emptyLabel" : "No times added",
+                "add" : {
+                  "label" : "Add time",
+                  "style" : "secondary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.addRange",
+                    "day" : 4
+                  }
+                },
+                "remove" : {
+                  "label" : "Remove time",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.removeRange",
+                    "day" : 4
+                  }
+                }
+              },
+              "item" : "AvailabilityRangeEditor",
+              "version" : 1
+            }, {
+              "id" : "apply",
+              "parameters" : {
+                "buttons" : [ {
+                  "label" : "Save times",
+                  "style" : "primary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.applyDay",
+                    "day" : 4
+                  }
+                }, {
+                  "label" : "Back",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.back"
+                  }
+                } ]
+              },
+              "item" : "ProfileActions",
+              "version" : 1
+            } ],
+            "item" : "ProfileScreen",
+            "version" : 1
+          } ]
+        }
+      }, {
+        "day" : 5,
+        "screen" : {
+          "version" : 1,
+          "requestId" : "profile-example",
+          "template" : {
+            "id" : "profile.availability",
+            "revision" : 1
+          },
+          "components" : [ {
+            "id" : "profile",
+            "parameters" : {
+              "section" : "availability",
+              "requiredNativeState" : "sessionVerified"
+            },
+            "components" : [ {
+              "id" : "navigation",
+              "parameters" : {
+                "brand" : "SCOUT",
+                "closeLabel" : "Close profile",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "profile.close"
+                }
+              },
+              "item" : "ProfileNavigation",
+              "version" : 1
+            }, {
+              "id" : "title",
+              "parameters" : {
+                "text" : "Friday",
+                "role" : "headline"
+              },
+              "item" : "Text",
+              "version" : 1
+            }, {
+              "id" : "rangeBar",
+              "parameters" : {
+                "scaleLabels" : [ "12 AM", "6 AM", "12 PM", "6 PM", "12 AM" ],
+                "accessibilityLabel" : "Available times",
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 5
+                }
+              },
+              "item" : "AvailabilityRangeBar",
+              "version" : 1
+            }, {
+              "id" : "ranges",
+              "parameters" : {
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 5
+                },
+                "fromLabel" : "From",
+                "toLabel" : "To",
+                "nextDayLabel" : "Ends next day",
+                "emptyLabel" : "No times added",
+                "add" : {
+                  "label" : "Add time",
+                  "style" : "secondary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.addRange",
+                    "day" : 5
+                  }
+                },
+                "remove" : {
+                  "label" : "Remove time",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.removeRange",
+                    "day" : 5
+                  }
+                }
+              },
+              "item" : "AvailabilityRangeEditor",
+              "version" : 1
+            }, {
+              "id" : "apply",
+              "parameters" : {
+                "buttons" : [ {
+                  "label" : "Save times",
+                  "style" : "primary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.applyDay",
+                    "day" : 5
+                  }
+                }, {
+                  "label" : "Back",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.back"
+                  }
+                } ]
+              },
+              "item" : "ProfileActions",
+              "version" : 1
+            } ],
+            "item" : "ProfileScreen",
+            "version" : 1
+          } ]
+        }
+      }, {
+        "day" : 6,
+        "screen" : {
+          "version" : 1,
+          "requestId" : "profile-example",
+          "template" : {
+            "id" : "profile.availability",
+            "revision" : 1
+          },
+          "components" : [ {
+            "id" : "profile",
+            "parameters" : {
+              "section" : "availability",
+              "requiredNativeState" : "sessionVerified"
+            },
+            "components" : [ {
+              "id" : "navigation",
+              "parameters" : {
+                "brand" : "SCOUT",
+                "closeLabel" : "Close profile",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "profile.close"
+                }
+              },
+              "item" : "ProfileNavigation",
+              "version" : 1
+            }, {
+              "id" : "title",
+              "parameters" : {
+                "text" : "Saturday",
+                "role" : "headline"
+              },
+              "item" : "Text",
+              "version" : 1
+            }, {
+              "id" : "rangeBar",
+              "parameters" : {
+                "scaleLabels" : [ "12 AM", "6 AM", "12 PM", "6 PM", "12 AM" ],
+                "accessibilityLabel" : "Available times",
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 6
+                }
+              },
+              "item" : "AvailabilityRangeBar",
+              "version" : 1
+            }, {
+              "id" : "ranges",
+              "parameters" : {
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 6
+                },
+                "fromLabel" : "From",
+                "toLabel" : "To",
+                "nextDayLabel" : "Ends next day",
+                "emptyLabel" : "No times added",
+                "add" : {
+                  "label" : "Add time",
+                  "style" : "secondary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.addRange",
+                    "day" : 6
+                  }
+                },
+                "remove" : {
+                  "label" : "Remove time",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.removeRange",
+                    "day" : 6
+                  }
+                }
+              },
+              "item" : "AvailabilityRangeEditor",
+              "version" : 1
+            }, {
+              "id" : "apply",
+              "parameters" : {
+                "buttons" : [ {
+                  "label" : "Save times",
+                  "style" : "primary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.applyDay",
+                    "day" : 6
+                  }
+                }, {
+                  "label" : "Back",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.back"
+                  }
+                } ]
+              },
+              "item" : "ProfileActions",
+              "version" : 1
+            } ],
+            "item" : "ProfileScreen",
+            "version" : 1
+          } ]
+        }
+      }, {
+        "day" : 7,
+        "screen" : {
+          "version" : 1,
+          "requestId" : "profile-example",
+          "template" : {
+            "id" : "profile.availability",
+            "revision" : 1
+          },
+          "components" : [ {
+            "id" : "profile",
+            "parameters" : {
+              "section" : "availability",
+              "requiredNativeState" : "sessionVerified"
+            },
+            "components" : [ {
+              "id" : "navigation",
+              "parameters" : {
+                "brand" : "SCOUT",
+                "closeLabel" : "Close profile",
+                "action" : {
+                  "kind" : "native",
+                  "operation" : "profile.close"
+                }
+              },
+              "item" : "ProfileNavigation",
+              "version" : 1
+            }, {
+              "id" : "title",
+              "parameters" : {
+                "text" : "Sunday",
+                "role" : "headline"
+              },
+              "item" : "Text",
+              "version" : 1
+            }, {
+              "id" : "rangeBar",
+              "parameters" : {
+                "scaleLabels" : [ "12 AM", "6 AM", "12 PM", "6 PM", "12 AM" ],
+                "accessibilityLabel" : "Available times",
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 7
+                }
+              },
+              "item" : "AvailabilityRangeBar",
+              "version" : 1
+            }, {
+              "id" : "ranges",
+              "parameters" : {
+                "binding" : {
+                  "kind" : "draftDay",
+                  "day" : 7
+                },
+                "fromLabel" : "From",
+                "toLabel" : "To",
+                "nextDayLabel" : "Ends next day",
+                "emptyLabel" : "No times added",
+                "add" : {
+                  "label" : "Add time",
+                  "style" : "secondary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.addRange",
+                    "day" : 7
+                  }
+                },
+                "remove" : {
+                  "label" : "Remove time",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.removeRange",
+                    "day" : 7
+                  }
+                }
+              },
+              "item" : "AvailabilityRangeEditor",
+              "version" : 1
+            }, {
+              "id" : "apply",
+              "parameters" : {
+                "buttons" : [ {
+                  "label" : "Save times",
+                  "style" : "primary",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.applyDay",
+                    "day" : 7
+                  }
+                }, {
+                  "label" : "Back",
+                  "style" : "text",
+                  "action" : {
+                    "kind" : "native",
+                    "operation" : "profile.back"
+                  }
+                } ]
+              },
+              "item" : "ProfileActions",
+              "version" : 1
+            } ],
+            "item" : "ProfileScreen",
+            "version" : 1
+          } ]
+        }
+      } ]
+    },
+    "messages" : {
+      "loading" : "Loading your profile…",
+      "loadFailed" : "Your profile could not be loaded. Try again.",
+      "saveFailed" : "Your changes could not be saved. Try again.",
+      "saved" : "Draft saved.",
+      "publishFailed" : "Your profile could not be published. Try again.",
+      "published" : "Your profile is ready to play.",
+      "invalidInput" : "Check the highlighted fields.",
+      "invalidRange" : "Choose a later end time, or select next day for overnight availability.",
+      "tooManyRanges" : "Use no more than eight time ranges per day.",
+      "invalidTimeZone" : "Choose a valid time zone.",
+      "conflict" : "Your profile changed elsewhere. Reload before saving again.",
+      "retry" : "Try again",
+      "locationDenied" : "Allow location access in Settings, or try again later.",
+      "photoInvalid" : "Choose a photo that can be opened and is smaller than 20 MB.",
+      "photoUploadFailed" : "Your photo could not be saved. Try again.",
+      "photoLimit" : "You can add up to three photos.",
+      "profileRequired" : "Complete and publish your profile before passing or liking players.",
+      "discardTitle" : "Leave unsaved changes?",
+      "discardDetail" : "Your last saved draft will be kept.",
+      "discard" : "Leave",
+      "keepEditing" : "Keep editing",
+      "entryLabel" : "Build your profile",
+      "saving" : "Saving your draft…",
+      "publishing" : "Publishing your profile…"
+    },
+    "canSwipe" : false,
+    "revision" : 0,
+    "published" : false,
+    "onboardingCompleted" : true
+  }
+}

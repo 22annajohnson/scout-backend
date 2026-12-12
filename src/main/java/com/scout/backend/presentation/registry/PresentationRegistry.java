@@ -9,7 +9,7 @@ import java.util.*;
 public final class PresentationRegistry {
     public static final String VERSION = "presentation-tree-v1";
     private static final Map<String,String> FILES=Map.of(
-        "auth-recovery-v1","screen", "onboarding-v2","response", "swipe-v1","response", "match-inbox-v1","response");
+        "auth-recovery-v1","screen", "onboarding-v2","response", "swipe-v1","response", "match-inbox-v1","response", "profile-builder-v1","response");
     private final Map<String,JsonSchema> schemas;
     public PresentationRegistry() throws IOException {
         var loaded=new HashMap<String,JsonSchema>();
