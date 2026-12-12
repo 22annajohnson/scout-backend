@@ -14,8 +14,8 @@ public final class SwipeController {
     private final VerifiedAccountService accounts;
     private final SwipeRepository repository;
     private final SwipeContract contract;
-    public SwipeController(VerifiedAccountService accounts, SwipeRepository repository) throws IOException {
-        this.accounts = accounts; this.repository = repository; this.contract = new SwipeContract();
+    public SwipeController(VerifiedAccountService accounts, SwipeRepository repository, @org.springframework.beans.factory.annotation.Value("${scout.swipe.demo-preview:false}") boolean demoPreview) throws IOException {
+        this.accounts = accounts; this.repository = repository; this.contract = new SwipeContract(demoPreview);
     }
     @GetMapping("/v1/swipe/candidates")
     ResponseEntity<String> candidates(@AuthenticationPrincipal Jwt jwt,
