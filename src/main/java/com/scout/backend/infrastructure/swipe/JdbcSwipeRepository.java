@@ -143,12 +143,12 @@ public final class JdbcSwipeRepository implements SwipeRepository {
             INSERT INTO app.swipe_match(match_id,user_low,user_high)
             SELECT ?,?,? WHERE EXISTS (SELECT 1 FROM app.swipe_like WHERE sender_user_id=? AND recipient_user_id=?)
             ON CONFLICT (user_low,user_high) DO NOTHING
+            RETURNING match_id
             """)) {
             q.setObject(1,UUID.randomUUID()); q.setObject(2,low); q.setObject(3,high);
-            q.setObject(4,peer); q.setObject(5,actor); q.executeUpdate();
-        }
-        try (var q = c.prepareStatement("SELECT match_id FROM app.swipe_match WHERE user_low=? AND user_high=?")) {
-            q.setObject(1,low); q.setObject(2,high);
+            q.setObject(4,peer); q.setObject(5,actor);
+            // Only the action that creates the match gets a celebration receipt.
+            // A retry with the original key still returns its immutable saved receipt above.
             try(var rows=q.executeQuery()) { return rows.next()?rows.getObject(1,UUID.class):null; }
         }
     }

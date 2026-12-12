@@ -1,0 +1,74 @@
+package com.scout.backend.infrastructure.swipe;
+
+import com.scout.backend.domain.swipe.*;
+import javax.sql.DataSource;
+import java.sql.*;
+import java.util.*;
+
+/** Actor-scoped event state; GETs never acknowledge or create matches. */
+public final class JdbcMatchInboxRepository implements MatchInboxRepository {
+    private final DataSource source;
+    private final SwipeRepository photos;
+    public JdbcMatchInboxRepository(DataSource source,SwipeRepository photos){this.source=source;this.photos=photos;}
+    @FunctionalInterface private interface Work<T>{T run(Connection c)throws SQLException;}
+    private <T>T transaction(UUID actor,Work<T> work){
+        try(var c=source.getConnection()){
+            c.setAutoCommit(false);c.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
+            try{
+                c.createStatement().execute("SET LOCAL ROLE scout_app_runtime");
+                try(var q=c.prepareStatement("SELECT set_config('scout.actor',?,true)")){q.setString(1,actor.toString());q.execute();}
+                T result=work.run(c);c.commit();return result;
+            }catch(SQLException|RuntimeException failure){c.rollback();throw failure;}
+        }catch(SQLException failure){throw new SwipeFailure("storage_unavailable");}
+    }
+    private static final String SELECT="""
+        SELECT e.event_id,e.match_id,e.peer_candidate_id,e.created_at,e.inbox_seen_at IS NULL,
+            e.delivery='earlier' AND e.banner_seen_at IS NULL,
+            e.delivery='completing' AND e.celebration_seen_at IS NULL,
+            (SELECT f.photo_id FROM app.swipe_photo f WHERE f.candidate_id=p.candidate_id ORDER BY f.position LIMIT 1),
+            p.name,p.candidate_id IS NOT NULL
+        FROM app.match_event e LEFT JOIN app.swipe_profile p ON p.candidate_id=e.peer_candidate_id
+        """;
+    private Event row(ResultSet r)throws SQLException{
+        return new Event(r.getObject(1,UUID.class),r.getObject(2,UUID.class),r.getObject(3,UUID.class),
+            r.getTimestamp(4).toInstant().toString(),r.getBoolean(5),r.getBoolean(6),r.getBoolean(7),
+            r.getObject(8,UUID.class),r.getString(9),r.getBoolean(10));
+    }
+    @Override public Page page(UUID actor,UUID cursor,UUID focus,boolean onlyNew){return transaction(actor,c->{
+        if(cursor!=null&&focus!=null)throw new SwipeFailure("invalid_input");
+        UUID anchor=focus!=null?focus:cursor;
+        if(anchor!=null)try(var q=c.prepareStatement("SELECT 1 FROM app.match_event WHERE event_id=?")){
+            q.setObject(1,anchor);try(var r=q.executeQuery()){if(!r.next())throw new SwipeFailure(focus!=null?"match_not_found":"invalid_input");}
+        }
+        var events=new ArrayList<Event>();
+        String comparison=focus!=null?"<=":"<";
+        try(var q=c.prepareStatement(SELECT+" WHERE (?=false OR e.inbox_seen_at IS NULL) AND (?::uuid IS NULL OR (e.created_at,e.event_id)"+comparison+"(SELECT created_at,event_id FROM app.match_event WHERE event_id=?)) ORDER BY e.created_at DESC,e.event_id DESC LIMIT 21")){
+            q.setBoolean(1,onlyNew);q.setObject(2,anchor);q.setObject(3,anchor);
+            try(var r=q.executeQuery()){while(r.next())events.add(row(r));}
+        }
+        UUID next=events.size()>20?events.get(19).eventId():null;
+        if(events.size()>20)events.remove(20);
+        var notifications=new ArrayList<Event>();
+        try(var q=c.prepareStatement(SELECT+" WHERE e.delivery='earlier' AND e.banner_seen_at IS NULL ORDER BY e.created_at,e.event_id LIMIT 5")){
+            try(var r=q.executeQuery()){while(r.next())notifications.add(row(r));}
+        }
+        return new Page(List.copyOf(events),List.copyOf(notifications),next);
+    });}
+    @Override public Event detail(UUID actor,UUID match){return transaction(actor,c->{
+        try(var q=c.prepareStatement(SELECT+" WHERE e.match_id=?")){
+            q.setObject(1,match);try(var r=q.executeQuery()){if(!r.next())throw new SwipeFailure("match_not_found");return row(r);}
+        }
+    });}
+    @Override public void acknowledge(UUID actor,UUID event,Ack kind){transaction(actor,c->{
+        String column=switch(kind){case banner->"banner_seen_at";case inbox->"inbox_seen_at";case celebration->"celebration_seen_at";};
+        try(var q=c.prepareStatement("UPDATE app.match_event SET "+column+"=COALESCE("+column+",CURRENT_TIMESTAMP) WHERE event_id=?")){
+            q.setObject(1,event);if(q.executeUpdate()!=1)throw new SwipeFailure("match_not_found");
+        }
+        return null;
+    });}
+    @Override public byte[] photo(UUID actor,UUID match,UUID photo){
+        Event event=detail(actor,match);
+        if(!event.available())throw new SwipeFailure("photo_not_found");
+        return photos.photo(actor,event.peerCandidateId(),photo);
+    }
+}

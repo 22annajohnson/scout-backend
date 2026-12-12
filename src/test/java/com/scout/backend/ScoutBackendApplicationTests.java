@@ -78,6 +78,26 @@ class ScoutBackendApplicationTests {
         if (token != null) request.header("Authorization", "Bearer " + token);
         return client.send(request.GET().build(), HttpResponse.BodyHandlers.ofString());
     }
+    @Test void inboxRequiresVerifiedIdentityAndExactCapability() throws Exception {
+        for(String path:java.util.List.of("/v1/matches","/v1/matches/20000000-0000-4000-8000-000000000001","/v1/matches/20000000-0000-4000-8000-000000000001/photos/30000000-0000-4000-8000-000000000001")){
+            assertThat(get(path,null).statusCode()).isEqualTo(401);
+            assertThat(get(path,validToken()).statusCode()).isEqualTo(426);
+            var request=HttpRequest.newBuilder(URI.create("http://localhost:"+port+path))
+                .header("Authorization","Bearer "+validToken()).header("X-Scout-Capabilities","match-inbox-v1").GET().build();
+            var response=client.send(request,HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).isEqualTo(503);assertThat(response.body()).contains("storage_unavailable");
+            String original=providerBody;
+            try{providerBody=original.replace(USER,"235317d9-9a65-40e5-8f4d-d0032d38a7b1");
+                assertThat(client.send(request,HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(401);
+            }finally{providerBody=original;}
+        }
+        var request=HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/v1/matches/20000000-0000-4000-8000-000000000001/ack"))
+            .header("Content-Type","application/json").header("X-Scout-Capabilities","match-inbox-v1")
+            .POST(HttpRequest.BodyPublishers.ofString("{\"kind\":\"banner\",\"userId\":\"other\"}"));
+        assertThat(client.send(request.build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(401);
+        request.header("Authorization","Bearer "+validToken());
+        assertThat(client.send(request.build(),HttpResponse.BodyHandlers.ofString()).body()).contains("invalid_input");
+    }
     @Test void swipeRequiresVerifiedAccountCapabilityAndStorage() throws Exception {
         for (String path : java.util.List.of("/v1/swipe/candidates", "/v1/swipe/candidates/20000000-0000-4000-8000-000000000001/photos/30000000-0000-4000-8000-000000000001")) {
             assertThat(get(path, null).statusCode()).isEqualTo(401);

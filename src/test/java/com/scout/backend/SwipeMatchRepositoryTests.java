@@ -20,7 +20,7 @@ class SwipeMatchRepositoryTests {
         try(var c=admin.getConnection()) {
             c.createStatement().execute(Files.readString(Path.of("db/migrations/V001__onboarding.sql")));
             try {
-                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql"))
+                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql","V006__match_inbox.sql"))
                     c.createStatement().execute(Files.readString(Path.of("db/migrations/"+migration)));
                 var restricted=new DelegatingDataSource(admin) {
                     @Override public Connection getConnection() throws SQLException {
@@ -49,7 +49,10 @@ class SwipeMatchRepositoryTests {
                 assertThat(repo.submit(alice,mutual)).isEqualTo(match);
                 assertThat(repo.submit(bob,first)).isEqualTo(before); // immutable receipt, even when a later match exists
                 var refreshed=repo.submit(bob,new Command(UUID.randomUUID(),alice,Decision.like));
-                assertThat(refreshed.matchId()).isEqualTo(match.matchId());assertThat(count(c,"swipe_match")).isEqualTo(1);
+                assertThat(refreshed.matchStatus()).isEqualTo("none");assertThat(refreshed.matchId()).isNull();
+                assertThat(repo.submit(alice,new Command(UUID.randomUUID(),bob,Decision.like)).matchId()).isNull();
+                assertThat(repo.submit(alice,mutual)).isEqualTo(match);
+                assertThat(count(c,"swipe_match")).isEqualTo(1);
                 // A third user cannot read either party's likes or match.
                 try(var runtime=restricted.getConnection()) {
                     assertThat(count(runtime,"swipe_like")).isZero();assertThat(count(runtime,"swipe_match")).isZero();
@@ -77,6 +80,8 @@ class SwipeMatchRepositoryTests {
                     var receipts=List.of(left.get(10,java.util.concurrent.TimeUnit.SECONDS),right.get(10,java.util.concurrent.TimeUnit.SECONDS));
                     assertThat(receipts).anyMatch(receipt->receipt.matchStatus().equals("matched"));
                     assertThat(count(c,"swipe_match")).isEqualTo(2);
+                    assertThat(count(c,"match_event")).isEqualTo(4);
+                    assertThat(receipts.stream().filter(receipt->receipt.matchStatus().equals("matched")).count()).isEqualTo(1);
                     assertThat(repo.submit(dana,danaLike)).isEqualTo(receipts.get(0));
                     assertThat(repo.submit(eli,eliLike)).isEqualTo(receipts.get(1));
                 }
