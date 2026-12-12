@@ -46,6 +46,21 @@ class ProfileRepositoryTests {
                 var schedule=command(5,"saveAvailability","{}");var a=schedule.putObject("availability");a.put("timeZone","America/New_York");var days=a.putArray("days");for(int day=1;day<=7;day++){var d=days.addObject().put("day",day);var ranges=d.putArray("ranges");if(day==6)ranges.addObject().put("startMinute",540).put("endMinute",660).put("endsNextDay",false);}
                 repo.submit(alice,schedule);assertThat(repo.read(alice).nextSection()).isEqualTo("game");assertThat(repo.read(alice).published()).isFalse();
                 var publish=command(6,"publish","{}");var ready=repo.submit(alice,publish);assertThat(ready.canSwipe()).isTrue();assertThat(ready.nextSection()).isEqualTo("overview");assertThat(repo.submit(alice,publish)).isEqualTo(ready);
+                // Direct runtime JSON writes cannot bypass the narrow publication function.
+                String validDraft=json.writeValueAsString(ProfileValues.wire(ready.draft()));
+                try(var runtime=restricted.getConnection()) {
+                    try(var q=runtime.prepareStatement("SELECT set_config('scout.actor',?,false)")){q.setString(1,alice.toString());q.execute();}
+                    for(String mutation:List.of("missingRangeFields","preciseLocation","adjacentRanges","reorderedDays")) {
+                        ObjectNode malformed=(ObjectNode)json.readTree(validDraft);
+                        if(mutation.equals("missingRangeFields"))((ArrayNode)malformed.at("/availability/days/5/ranges")).removeAll().addObject();
+                        if(mutation.equals("preciseLocation"))((ObjectNode)malformed.path("location")).put("latitude",40.78123);
+                        if(mutation.equals("adjacentRanges"))((ArrayNode)malformed.at("/availability/days/5/ranges")).addObject().put("startMinute",660).put("endMinute",720).put("endsNextDay",false);
+                        if(mutation.equals("reorderedDays")){var reordered=(ArrayNode)malformed.at("/availability/days");var first=reordered.remove(0);reordered.add(first);}
+                        try(var q=runtime.prepareStatement("UPDATE app.player_profile_draft SET draft=?::jsonb WHERE user_id=?")){q.setString(1,json.writeValueAsString(malformed));q.setObject(2,alice);q.executeUpdate();}
+                        assertThatThrownBy(()->runtime.createStatement().execute("SELECT app.publish_player_profile()")).as(mutation).isInstanceOf(SQLException.class);
+                    }
+                    try(var q=runtime.prepareStatement("UPDATE app.player_profile_draft SET draft=?::jsonb WHERE user_id=?")){q.setString(1,validDraft);q.setObject(2,alice);q.executeUpdate();}
+                }
                 repo.submit(alice,command(7,"savePhotosBio","{\"photoIds\":[],\"bio\":\"\"}"));
                 var restored=new JdbcProfileRepository(restricted).read(alice);assertThat(restored.canSwipe()).isTrue();assertThat(restored.draft().complete()).isFalse();assertThat(repo.photo(alice,photoId)).containsExactly(1,2,3);
                 try(var r=c.createStatement().executeQuery("SELECT introduction FROM app.swipe_profile")){r.next();assertThat(r.getString(1)).isEqualTo("Friendly games");}

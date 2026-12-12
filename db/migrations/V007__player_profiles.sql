@@ -59,6 +59,45 @@ DECLARE actor uuid:=NULLIF(current_setting('scout.actor',true),'')::uuid;
 BEGIN
  IF actor IS NULL THEN RAISE EXCEPTION 'Verified actor required'; END IF;
  SELECT draft,revision INTO data,draft_revision FROM app.player_profile_draft WHERE user_id=actor FOR UPDATE;
+ IF data IS NULL OR jsonb_typeof(data) IS DISTINCT FROM 'object'
+ OR data-ARRAY['firstName','age','sportId','photoIds','bio','skill','intensity','intents','location','availability'] <> '{}'::jsonb
+ OR jsonb_typeof(data->'firstName') IS DISTINCT FROM 'string'
+ OR jsonb_typeof(data->'age') IS DISTINCT FROM 'number'
+ OR jsonb_typeof(data->'sportId') IS DISTINCT FROM 'string'
+ OR jsonb_typeof(data->'bio') IS DISTINCT FROM 'string'
+ OR jsonb_typeof(data->'skill') IS DISTINCT FROM 'string'
+ OR jsonb_typeof(data->'intensity') IS DISTINCT FROM 'string'
+ OR jsonb_typeof(data->'intents') IS DISTINCT FROM 'array'
+ OR jsonb_typeof(data->'photoIds') IS DISTINCT FROM 'array'
+ OR jsonb_typeof(data->'location') IS DISTINCT FROM 'object'
+ OR jsonb_typeof(data#>'{location,latitude}') IS DISTINCT FROM 'number'
+ OR jsonb_typeof(data#>'{location,longitude}') IS DISTINCT FROM 'number'
+ OR jsonb_typeof(data#>'{location,radiusKm}') IS DISTINCT FROM 'number'
+ OR (data->'location')-ARRAY['latitude','longitude','radiusKm'] <> '{}'::jsonb
+ OR jsonb_typeof(data->'availability') IS DISTINCT FROM 'object'
+ OR jsonb_typeof(data#>'{availability,timeZone}') IS DISTINCT FROM 'string'
+ OR jsonb_typeof(data#>'{availability,days}') IS DISTINCT FROM 'array'
+ OR (data->'availability')-ARRAY['timeZone','days'] <> '{}'::jsonb
+ THEN RAISE EXCEPTION 'Typed profile fields required'; END IF;
+ IF (data#>>'{location,latitude}')::numeric <> round((data#>>'{location,latitude}')::numeric,2)
+ OR (data#>>'{location,longitude}')::numeric <> round((data#>>'{location,longitude}')::numeric,2)
+ THEN RAISE EXCEPTION 'Coarse location required'; END IF;
+ IF EXISTS(SELECT 1 FROM jsonb_array_elements(data#>'{availability,days}') WITH ORDINALITY AS item(d,ordinal)
+   WHERE jsonb_typeof(d) IS DISTINCT FROM 'object' OR jsonb_typeof(d->'day') IS DISTINCT FROM 'number'
+   OR jsonb_typeof(d->'ranges') IS DISTINCT FROM 'array' OR d-ARRAY['day','ranges'] <> '{}'::jsonb
+   OR (d->>'day')::integer<>ordinal)
+ THEN RAISE EXCEPTION 'Canonical days required'; END IF;
+ IF EXISTS(SELECT 1 FROM jsonb_array_elements(data#>'{availability,days}') d,jsonb_array_elements(d->'ranges') r
+   WHERE jsonb_typeof(r) IS DISTINCT FROM 'object' OR r-ARRAY['startMinute','endMinute','endsNextDay'] <> '{}'::jsonb
+   OR jsonb_typeof(r->'startMinute') IS DISTINCT FROM 'number' OR jsonb_typeof(r->'endMinute') IS DISTINCT FROM 'number'
+   OR jsonb_typeof(r->'endsNextDay') IS DISTINCT FROM 'boolean')
+ THEN RAISE EXCEPTION 'Typed time ranges required'; END IF;
+ IF EXISTS(SELECT 1 FROM jsonb_array_elements(data#>'{availability,days}') d CROSS JOIN LATERAL (
+   SELECT (r->>'startMinute')::integer start_minute,
+     lag((r->>'endMinute')::integer) OVER(ORDER BY ordinal) previous_end
+   FROM jsonb_array_elements(d->'ranges') WITH ORDINALITY AS item(r,ordinal)
+ ) ranges WHERE previous_end>=start_minute)
+ THEN RAISE EXCEPTION 'Canonical merged ranges required'; END IF;
  IF data IS NULL OR NOT EXISTS(SELECT 1 FROM app.onboarding_draft WHERE user_id=actor AND completed_at IS NOT NULL)
    OR COALESCE(length(btrim(data->>'firstName')),0) NOT BETWEEN 1 AND 80
    OR COALESCE((data->>'age')::integer,0) NOT BETWEEN 18 AND 150

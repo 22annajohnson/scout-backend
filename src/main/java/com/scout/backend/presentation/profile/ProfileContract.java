@@ -65,6 +65,14 @@ public final class ProfileContract {
         if(item.equals("ProfileNavigation")) {
             if(depth!=2||counts.get(item)>1||!Set.of("profile.close","profile.back").contains(p.path("action").path("operation").asText()))throw new IllegalArgumentException("Invalid profile navigation");
         }
+        if(Set.of("ProfilePhotoManager","ProfileLocation","AvailabilityTimeZone").contains(item)&&counts.get(item)>1)throw new IllegalArgumentException("Duplicate bound control");
+        if(item.equals("ProfileTextInput")) {
+            String binding=p.path("binding").asText();
+            if(day!=null||!section.equals(binding.equals("bio")?"photosBio":"basics")||p.path("multiline").asBoolean()!=binding.equals("bio")||counts.merge("binding."+binding,1,Integer::sum)>1)throw new IllegalArgumentException("Invalid text binding");
+        }
+        if(item.equals("ProfilePhotoManager")&&(day!=null||!section.equals("photosBio")))throw new IllegalArgumentException("Invalid photo binding");
+        if(item.equals("ProfileLocation")&&(day!=null||!section.equals("location")))throw new IllegalArgumentException("Invalid location binding");
+        if(item.equals("AvailabilityTimeZone")&&(day!=null||!section.equals("availability")))throw new IllegalArgumentException("Invalid zone binding");
         if(item.equals("ProfileCompletion")&&p.path("current").asInt()>p.path("total").asInt())throw new IllegalArgumentException("Invalid profile progress");
         if(item.equals("ProfileSectionRow"))operation(p.path("action"),"profile.editSection");
         if(item.equals("ProfilePhotoManager"))for(String action:List.of("choose","replace","remove","makeMain"))operation(p.path(action).path("action"),"profile."+Map.of("choose","choosePhoto","replace","replacePhoto","remove","removePhoto","makeMain","makeMain").get(action));
@@ -72,6 +80,7 @@ public final class ProfileContract {
         if(item.equals("AvailabilityTimeZone"))operation(p.path("action"),"profile.chooseTimeZone");
         if(item.equals("ProfileChoiceGroup")) {
             String binding=p.path("binding").asText();Set<String> allowed=switch(binding){case "skill"->com.scout.backend.domain.profile.ProfileDraft.SKILLS;case "intensity"->com.scout.backend.domain.profile.ProfileDraft.INTENSITIES;case "intents"->com.scout.backend.domain.profile.ProfileDraft.INTENTS;default->Set.of("pickleball");};
+            if(day!=null||!section.equals(binding.equals("sportId")?"basics":"game")||counts.merge("binding."+binding,1,Integer::sum)>1)throw new IllegalArgumentException("Invalid choice binding");
             var ids=new HashSet<String>();for(var option:p.path("options"))if(!allowed.contains(option.path("id").asText())||!ids.add(option.path("id").asText()))throw new IllegalArgumentException("Invalid profile choice");
             if(p.path("multiple").asBoolean()!=binding.equals("intents"))throw new IllegalArgumentException("Invalid selection mode");
         }
@@ -84,7 +93,10 @@ public final class ProfileContract {
             if(day==null||counts.get(item)>1||p.path("binding").path("day").asInt()!=day)throw new IllegalArgumentException("Invalid day editor");
             operation(p.path("add").path("action"),"profile.addRange");operation(p.path("remove").path("action"),"profile.removeRange");
         }
-        if(item.equals("AvailabilityRangeBar")&&p.has("binding")&&(day==null||p.path("binding").path("day").asInt()!=day))throw new IllegalArgumentException("Invalid range binding");
+        if(item.equals("AvailabilityRangeBar")) {
+            if(p.has("binding")&&(day==null||p.path("binding").path("day").asInt()!=day)||day!=null&&!p.has("binding"))throw new IllegalArgumentException("Invalid range binding");
+            var segmentIds=new HashSet<String>();for(var segment:p.path("segments"))if(!segmentIds.add(segment.path("id").asText())||segment.path("startMinute").asInt()>=segment.path("endMinute").asInt())throw new IllegalArgumentException("Invalid range segment");
+        }
         actions(p,section,day);
         for(var child:node.path("components"))walk(child,section,day,depth+1,counts,rows);
     }
@@ -92,7 +104,10 @@ public final class ProfileContract {
         if(value.isObject()&&value.has("kind")&&value.has("operation")) {
             String op=value.path("operation").asText();
             if(day!=null&&(op.equals("profile.publish")||op.equals("profile.saveSection")))throw new IllegalArgumentException("Day editor cannot publish");
-            if(op.equals("profile.saveSection")&&!section.equals(value.path("section").asText()))throw new IllegalArgumentException("Wrong save section");
+            if(op.equals("profile.saveSection")&&(section.equals("overview")||!section.equals(value.path("section").asText())))throw new IllegalArgumentException("Wrong save section");
+            if(op.equals("profile.useLocation")&&(day!=null||!section.equals("location")))throw new IllegalArgumentException("Invalid location action");
+            if(Set.of("profile.choosePhoto","profile.replacePhoto","profile.removePhoto","profile.makeMain").contains(op)&&(day!=null||!section.equals("photosBio")))throw new IllegalArgumentException("Invalid photo action");
+            if(Set.of("profile.chooseTimeZone","profile.editDay").contains(op)&&(day!=null||!section.equals("availability")))throw new IllegalArgumentException("Invalid weekly action");
             if(Set.of("profile.applyDay","profile.addRange","profile.removeRange").contains(op)&&(day==null||value.path("day").asInt()!=day))throw new IllegalArgumentException("Wrong day action");
         }
         for(var child:value)actions(child,section,day);
