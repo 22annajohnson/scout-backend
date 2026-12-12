@@ -51,13 +51,14 @@ public final class SwipeController {
             case "unsupported_capability" -> 426;
             case "onboarding_required" -> 403;
             case "candidate_unavailable", "photo_not_found" -> 404;
-            case "idempotency_conflict", "already_actioned" -> 409;
+            case "idempotency_conflict", "already_actioned", "profile_required" -> 409;
             default -> 422;
         };
         String message = switch (failure.code()) {
             case "storage_unavailable" -> "Players are temporarily unavailable. Please try again.";
             case "unsupported_capability" -> "Update Scout to browse players.";
-            case "onboarding_required" -> "Complete your starter profile before browsing players.";
+            case "onboarding_required" -> "Complete your starter setup before browsing players.";
+            case "profile_required" -> "Complete and publish your profile before passing or liking players.";
             case "candidate_unavailable", "photo_not_found" -> "This profile or photo is no longer available.";
             case "idempotency_conflict" -> "This request changed. Refresh before trying again.";
             case "already_actioned" -> "You have already saved a different choice for this player.";

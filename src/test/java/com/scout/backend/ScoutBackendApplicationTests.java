@@ -89,6 +89,21 @@ class ScoutBackendApplicationTests {
         if (token != null) request.header("Authorization", "Bearer " + token);
         return client.send(request.GET().build(), HttpResponse.BodyHandlers.ofString());
     }
+    @Test void profileRequiresVerifiedAccountBothCapabilitiesAndBoundedCommands() throws Exception {
+        assertThat(get("/v1/profile",null).statusCode()).isEqualTo(401);
+        assertThat(get("/v1/profile",validToken()).statusCode()).isEqualTo(426);
+        var base=HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/v1/profile"))
+            .header("Authorization","Bearer "+validToken()).header("X-Scout-Capabilities","profile-builder-v1").header("X-Scout-Components","presentation-tree-v1");
+        var response=client.send(base.GET().build(),HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(503);assertThat(response.body()).contains("storage_unavailable","fieldErrors");
+        String original=providerBody;
+        try {providerBody=original.replace(USER,"235317d9-9a65-40e5-8f4d-d0032d38a7b1");assertThat(client.send(base.GET().build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(401);}
+        finally{providerBody=original;}
+        var invalid=HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/v1/profile/actions"))
+            .header("Authorization","Bearer "+validToken()).header("X-Scout-Capabilities","profile-builder-v1").header("X-Scout-Components","presentation-tree-v1").header("Content-Type","application/json")
+            .POST(HttpRequest.BodyPublishers.ofString("{}"));
+        assertThat(client.send(invalid.build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(422);
+    }
     @Test void inboxRequiresVerifiedIdentityAndExactCapability() throws Exception {
         for(String path:java.util.List.of("/v1/matches","/v1/matches/20000000-0000-4000-8000-000000000001","/v1/matches/20000000-0000-4000-8000-000000000001/photos/30000000-0000-4000-8000-000000000001")){
             assertThat(get(path,null).statusCode()).isEqualTo(401);
