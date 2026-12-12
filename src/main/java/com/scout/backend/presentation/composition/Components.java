@@ -1,5 +1,6 @@
 package com.scout.backend.presentation.composition;
 
+import com.scout.backend.presentation.registry.PresentationNode;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
@@ -11,14 +12,14 @@ public final class Components {
         public Document { components = List.copyOf(components); }
     }
     public record Template(String id, int revision) {}
-    public sealed interface Component permits Screen, Stack, Navigation, Introduction, Form, Field, Actions, Notice, Progress, Legal, OnboardingComponents.Screen, OnboardingComponents.Navigation, OnboardingComponents.Form, OnboardingComponents.Field, OnboardingComponents.Choice, OnboardingComponents.Photo, OnboardingComponents.Actions, OnboardingComponents.Text {
+    public sealed interface Component extends PresentationNode permits Screen, Stack, Navigation, Introduction, Form, Field, Actions, Notice, Progress, Legal, OnboardingComponents.Screen, OnboardingComponents.Navigation, OnboardingComponents.Form, OnboardingComponents.Field, OnboardingComponents.Choice, OnboardingComponents.Photo, OnboardingComponents.Actions, OnboardingComponents.Text {
         String id();
         @JsonProperty("item") String item();
         @JsonProperty("version") default int version() { return 1; }
     }
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Screen(String id, ScreenParameters parameters, List<Component> components, Presentation presentation) implements Component {
-        public Screen(String id, ScreenParameters parameters, List<Component> components) { this(id, parameters, components, null); }
+    public record Screen(String id, ScreenParameters parameters, List<? extends PresentationNode> components, Presentation presentation) implements Component {
+        public Screen(String id, ScreenParameters parameters, List<? extends PresentationNode> components) { this(id, parameters, components, null); }
         public Screen { components = List.copyOf(components); }
         public String item() { return "AuthScreen"; }
     }
@@ -28,8 +29,8 @@ public final class Components {
     }
     public enum NativeState { @JsonProperty("public") PUBLIC, @JsonProperty("sessionVerified") SESSION_VERIFIED, @JsonProperty("confirmationPending") CONFIRMATION_PENDING, @JsonProperty("resetRequested") RESET_REQUESTED, @JsonProperty("passwordRecovery") PASSWORD_RECOVERY, @JsonProperty("passwordUpdated") PASSWORD_UPDATED, @JsonProperty("recoveryExpired") RECOVERY_EXPIRED }
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Stack(String id, StackParameters parameters, List<Component> components, Presentation presentation) implements Component {
-        public Stack(String id, StackParameters parameters, List<Component> components) { this(id, parameters, components, null); }
+    public record Stack(String id, StackParameters parameters, List<? extends PresentationNode> components, Presentation presentation) implements Component {
+        public Stack(String id, StackParameters parameters, List<? extends PresentationNode> components) { this(id, parameters, components, null); }
         public Stack { components = List.copyOf(components); }
         public String item() { return "AuthStack"; }
     }

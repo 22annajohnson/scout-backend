@@ -9,6 +9,7 @@ import com.scout.backend.presentation.composition.*;
 public final class OnboardingContract {
     private final ObjectMapper mapper=new ObjectMapper().enable(com.fasterxml.jackson.core.JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
     private final JsonSchema response,responseV2,action;
+    private final com.scout.backend.presentation.registry.PresentationRegistry registry=new com.scout.backend.presentation.registry.PresentationRegistry();
     public OnboardingContract() throws IOException {
         response=load("onboarding-v1","response");responseV2=load("onboarding-v2","response");action=load("onboarding-v1","action");
     }
@@ -19,14 +20,17 @@ public final class OnboardingContract {
         }
     }
     public String response(Object value) { return response(value,"onboarding-v1"); }
-    public String response(Object value,String capability) {
-        var tree=mapper.valueToTree(value);validateResponse(tree,capability);
+    public String response(Object value,String capability) {return response(value,capability,false);}
+    public String response(Object value,String capability,boolean shared) {
+        var tree=mapper.valueToTree(value);validateResponse(tree,capability,shared);
         try{return mapper.writeValueAsString(tree);}catch(IOException error){throw new IllegalStateException(error);}
     }
     public void validateResponse(JsonNode tree) { validateResponse(tree,"onboarding-v1"); }
-    public void validateResponse(JsonNode tree,String capability) {
+    public void validateResponse(JsonNode tree,String capability) {validateResponse(tree,capability,false);}
+    public void validateResponse(JsonNode tree,String capability,boolean shared) {
         JsonSchema schema=switch(capability){case "onboarding-v1" -> response;case "onboarding-v2" -> responseV2;default -> throw new IllegalArgumentException("Unsupported onboarding capability");};
-        if(!schema.validate(tree).isEmpty()) throw new IllegalArgumentException("Invalid onboarding response");
+        if(shared)registry.validate(capability,tree);
+        if(!shared&&!schema.validate(tree).isEmpty()) throw new IllegalArgumentException("Invalid onboarding response");
         var doc=tree.path("result").path("screen");
         if(!doc.isMissingNode()) {
             var ids=new HashSet<String>();var counts=new HashMap<String,Integer>();

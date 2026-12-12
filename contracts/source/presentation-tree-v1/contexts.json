@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "contexts": [
+    {
+      "source": "auth-recovery-v1/screen.schema.json",
+      "slots": [
+        {
+          "root": "screen",
+          "stack": "stack"
+        }
+      ]
+    },
+    {
+      "source": "onboarding-v2/response.schema.json",
+      "slots": [
+        {
+          "root": "screen",
+          "stack": "stack"
+        }
+      ]
+    },
+    {
+      "source": "swipe-v1/response.schema.json",
+      "slots": [
+        {
+          "root": "swipeCard",
+          "stack": "swipeStack"
+        },
+        {
+          "root": "matchScreen",
+          "stack": "matchStack"
+        }
+      ]
+    },
+    {
+      "source": "match-inbox-v1/response.schema.json",
+      "slots": [
+        {
+          "root": "inboxScreen",
+          "stack": "inboxStack"
+        }
+      ]
+    }
+  ]
+}

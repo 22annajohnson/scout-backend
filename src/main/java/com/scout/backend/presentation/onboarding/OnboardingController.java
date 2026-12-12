@@ -20,12 +20,12 @@ public final class OnboardingController {
         this.accounts=accounts;this.repository=repository;contract=new OnboardingContract();
     }
     @GetMapping("/v1/onboarding")
-    ResponseEntity<String> get(@AuthenticationPrincipal Jwt jwt,@RequestHeader(value="X-Scout-Capabilities",required=false)String capability) {
-        var actor=actor(jwt,capability);return state(repository.read(actor),capability);
+    ResponseEntity<String> get(@AuthenticationPrincipal Jwt jwt,@RequestHeader(value="X-Scout-Capabilities",required=false)String capability,@RequestHeader(value="X-Scout-Components",required=false)String components) {
+        var actor=actor(jwt,capability);return state(repository.read(actor),capability,components!=null);
     }
     @PostMapping(value="/v1/onboarding/actions",consumes=MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<String> submit(@AuthenticationPrincipal Jwt jwt,@RequestHeader(value="X-Scout-Capabilities",required=false)String capability,@RequestBody String body) {
-        var actor=actor(jwt,capability);return state(repository.submit(actor,contract.command(body)),capability);
+    ResponseEntity<String> submit(@AuthenticationPrincipal Jwt jwt,@RequestHeader(value="X-Scout-Capabilities",required=false)String capability,@RequestHeader(value="X-Scout-Components",required=false)String components,@RequestBody String body) {
+        var actor=actor(jwt,capability);return state(repository.submit(actor,contract.command(body)),capability,components!=null);
     }
     @PutMapping(value="/v1/onboarding/photo",consumes=MediaType.IMAGE_JPEG_VALUE)
     ResponseEntity<String> upload(@AuthenticationPrincipal Jwt jwt,@RequestHeader(value="X-Scout-Capabilities",required=false)String capability,
@@ -50,10 +50,10 @@ public final class OnboardingController {
         if(!"onboarding-v1".equals(capability) && !"onboarding-v2".equals(capability))throw new OnboardingFailure("unsupported_capability");
         return accounts.requireVerifiedAccount(UUID.fromString(jwt.getSubject()),jwt.getTokenValue());
     }
-    private ResponseEntity<String> state(OnboardingState state,String capability){
+    private ResponseEntity<String> state(OnboardingState state,String capability,boolean shared){
         String requestId=UUID.randomUUID().toString();
         return ResponseEntity.ok().header("Cache-Control","no-store").contentType(MediaType.APPLICATION_JSON)
-            .body(contract.response(contract.state(state,requestId,capability),capability));
+            .body(contract.response(contract.state(state,requestId,capability),capability,shared));
     }
     private ResponseEntity<String> json(Object body){return ResponseEntity.ok().header("Cache-Control","no-store").contentType(MediaType.APPLICATION_JSON).body(contract.response(body));}
     static byte[] normalize(byte[] input) throws IOException {

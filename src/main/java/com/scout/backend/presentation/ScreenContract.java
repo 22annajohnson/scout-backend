@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 public final class ScreenContract {
     private final ObjectMapper mapper = new ObjectMapper();
     private final JsonSchema schema;
+    private final com.scout.backend.presentation.registry.PresentationRegistry registry=new com.scout.backend.presentation.registry.PresentationRegistry();
     private final JsonSchema compositionSchema;
     private final JsonSchema presentationSchema;
     private final JsonSchema authFlowSchema;
@@ -53,7 +54,11 @@ public final class ScreenContract {
     public void validatePresentation(JsonNode screen) { validateComposition(screen, presentationSchema); }
     public void validateAuthFlow(JsonNode screen) { validateAuthFlow(screen, authFlowSchema); }
     public void validateAuthMessages(JsonNode screen) { validateAuthFlow(screen, authMessagesSchema); }
-    public void validateRecovery(JsonNode screen) { validateAuthFlow(screen, recoverySchema); }
+    public void validateRecovery(JsonNode screen) { validateRecovery(screen,false); }
+    public void validateRecovery(JsonNode screen,boolean shared) {
+        if(shared)registry.validate("auth-recovery-v1",screen);
+        validateAuthFlow(screen,shared?registry.schema("auth-recovery-v1"):recoverySchema);
+    }
     private void validateAuthFlow(JsonNode screen, JsonSchema selectedSchema) {
         validateComposition(screen, selectedSchema);
         JsonNode root = screen.path("components").get(0);
@@ -69,7 +74,7 @@ public final class ScreenContract {
             throw new IllegalArgumentException("Invalid sign-in action");
         if (hasOperation(root, "auth.resendConfirmation") && (!gate.equals("confirmationPending") || form != null))
             throw new IllegalArgumentException("Invalid confirmation action");
-        boolean recovery = selectedSchema == recoverySchema;
+        boolean recovery = (selectedSchema == recoverySchema || selectedSchema == registry.schema("auth-recovery-v1"));
         if (form != null && !(recovery && mode.equals("updatePassword") ? gate.equals("passwordRecovery") : gate.equals("public")))
             throw new IllegalArgumentException("Invalid credential form state");
         if (recovery && hasOperation(root, "auth.updatePassword") && (!mode.equals("updatePassword") || !gate.equals("passwordRecovery")))

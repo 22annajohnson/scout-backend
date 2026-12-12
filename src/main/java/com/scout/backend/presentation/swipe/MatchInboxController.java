@@ -14,21 +14,22 @@ public final class MatchInboxController {
     private final VerifiedAccountService accounts;
     private final MatchInboxRepository repository;
     private final MatchInboxContract contract;
+    private final boolean registryDemo;
     private final MatchInboxComposer composer=new MatchInboxComposer();
-    public MatchInboxController(VerifiedAccountService accounts,MatchInboxRepository repository)throws IOException{
-        this.accounts=accounts;this.repository=repository;this.contract=new MatchInboxContract();
+    public MatchInboxController(VerifiedAccountService accounts,MatchInboxRepository repository,@org.springframework.beans.factory.annotation.Value("${scout.presentation.registry-demo:false}")boolean registryDemo)throws IOException{
+        this.accounts=accounts;this.repository=repository;this.registryDemo=registryDemo;this.contract=new MatchInboxContract();
     }
     public record PageView(UUID userId,List<MatchInboxComposer.EventView> events,List<MatchInboxComposer.EventView> notifications,
         UUID nextCursor,MatchInboxComposer.Document screen,Map<String,String> messages){}
     @GetMapping("/v1/matches")
     ResponseEntity<String> page(@AuthenticationPrincipal Jwt jwt,
-        @RequestHeader(value="X-Scout-Capabilities",required=false)String capability,@RequestParam(required=false)String cursor,@RequestParam(required=false)String focus){
+        @RequestHeader(value="X-Scout-Capabilities",required=false)String capability,@RequestHeader(value="X-Scout-Components",required=false)String components,@RequestParam(required=false)String cursor,@RequestParam(required=false)String focus){
         UUID actor=actor(jwt,capability);
         if(cursor!=null&&focus!=null)throw new SwipeFailure("invalid_input");
         var page=repository.page(actor,cursor==null?null:id(cursor),focus==null?null:id(focus),false);String request=UUID.randomUUID().toString();
         return json(200,Map.of("version",1,"requestId",request,"result",new PageView(actor,
             page.events().stream().map(composer::event).toList(),page.notifications().stream().map(composer::event).toList(),
-            page.nextCursor(),composer.compose(page.events(),request),composer.messages())));
+            page.nextCursor(),composer.compose(page.events(),request,components!=null&&registryDemo),composer.messages())),components!=null);
     }
     @GetMapping("/v1/matches/{matchId}")
     ResponseEntity<String> detail(@AuthenticationPrincipal Jwt jwt,
@@ -58,7 +59,8 @@ public final class MatchInboxController {
         return UUID.fromString(value);
     }
     private ResponseEntity<String> result(Object value){return json(200,Map.of("version",1,"requestId",UUID.randomUUID().toString(),"result",value));}
-    private ResponseEntity<String> json(int status,Object value){return ResponseEntity.status(status).header("Cache-Control","no-store").contentType(MediaType.APPLICATION_JSON).body(contract.response(value));}
+    private ResponseEntity<String> json(int status,Object value){return json(status,value,false);}
+    private ResponseEntity<String> json(int status,Object value,boolean shared){return ResponseEntity.status(status).header("Cache-Control","no-store").contentType(MediaType.APPLICATION_JSON).body(contract.response(value,shared));}
     @ExceptionHandler(SwipeFailure.class)
     ResponseEntity<String> failure(SwipeFailure failure){
         int status=switch(failure.code()){case "storage_unavailable"->503;case "unsupported_capability"->426;case "match_not_found","photo_not_found"->404;default->422;};

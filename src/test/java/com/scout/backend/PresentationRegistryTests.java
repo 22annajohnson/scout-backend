@@ -1,0 +1,58 @@
+package com.scout.backend;
+
+import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.node.*;
+import com.scout.backend.presentation.registry.PresentationRegistry;
+import java.nio.file.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.*;
+
+class PresentationRegistryTests {
+    private final ObjectMapper mapper=new ObjectMapper();
+    @Test void samePortableNodesWorkInAllActiveBodiesWithoutChangingProtectedSlots()throws Exception {
+        var registry=new PresentationRegistry();
+        var cases=Map.of(
+            "auth-recovery-v1",List.of("contracts/auth-recovery-v1/fixtures/new-password.json","/components/0"),
+            "onboarding-v2",List.of("contracts/onboarding-v2/fixtures/basics.json","/result/screen/components/0"),
+            "swipe-v1",List.of("contracts/swipe-v1/examples/deck.json","/result/candidates/0/screen/components/0"),
+            "match-inbox-v1",List.of("contracts/match-inbox-v1/examples/inbox.json","/result/screen/components/0"));
+        var notice=mapper.readTree("""
+            {"item":"AuthNotice","id":"portable.notice","version":1,"parameters":{"title":"Shared notice","detail":"Existing component in a different body.","tone":"info"}}
+            """);
+        var stats=mapper.readTree("""
+            {"item":"StatGrid","id":"portable.stats","version":1,"parameters":{"columns":3,"items":[{"id":"matches","label":"Example","value":"1"}]}}
+            """);
+        for(var entry:cases.entrySet()) {
+            var document=mapper.readTree(Files.readString(Path.of(entry.getValue().get(0))));
+            registry.validate(entry.getKey(),document);
+            var children=(ArrayNode)document.at(entry.getValue().get(1)+"/components");
+            var stack=mapper.createObjectNode();stack.put("item","AuthStack");stack.put("id","portable.stack");stack.put("version",1);
+            stack.putObject("parameters").put("spacing","spacious").put("leadingIcon","play");
+            stack.putArray("components").add(stats.deepCopy()).add(notice.deepCopy());children.insert(0,stack);
+            registry.validate(entry.getKey(),document);
+            switch(entry.getKey()) {
+                case "auth-recovery-v1" -> new com.scout.backend.presentation.ScreenContract().validateRecovery(document,true);
+                case "onboarding-v2" -> new com.scout.backend.presentation.onboarding.OnboardingContract().validateResponse(document,"onboarding-v2",true);
+                case "swipe-v1" -> new com.scout.backend.presentation.swipe.SwipeContract().validateResponse(document,true);
+                case "match-inbox-v1" -> new com.scout.backend.presentation.swipe.MatchInboxContract().validate(document,true);
+                default -> throw new AssertionError();
+            }
+            ((ObjectNode)stack.at("/components/0")).put("item","UnknownComponent");
+            assertThatThrownBy(()->registry.validate(entry.getKey(),document)).isInstanceOf(IllegalArgumentException.class);
+        }
+        var auth=mapper.readTree(Files.readString(Path.of(cases.get("auth-recovery-v1").get(0))));
+        JsonNode form=find(auth,"AuthForm");((ArrayNode)form.path("components")).add(stats);
+        assertThatThrownBy(()->registry.validate("auth-recovery-v1",auth)).isInstanceOf(IllegalArgumentException.class);
+    }
+    @Test void negotiationIsExplicitAndUnknownRegistryFailsClosed() {
+        assertThat(PresentationRegistry.negotiated(null,"auth-recovery-v1")).isFalse();
+        assertThat(PresentationRegistry.negotiated("presentation-tree-v1","match-inbox-v1")).isTrue();
+        assertThatThrownBy(()->PresentationRegistry.negotiated("unknown","match-inbox-v1")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(()->PresentationRegistry.negotiated("presentation-tree-v1","auth-v1")).isInstanceOf(IllegalArgumentException.class);
+    }
+    private JsonNode find(JsonNode node,String item) {
+        if(node.path("item").asText().equals(item))return node;
+        for(var child:node){var found=find(child,item);if(found!=null)return found;}return null;
+    }
+}

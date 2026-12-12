@@ -29,6 +29,16 @@ class ContractGenerationTests(unittest.TestCase):
             "name": {"$ref": "#/$defs/label"}, "child": {"$ref": "#/$defs/item"}})
         self.assertEqual(result["$defs"]["label"]["maxLength"], 80)
 
+    def test_registry_context_reuses_vocabulary_without_opening_protected_slots(self):
+        outputs = contracts.generate()
+        registry = contracts.decode(outputs["contracts/presentation-tree-v1/registry.schema.json"])
+        base = contracts.decode(outputs["contracts/auth-recovery-v1/screen.schema.json"])
+        expanded = contracts.registry_context(base, registry, [{"root": "screen", "stack": "stack"}])
+        self.assertEqual(expanded["$defs"]["form"], base["$defs"]["form"])
+        self.assertEqual(expanded["$defs"]["navigation"], base["$defs"]["navigation"])
+        self.assertIn({"$ref": "#/$defs/registry_swipeStatGrid"}, expanded["$defs"]["screen"]["properties"]["components"]["items"]["oneOf"])
+        self.assertEqual(base, contracts.decode(outputs["contracts/auth-recovery-v1/screen.schema.json"]))
+
     def test_missing_shared_definition_fails(self):
         del self.shared["$defs"]["name"]
         with self.assertRaisesRegex(ValueError, "Missing or ambiguous"):

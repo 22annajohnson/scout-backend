@@ -11,6 +11,7 @@ import java.util.*;
 public final class SwipeContract {
     private final ObjectMapper mapper = new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
     private final JsonSchema response, action;
+    private final com.scout.backend.presentation.registry.PresentationRegistry registry = new com.scout.backend.presentation.registry.PresentationRegistry();
     public SwipeContract() throws IOException { response = load("response"); action = load("action"); }
     private JsonSchema load(String name) throws IOException {
         try (var input = getClass().getResourceAsStream("/contracts/swipe-v1/" + name + ".schema.json")) {
@@ -33,16 +34,19 @@ public final class SwipeContract {
             .map(candidate -> Map.of("candidateId", candidate.id(), "incomingLike", candidate.incomingLike(), "screen", composer.compose(candidate, requestId), "matchPresentation", composer.matchPresentation(candidate, requestId))).toList()));
     }
     public Object envelope(String requestId, Object result) { return Map.of("version", 1, "requestId", requestId, "result", result); }
-    public String response(Object value) {
-        var tree = mapper.valueToTree(value); validateResponse(tree);
+    public String response(Object value) { return response(value,false); }
+    public String response(Object value,boolean shared) {
+        var tree = mapper.valueToTree(value); validateResponse(tree,shared);
         try {
             String json = mapper.writeValueAsString(tree);
             if (json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 524288) throw new IllegalArgumentException("Swipe response too large");
             return json;
         } catch (IOException failure) { throw new IllegalStateException(failure); }
     }
-    public void validateResponse(JsonNode tree) {
-        if (!response.validate(tree).isEmpty()) throw new IllegalArgumentException("Invalid swipe response");
+    public void validateResponse(JsonNode tree) {validateResponse(tree,false);}
+    public void validateResponse(JsonNode tree,boolean shared) {
+        if(shared)registry.validate("swipe-v1",tree);
+        if (!shared && !response.validate(tree).isEmpty()) throw new IllegalArgumentException("Invalid swipe response");
         var candidates = new HashSet<String>();
         for (var candidate : tree.path("result").path("candidates")) {
             String id = candidate.path("candidateId").asText();
@@ -51,7 +55,7 @@ public final class SwipeContract {
                 throw new IllegalArgumentException("Invalid candidate identity");
             var counts = new HashMap<String,Integer>();
             walk(root, 1, new HashSet<>(), counts);
-            for (String item : List.of("PhotoGallery", "ProfileIdentity", "MatchVibe"))
+            for (String item : (shared?List.of("PhotoGallery"):List.of("PhotoGallery", "ProfileIdentity", "MatchVibe")))
                 if (counts.getOrDefault(item, 0) > 1) throw new IllegalArgumentException("Duplicate swipe singleton");
             var match = candidate.path("matchPresentation").path("components").get(0);
             if (!id.equals(match.path("parameters").path("candidateId").asText()))

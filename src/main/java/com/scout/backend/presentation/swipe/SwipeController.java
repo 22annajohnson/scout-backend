@@ -19,9 +19,9 @@ public final class SwipeController {
     }
     @GetMapping("/v1/swipe/candidates")
     ResponseEntity<String> candidates(@AuthenticationPrincipal Jwt jwt,
-            @RequestHeader(value="X-Scout-Capabilities",required=false) String capability) {
+            @RequestHeader(value="X-Scout-Capabilities",required=false) String capability,@RequestHeader(value="X-Scout-Components",required=false)String components) {
         var actor = actor(jwt, capability);
-        return json(200, contract.deck(actor, repository.candidates(actor), UUID.randomUUID().toString()));
+        return ResponseEntity.ok().header("Cache-Control","no-store").contentType(MediaType.APPLICATION_JSON).body(contract.response(contract.deck(actor, repository.candidates(actor), UUID.randomUUID().toString()),components!=null));
     }
     @PostMapping(value="/v1/swipe/actions", consumes=MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<String> submit(@AuthenticationPrincipal Jwt jwt,

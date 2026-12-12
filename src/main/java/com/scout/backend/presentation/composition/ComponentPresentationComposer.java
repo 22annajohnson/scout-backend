@@ -10,10 +10,13 @@ public final class ComponentPresentationComposer {
         return new Document(document.version(), document.requestId(), document.template(), children(document.components()));
     }
     private List<Component> children(List<Component> nodes) { return nodes.stream().map(this::apply).toList(); }
+    private List<com.scout.backend.presentation.registry.PresentationNode> bodyChildren(List<? extends com.scout.backend.presentation.registry.PresentationNode> nodes) {
+        return nodes.stream().map(node -> node instanceof Component component ? apply(component) : node).toList();
+    }
     public Component apply(Component node) {
         return switch (node) {
-            case Screen n -> new Screen(n.id(), n.parameters(), children(n.components()), defaults(n));
-            case Stack n -> new Stack(n.id(), n.parameters(), children(n.components()), defaults(n));
+            case Screen n -> new Screen(n.id(), n.parameters(), bodyChildren(n.components()), defaults(n));
+            case Stack n -> new Stack(n.id(), n.parameters(), bodyChildren(n.components()), defaults(n));
             case Navigation n -> new Navigation(n.id(), n.parameters(), defaults(n));
             case Introduction n -> new Introduction(n.id(), n.parameters(), defaults(n));
             case Notice n -> new Notice(n.id(), n.parameters(), defaults(n));

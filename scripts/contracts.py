@@ -121,6 +121,59 @@ def archive(entries):
     return output.getvalue()
 
 
+def registry_context(base, registry, slots):
+    """Generate body slots from one portable vocabulary; protected inner slots stay unchanged."""
+    result = copy.deepcopy(base)
+    definitions = result["$defs"]
+    portable = registry["$defs"]
+    def prefix(value):
+        if isinstance(value, dict):
+            return {key: ("#/$defs/registry_" + child[len(SHARED_PREFIX):]
+                          if key == "$ref" else prefix(child)) for key, child in value.items()}
+        if isinstance(value, list):
+            return [prefix(child) for child in value]
+        return value
+    for name, definition in portable.items():
+        definitions["registry_" + name] = prefix(definition)
+    leaf_refs = []
+    portable_names = set()
+    for entry in portable["portableNode"]["oneOf"]:
+        name = entry["$ref"][len(SHARED_PREFIX):]
+        item = portable[name]["properties"]["item"]["const"]
+        portable_names.add(item)
+        if item not in ("Stack", "AuthStack"):
+            leaf_refs.append({"$ref": "#/$defs/registry_" + name})
+    def contextual(node, seen=frozenset()):
+        if "$ref" in node:
+            name = node["$ref"][len(SHARED_PREFIX):]
+            if name in seen:
+                raise ValueError("Recursive body union")
+            target = definitions[name]
+            item = target.get("properties", {}).get("item", {}).get("const")
+            if item in portable_names:
+                return []
+            if "oneOf" in target:
+                return contextual(target, seen | {name})
+            return [copy.deepcopy(node)]
+        if "oneOf" in node:
+            return [child for option in node["oneOf"] for child in contextual(option, seen)]
+        raise ValueError("Unsupported body union")
+    for index, slot in enumerate(slots):
+        root, stack = definitions[slot["root"]], definitions[slot["stack"]]
+        root_context = contextual(root["properties"]["components"]["items"])
+        body_context = contextual(stack["properties"]["components"]["items"])
+        stack_refs = [{"$ref": "#/$defs/registry_body_%s_%s" % (index, item)} for item in ("Stack", "AuthStack")]
+        body_items = {"oneOf": leaf_refs + stack_refs + body_context}
+        for item in ("Stack", "AuthStack"):
+            definition = copy.deepcopy(definitions["registry_portable_" + item])
+            definition["properties"]["components"]["items"] = copy.deepcopy(body_items)
+            definitions["registry_body_%s_%s" % (index, item)] = definition
+        root["properties"]["components"]["items"] = {"oneOf": leaf_refs + stack_refs + root_context}
+    result["$id"] = base["$id"].replace("/contracts/", "/contracts/presentation-tree-v1/contexts/")
+    check_refs(result)
+    return result
+
+
 def generate(root=ROOT):
     contracts = root / "contracts"
     shared = decode((contracts / "source/shared/definitions.schema.json").read_bytes())
@@ -131,6 +184,14 @@ def generate(root=ROOT):
             continue
         relative = str(path.relative_to(contracts / "source"))
         outputs["contracts/" + relative] = encoded(bundle(decode(path.read_bytes()), shared))
+    registry_path = "contracts/presentation-tree-v1/registry.schema.json"
+    if registry_path in outputs:
+        registry = decode(outputs[registry_path])
+        contexts = decode((contracts / "source/presentation-tree-v1/contexts.json").read_bytes())
+        for context in contexts["contexts"]:
+            base = decode(outputs["contracts/" + context["source"]])
+            target = "contracts/presentation-tree-v1/contexts/" + context["source"]
+            outputs[target] = encoded(registry_context(base, registry, context["slots"]))
     config = decode((contracts / "mobile-export.json").read_bytes())
     if set(config) != {"version", "files"} or config["version"] != 1:
         raise ValueError("Invalid mobile export version")
