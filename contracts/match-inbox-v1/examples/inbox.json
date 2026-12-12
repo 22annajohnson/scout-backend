@@ -65,7 +65,7 @@
           "id" : "matches.header",
           "parameters" : {
             "title" : "Messages",
-            "unreadLabel" : "New match"
+            "unreadLabel" : "2 unread on this page"
           },
           "item" : "MatchInboxHeader",
           "version" : 1
@@ -112,20 +112,28 @@
           "item" : "Stack",
           "version" : 1
         } ],
+        "presentation" : {
+          "padding" : {
+            "top" : 16,
+            "trailing" : 16,
+            "bottom" : 16,
+            "leading" : 16
+          }
+        },
         "item" : "MatchInbox",
         "version" : 1
       } ]
     },
     "messages" : {
-      "emptyTitle" : "Your next connection starts here.",
-      "emptyDetail" : "When you both like each other, your match will appear here.",
       "loading" : "Loading your matches…",
-      "loadMore" : "Load more",
-      "unavailableProfile" : "This player is no longer available.",
+      "emptyDetail" : "When you both like each other, your match will appear here.",
+      "emptyTitle" : "Your next connection starts here.",
+      "retry" : "Try again",
       "loadFailed" : "Your matches could not be loaded. Please try again.",
-      "retry" : "Try again"
+      "unavailableProfile" : "This player is no longer available.",
+      "loadMore" : "Load more"
     }
   },
-  "version" : 1,
-  "requestId" : "inbox-example"
+  "requestId" : "inbox-example",
+  "version" : 1
 }

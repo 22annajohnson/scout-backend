@@ -9,6 +9,10 @@ states, malformed inputs and business combinations are Java/Swift test mutations
   `nextCursor` is the last returned event ID when another page exists. Cursor must
   belong to the actor. Notifications are independent of the page: oldest-first,
   at most5 pending earlier-liker events. No GET changes state.
+- Alternatively `GET /v1/matches?focus=<owned event UUID>` starts the page at that
+  event (inclusive), then returns older rows. This lets a banner open/highlight an
+  event outside the first page. Focus and cursor are mutually exclusive; unknown
+  or foreign focus receives404. Notification selection is unaffected.
 - `GET /v1/matches/{matchId}`: participant event for fresh receipt reconciliation.
   Match metadata survives peer unpublishing; private identity/photo is redacted.
 - `POST /v1/matches/{eventId}/ack` with exactly `{"kind":"banner"}`, `inbox` or

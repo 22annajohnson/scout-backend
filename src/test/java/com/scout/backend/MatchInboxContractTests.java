@@ -31,6 +31,12 @@ class MatchInboxContractTests {
         var empty=mapper.readTree(contract.response(page(List.of())));
         assertThat(empty.at("/result/screen/components/0/components/1/item").asText()).isEqualTo("Text");
         var many=new ArrayList<Event>();for(int i=1;i<=20;i++)many.add(event(i,true,false));contract.response(page(many));
+        var original=event(1,true,true);
+        var read=new Event(original.eventId(),original.matchId(),original.peerCandidateId(),original.createdAt(),false,false,false,original.photoId(),original.name(),true);
+        var readTree=mapper.readTree(contract.response(page(List.of(read))));
+        assertThat(readTree.at("/result/events/0/unread").asBoolean()).isFalse();
+        assertThat(readTree.at("/result/screen/components/0/components/1/components/0/parameters/context").asText()).isEqualTo("New match");
+        assertThat(readTree.at("/result/screen/components/0/components/0/parameters/unreadLabel").asText()).isEqualTo("No unread matches on this page");
     }
     @Test void parameterizedMalformedResponsesFailForTheirIntendedBoundary()throws Exception{
         var contract=new MatchInboxContract();var baseline=mapper.readTree(contract.response(page(List.of(event(1,true,true),event(2,true,false)))));
@@ -54,6 +60,21 @@ class MatchInboxContractTests {
         var tree=baseline.deepCopy();var root=(ObjectNode)tree.at("/result/screen/components/0");
         var children=(ArrayNode)root.path("components");var header=children.remove(0);children.add(header);
         contract.validate(tree);
+        var deep=baseline.deepCopy();var stack=(ObjectNode)deep.at("/result/screen/components/0/components/1");
+        for(int depth=0;depth<5;depth++){
+            var wrapper=stack.deepCopy();wrapper.put("id","nested."+depth);wrapper.putArray("components");
+            ((ArrayNode)wrapper.path("components")).add(stack.deepCopy());stack.setAll(wrapper);
+        }
+        assertThatThrownBy(()->contract.validate(deep)).hasMessage("Invalid inbox tree");
+        var crowded=baseline.deepCopy();var group=(ObjectNode)crowded.at("/result/screen/components/0/components/1");group.putArray("components");
+        for(int i=0;i<10;i++){
+            var nested=mapper.createObjectNode();nested.put("item","Stack").put("id","group."+i).put("version",1);nested.putObject("parameters").put("spacing","regular");var children2=nested.putArray("components");
+            for(int j=0;j<10;j++){
+                var text=children2.addObject();text.put("item","Text").put("id","copy."+i+"."+j).put("version",1);text.putObject("parameters").put("text","Bounded copy").put("role","body");
+            }
+            ((ArrayNode)group.path("components")).add(nested);
+        }
+        assertThatThrownBy(()->contract.validate(crowded)).hasMessage("Invalid inbox tree");
     }
     @Test void acknowledgmentsAreClosedTypedAndDoNotTakeAnActor()throws Exception{
         var contract=new MatchInboxContract();

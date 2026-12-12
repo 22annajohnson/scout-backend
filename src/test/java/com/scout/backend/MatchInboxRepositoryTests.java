@@ -82,6 +82,11 @@ class MatchInboxRepositoryTests {
                 var next=inbox.page(alice,first.nextCursor(),false);assertThat(next.events()).hasSize(3);assertThat(next.nextCursor()).isNull();
                 assertThat(next.events()).noneMatch(first.events()::contains);
                 assertThat(next.notifications()).isEqualTo(first.notifications());
+                var focused=inbox.page(alice,null,a.eventId(),false);
+                assertThat(focused.events().get(0).eventId()).isEqualTo(a.eventId());
+                assertThat(focused.notifications()).isEqualTo(first.notifications());
+                assertThatThrownBy(()->inbox.page(bob,null,a.eventId(),false)).hasMessage("match_not_found");
+                assertThatThrownBy(()->inbox.page(alice,a.eventId(),a.eventId(),false)).hasMessage("invalid_input");
                 for(var event:first.notifications())inbox.acknowledge(alice,event.eventId(),MatchInboxRepository.Ack.banner);
                 assertThat(inbox.page(alice,null,false).notifications()).hasSize(5).noneMatch(first.notifications()::contains);
                 // Event failure rolls back the match and the completing like, allowing an honest retry.

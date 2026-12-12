@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.*;
 import com.scout.backend.domain.swipe.MatchInboxRepository.*;
 import com.scout.backend.presentation.composition.Components.Presentation;
 import com.scout.backend.presentation.composition.Components.Template;
+import com.scout.backend.presentation.composition.Components.Padding;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -45,7 +46,9 @@ public final class MatchInboxComposer {
         "retry","Try again","loadMore","Load more","emptyTitle","Your next connection starts here.",
         "emptyDetail","When you both like each other, your match will appear here.","unavailableProfile","This player is no longer available.");}
     public Document compose(List<Event> events,String requestId){
-        var nodes=new ArrayList<Node>();nodes.add(new Header("matches.header",new HeaderParameters("Messages","New match"),null));
+        long unread=events.stream().filter(Event::unread).count();
+        String unreadLabel=unread==0?"No unread matches on this page":unread+" unread on this page";
+        var nodes=new ArrayList<Node>();nodes.add(new Header("matches.header",new HeaderParameters("Messages",unreadLabel),null));
         if(events.isEmpty()){
             nodes.add(new Text("matches.empty.title",new TextParameters(messages().get("emptyTitle"),"headline"),null));
             nodes.add(new Text("matches.empty.detail",new TextParameters(messages().get("emptyDetail"),"body"),null));
@@ -53,7 +56,8 @@ public final class MatchInboxComposer {
             var rows=new ArrayList<Node>();
             for(var event:events){
                 String name=event.available()?event.name():"Player unavailable";
-                String context=event.available()?(event.unread()?"New match":"Match"):"Match unavailable";
+                // New means no messages exchanged, not unread. Chat sending is outside this slice.
+                String context=event.available()?"New match":"Match unavailable";
                 String preview=event.available()?"You both liked each other.":messages().get("unavailableProfile");
                 String date=DateTimeFormatter.ofPattern("MMM d",Locale.US).withZone(ZoneOffset.UTC).format(Instant.parse(event.createdAt()));
                 rows.add(new Row("match."+event.eventId(),new RowParameters(event.eventId(),name,preview,context,date,
@@ -62,6 +66,7 @@ public final class MatchInboxComposer {
             for(int start=0;start<rows.size();start+=12)
                 nodes.add(new Stack("matches.rows."+start,new StackParameters("regular"),List.copyOf(rows.subList(start,Math.min(start+12,rows.size()))),null));
         }
-        return new Document(1,requestId,new Template("match_inbox",1),List.of(new Root("matches.root",new Gate("sessionVerified"),List.copyOf(nodes),null)));
+        return new Document(1,requestId,new Template("match_inbox",1),List.of(new Root("matches.root",new Gate("sessionVerified"),List.copyOf(nodes),
+            new Presentation(null,null,null,null,null,Padding.all(16),null,null))));
     }
 }

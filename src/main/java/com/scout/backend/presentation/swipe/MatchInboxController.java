@@ -22,8 +22,10 @@ public final class MatchInboxController {
         UUID nextCursor,MatchInboxComposer.Document screen,Map<String,String> messages){}
     @GetMapping("/v1/matches")
     ResponseEntity<String> page(@AuthenticationPrincipal Jwt jwt,
-        @RequestHeader(value="X-Scout-Capabilities",required=false)String capability,@RequestParam(required=false)String cursor){
-        UUID actor=actor(jwt,capability);var page=repository.page(actor,cursor==null?null:id(cursor),false);String request=UUID.randomUUID().toString();
+        @RequestHeader(value="X-Scout-Capabilities",required=false)String capability,@RequestParam(required=false)String cursor,@RequestParam(required=false)String focus){
+        UUID actor=actor(jwt,capability);
+        if(cursor!=null&&focus!=null)throw new SwipeFailure("invalid_input");
+        var page=repository.page(actor,cursor==null?null:id(cursor),focus==null?null:id(focus),false);String request=UUID.randomUUID().toString();
         return json(200,Map.of("version",1,"requestId",request,"result",new PageView(actor,
             page.events().stream().map(composer::event).toList(),page.notifications().stream().map(composer::event).toList(),
             page.nextCursor(),composer.compose(page.events(),request),composer.messages())));

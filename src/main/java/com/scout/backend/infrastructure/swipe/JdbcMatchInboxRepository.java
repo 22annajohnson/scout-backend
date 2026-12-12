@@ -34,13 +34,16 @@ public final class JdbcMatchInboxRepository implements MatchInboxRepository {
             r.getTimestamp(4).toInstant().toString(),r.getBoolean(5),r.getBoolean(6),r.getBoolean(7),
             r.getObject(8,UUID.class),r.getString(9),r.getBoolean(10));
     }
-    @Override public Page page(UUID actor,UUID cursor,boolean onlyNew){return transaction(actor,c->{
-        if(cursor!=null)try(var q=c.prepareStatement("SELECT 1 FROM app.match_event WHERE event_id=?")){
-            q.setObject(1,cursor);try(var r=q.executeQuery()){if(!r.next())throw new SwipeFailure("invalid_input");}
+    @Override public Page page(UUID actor,UUID cursor,UUID focus,boolean onlyNew){return transaction(actor,c->{
+        if(cursor!=null&&focus!=null)throw new SwipeFailure("invalid_input");
+        UUID anchor=focus!=null?focus:cursor;
+        if(anchor!=null)try(var q=c.prepareStatement("SELECT 1 FROM app.match_event WHERE event_id=?")){
+            q.setObject(1,anchor);try(var r=q.executeQuery()){if(!r.next())throw new SwipeFailure(focus!=null?"match_not_found":"invalid_input");}
         }
         var events=new ArrayList<Event>();
-        try(var q=c.prepareStatement(SELECT+" WHERE (?=false OR e.inbox_seen_at IS NULL) AND (?::uuid IS NULL OR (e.created_at,e.event_id)<(SELECT created_at,event_id FROM app.match_event WHERE event_id=?)) ORDER BY e.created_at DESC,e.event_id DESC LIMIT 21")){
-            q.setBoolean(1,onlyNew);q.setObject(2,cursor);q.setObject(3,cursor);
+        String comparison=focus!=null?"<=":"<";
+        try(var q=c.prepareStatement(SELECT+" WHERE (?=false OR e.inbox_seen_at IS NULL) AND (?::uuid IS NULL OR (e.created_at,e.event_id)"+comparison+"(SELECT created_at,event_id FROM app.match_event WHERE event_id=?)) ORDER BY e.created_at DESC,e.event_id DESC LIMIT 21")){
+            q.setBoolean(1,onlyNew);q.setObject(2,anchor);q.setObject(3,anchor);
             try(var r=q.executeQuery()){while(r.next())events.add(row(r));}
         }
         UUID next=events.size()>20?events.get(19).eventId():null;

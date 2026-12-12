@@ -6811,7 +6811,8 @@
           "items": {
             "$ref": "#/$defs/inboxChild"
           },
-          "maxItems": 12
+          "maxItems": 12,
+          "minItems": 1
         }
       },
       "required": [
@@ -6863,7 +6864,8 @@
               }
             ]
           },
-          "maxItems": 16
+          "maxItems": 16,
+          "minItems": 1
         }
       },
       "required": [

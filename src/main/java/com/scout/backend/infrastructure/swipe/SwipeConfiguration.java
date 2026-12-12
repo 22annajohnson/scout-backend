@@ -14,7 +14,7 @@ public class SwipeConfiguration {
         var dataSource=source.getIfAvailable();
         if(dataSource!=null)return new JdbcMatchInboxRepository(dataSource,photos);
         return new MatchInboxRepository(){
-            public Page page(UUID actor,UUID cursor,boolean onlyNew){throw new SwipeFailure("storage_unavailable");}
+            public Page page(UUID actor,UUID cursor,UUID focus,boolean onlyNew){throw new SwipeFailure("storage_unavailable");}
             public Event detail(UUID actor,UUID match){throw new SwipeFailure("storage_unavailable");}
             public void acknowledge(UUID actor,UUID event,Ack kind){throw new SwipeFailure("storage_unavailable");}
             public byte[] photo(UUID actor,UUID match,UUID photo){throw new SwipeFailure("storage_unavailable");}
