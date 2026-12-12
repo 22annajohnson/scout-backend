@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scoutsports.app/contracts/match-inbox-v1/response.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "result": {
+          "$ref": "#/$defs/inboxPage"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "result"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "result": {
+          "$ref": "#/$defs/inboxDetail"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "result"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "result": {
+          "$ref": "#/$defs/inboxAck"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "result"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "error": {
+          "$ref": "#/$defs/inboxError"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "error"
+      ]
+    }
+  ],
+  "$defs": {
+    "inboxAck": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxAck"
+    },
+    "inboxAction": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxAction"
+    },
+    "inboxBanner": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxBanner"
+    },
+    "inboxChild": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxChild"
+    },
+    "inboxDetail": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxDetail"
+    },
+    "inboxDocument": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxDocument"
+    },
+    "inboxError": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxError"
+    },
+    "inboxEvent": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxEvent"
+    },
+    "inboxHeader": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxHeader"
+    },
+    "inboxMessages": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxMessages"
+    },
+    "inboxPage": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxPage"
+    },
+    "inboxRow": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxRow"
+    },
+    "inboxScreen": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxScreen"
+    },
+    "inboxStack": {
+      "$ref": "../shared/definitions.schema.json#/$defs/inboxStack"
+    },
+    "introductionPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/introductionPresentation"
+    },
+    "padding": {
+      "$ref": "../shared/definitions.schema.json#/$defs/padding"
+    },
+    "screenPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/screenPresentation"
+    },
+    "stackPresentation__onboarding_v1": {
+      "$ref": "../shared/definitions.schema.json#/$defs/stackPresentation__onboarding_v1"
+    },
+    "swipeDetailsPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeDetailsPresentation"
+    },
+    "text": {
+      "$ref": "../shared/definitions.schema.json#/$defs/text"
+    }
+  }
+}

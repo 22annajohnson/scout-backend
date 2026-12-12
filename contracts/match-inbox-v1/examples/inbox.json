@@ -1,0 +1,131 @@
+{
+  "result" : {
+    "userId" : "10000000-0000-4000-8000-000000000999",
+    "events" : [ {
+      "eventId" : "10000000-0000-4000-8000-000000000001",
+      "matchId" : "10000000-0000-4000-8000-000000000101",
+      "peerCandidateId" : "10000000-0000-4000-8000-000000000201",
+      "createdAt" : "2026-12-12T12:00:00Z",
+      "unread" : true,
+      "bannerPending" : true,
+      "celebrationPending" : false,
+      "photoId" : "10000000-0000-4000-8000-000000000301",
+      "available" : true,
+      "banner" : {
+        "category" : "NEW MATCH",
+        "title" : "You matched with Demo match 1",
+        "detail" : "You both liked each other.",
+        "openLabel" : "View matches",
+        "dismissLabel" : "Dismiss notification"
+      }
+    }, {
+      "eventId" : "10000000-0000-4000-8000-000000000002",
+      "matchId" : "10000000-0000-4000-8000-000000000102",
+      "peerCandidateId" : "10000000-0000-4000-8000-000000000202",
+      "createdAt" : "2026-12-12T12:00:00Z",
+      "unread" : true,
+      "bannerPending" : false,
+      "celebrationPending" : true,
+      "photoId" : "10000000-0000-4000-8000-000000000302",
+      "available" : true,
+      "banner" : null
+    } ],
+    "notifications" : [ {
+      "eventId" : "10000000-0000-4000-8000-000000000001",
+      "matchId" : "10000000-0000-4000-8000-000000000101",
+      "peerCandidateId" : "10000000-0000-4000-8000-000000000201",
+      "createdAt" : "2026-12-12T12:00:00Z",
+      "unread" : true,
+      "bannerPending" : true,
+      "celebrationPending" : false,
+      "photoId" : "10000000-0000-4000-8000-000000000301",
+      "available" : true,
+      "banner" : {
+        "category" : "NEW MATCH",
+        "title" : "You matched with Demo match 1",
+        "detail" : "You both liked each other.",
+        "openLabel" : "View matches",
+        "dismissLabel" : "Dismiss notification"
+      }
+    } ],
+    "nextCursor" : null,
+    "screen" : {
+      "version" : 1,
+      "requestId" : "inbox-example",
+      "template" : {
+        "id" : "match_inbox",
+        "revision" : 1
+      },
+      "components" : [ {
+        "id" : "matches.root",
+        "parameters" : {
+          "requiredNativeState" : "sessionVerified"
+        },
+        "components" : [ {
+          "id" : "matches.header",
+          "parameters" : {
+            "title" : "Messages",
+            "unreadLabel" : "New match"
+          },
+          "item" : "MatchInboxHeader",
+          "version" : 1
+        }, {
+          "id" : "matches.rows.0",
+          "parameters" : {
+            "spacing" : "regular"
+          },
+          "components" : [ {
+            "id" : "match.10000000-0000-4000-8000-000000000001",
+            "parameters" : {
+              "eventId" : "10000000-0000-4000-8000-000000000001",
+              "name" : "Demo match 1",
+              "preview" : "You both liked each other.",
+              "context" : "New match",
+              "timeLabel" : "Dec 12",
+              "accessibilityLabel" : "Demo match 1. New match. You both liked each other.",
+              "action" : {
+                "kind" : "native",
+                "operation" : "matches.open",
+                "eventId" : "10000000-0000-4000-8000-000000000001"
+              }
+            },
+            "item" : "MatchRow",
+            "version" : 1
+          }, {
+            "id" : "match.10000000-0000-4000-8000-000000000002",
+            "parameters" : {
+              "eventId" : "10000000-0000-4000-8000-000000000002",
+              "name" : "Demo match 2",
+              "preview" : "You both liked each other.",
+              "context" : "New match",
+              "timeLabel" : "Dec 12",
+              "accessibilityLabel" : "Demo match 2. New match. You both liked each other.",
+              "action" : {
+                "kind" : "native",
+                "operation" : "matches.open",
+                "eventId" : "10000000-0000-4000-8000-000000000002"
+              }
+            },
+            "item" : "MatchRow",
+            "version" : 1
+          } ],
+          "item" : "Stack",
+          "version" : 1
+        } ],
+        "item" : "MatchInbox",
+        "version" : 1
+      } ]
+    },
+    "messages" : {
+      "emptyTitle" : "Your next connection starts here.",
+      "emptyDetail" : "When you both like each other, your match will appear here.",
+      "loading" : "Loading your matches…",
+      "loadMore" : "Load more",
+      "unavailableProfile" : "This player is no longer available.",
+      "loadFailed" : "Your matches could not be loaded. Please try again.",
+      "retry" : "Try again"
+    }
+  },
+  "version" : 1,
+  "requestId" : "inbox-example"
+}

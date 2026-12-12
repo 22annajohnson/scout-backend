@@ -1,0 +1,964 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scoutsports.app/contracts/match-inbox-v1/response.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "result": {
+          "$ref": "#/$defs/inboxPage"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "result"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "result": {
+          "$ref": "#/$defs/inboxDetail"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "result"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "result": {
+          "$ref": "#/$defs/inboxAck"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "result"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "error": {
+          "$ref": "#/$defs/inboxError"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "error"
+      ]
+    }
+  ],
+  "$defs": {
+    "inboxAck": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "kind": {
+          "enum": [
+            "banner",
+            "inbox",
+            "celebration"
+          ]
+        }
+      },
+      "required": [
+        "userId",
+        "eventId",
+        "kind"
+      ]
+    },
+    "inboxAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "native"
+        },
+        "operation": {
+          "const": "matches.open"
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        }
+      },
+      "required": [
+        "kind",
+        "operation",
+        "eventId"
+      ]
+    },
+    "inboxBanner": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "openLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "dismissLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      },
+      "required": [
+        "category",
+        "title",
+        "detail",
+        "openLabel",
+        "dismissLabel"
+      ]
+    },
+    "inboxChild": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/inboxRow"
+        },
+        {
+          "$ref": "#/$defs/text"
+        },
+        {
+          "$ref": "#/$defs/inboxStack"
+        }
+      ]
+    },
+    "inboxDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "event": {
+          "$ref": "#/$defs/inboxEvent"
+        }
+      },
+      "required": [
+        "userId",
+        "event"
+      ]
+    },
+    "inboxDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "template": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "id",
+            "revision"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inboxScreen"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "template",
+        "components"
+      ]
+    },
+    "inboxError": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_input",
+            "unsupported_capability",
+            "match_not_found",
+            "photo_not_found",
+            "storage_unavailable",
+            "unauthenticated",
+            "forbidden",
+            "provider_unavailable"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ]
+    },
+    "inboxEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "matchId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "peerCandidateId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        },
+        "unread": {
+          "type": "boolean"
+        },
+        "bannerPending": {
+          "type": "boolean"
+        },
+        "celebrationPending": {
+          "type": "boolean"
+        },
+        "photoId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "banner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/inboxBanner"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "eventId",
+        "matchId",
+        "peerCandidateId",
+        "createdAt",
+        "unread",
+        "bannerPending",
+        "celebrationPending",
+        "photoId",
+        "available",
+        "banner"
+      ]
+    },
+    "inboxHeader": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "MatchInboxHeader"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "unreadLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "required": [
+            "title",
+            "unreadLabel"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/introductionPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "inboxMessages": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "loading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "loadFailed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "retry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "loadMore": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "emptyTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "emptyDetail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "unavailableProfile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      },
+      "required": [
+        "loading",
+        "loadFailed",
+        "retry",
+        "loadMore",
+        "emptyTitle",
+        "emptyDetail",
+        "unavailableProfile"
+      ]
+    },
+    "inboxPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inboxEvent"
+          },
+          "maxItems": 20
+        },
+        "notifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inboxEvent"
+          },
+          "maxItems": 5
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "screen": {
+          "$ref": "#/$defs/inboxDocument"
+        },
+        "messages": {
+          "$ref": "#/$defs/inboxMessages"
+        }
+      },
+      "required": [
+        "userId",
+        "events",
+        "notifications",
+        "nextCursor",
+        "screen",
+        "messages"
+      ]
+    },
+    "inboxRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "MatchRow"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "eventId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "preview": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "context": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "timeLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "accessibilityLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "action": {
+              "$ref": "#/$defs/inboxAction"
+            }
+          },
+          "required": [
+            "eventId",
+            "name",
+            "preview",
+            "context",
+            "timeLabel",
+            "accessibilityLabel",
+            "action"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/swipeDetailsPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "inboxScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "MatchInbox"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "requiredNativeState": {
+              "const": "sessionVerified"
+            }
+          },
+          "required": [
+            "requiredNativeState"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/screenPresentation"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/inboxHeader"
+              },
+              {
+                "$ref": "#/$defs/inboxChild"
+              }
+            ]
+          },
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters",
+        "components"
+      ]
+    },
+    "inboxStack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "Stack"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "spacing": {
+              "enum": [
+                "compact",
+                "regular",
+                "spacious"
+              ]
+            }
+          },
+          "required": [
+            "spacing"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inboxChild"
+          },
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters",
+        "components"
+      ]
+    },
+    "introductionPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "secondaryForeground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "accent": {
+          "enum": [
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        }
+      },
+      "required": []
+    },
+    "padding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "top": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "trailing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "bottom": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "leading": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        }
+      },
+      "required": [
+        "top",
+        "trailing",
+        "bottom",
+        "leading"
+      ]
+    },
+    "screenPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "accent": {
+          "enum": [
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        }
+      },
+      "required": []
+    },
+    "stackPresentation__onboarding_v1": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        },
+        "border": {
+          "enum": [
+            "border.glass",
+            "clear"
+          ]
+        }
+      },
+      "required": []
+    },
+    "swipeDetailsPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        },
+        "border": {
+          "enum": [
+            "border.glass",
+            "clear"
+          ]
+        },
+        "secondaryForeground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        }
+      },
+      "required": []
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "Text"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "role": {
+              "enum": [
+                "caption",
+                "body",
+                "headline",
+                "label"
+              ]
+            }
+          },
+          "required": [
+            "text",
+            "role"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/introductionPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    }
+  }
+}

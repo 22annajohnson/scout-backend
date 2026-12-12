@@ -192,6 +192,18 @@
       "local": "Resources/ContractFixtures/swipe-deck.json",
       "kind": "fixture",
       "mobileBundle": true
+    },
+    {
+      "source": "contracts/match-inbox-v1/response.schema.json",
+      "local": "Resources/ContractFixtures/match-inbox-response.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/match-inbox-v1/examples/inbox.json",
+      "local": "Resources/ContractFixtures/match-inbox.json",
+      "kind": "fixture",
+      "mobileBundle": true
     }
   ]
 }
