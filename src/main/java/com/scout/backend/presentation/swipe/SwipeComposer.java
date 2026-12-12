@@ -10,6 +10,9 @@ import com.scout.backend.presentation.swipe.SwipeComponents.*;
 import java.util.*;
 
 public final class SwipeComposer {
+    private final boolean demoPreview;
+    public SwipeComposer() { this(false); }
+    public SwipeComposer(boolean demoPreview) { this.demoPreview = demoPreview; }
     public Document compose(Candidate candidate, String requestId) {
         var identity = new Identity("profile.identity", new IdentityParameters(candidate.name(), candidate.age(),
             null, candidate.sportLabel(), null), null);
@@ -38,6 +41,27 @@ public final class SwipeComposer {
             new Text("about.detail",new TextParameters(candidate.introduction()==null?"No introduction shared yet.":candidate.introduction(),"body"),
                 new Presentation(Color.SECONDARY,null,null,null,null,null,null,null))),null));
         body.add(new Text("profile.score",new TextParameters("Scout score unavailable","caption"),null));
+        // Explicit opt-in and administrator-owned fictional marker are both required.
+        if (demoPreview && candidate.developmentProfile()) {
+            body.set(0, new Vibe("profile.vibe", new VibeParameters("YOUR MATCH VIBE · DEMO",
+                "Friendly rallies, good company", "Fictional sample feedback for previewing Scout.",
+                "SAMPLE TRAITS", "Illustrative values — not player reviews", List.of(
+                    new Trait("Energy", "Up for a lively game", 4.8, "mint"),
+                    new Trait("Competition", "Friendly challenge", 3.2, "blue"),
+                    new Trait("Social", "Enjoys meeting players", 4.6, "violet"))), null));
+            body.set(1, new SwipeComponents.Stack("profile.availability", new StackParameters("regular"), List.of(
+                new Text("availability.label", new TextParameters("AVAILABILITY · DEMO", "label"), null),
+                new Text("availability.title", new TextParameters("Saturday morning", "headline"), primaryText()),
+                new Text("availability.detail", new TextParameters("Fictional sample: 9–11 AM. This is not a calculated overlap or a booking.", "body"), null)),
+                new Presentation(null,null,null,Color.GLASS,Color.BORDER,Padding.all(16),12,null)));
+            body.set(3, new StatGrid("profile.court.stats", new StatGridParameters(3, List.of(
+                new Stat("format", "Demo format", "Doubles"), new Stat("games", "Demo games", "24"),
+                new Stat("attendance", "Demo attendance", "96%"))), null));
+            body.set(5, new IconRows("profile.highlights", new IconRowsParameters(List.of(
+                new IconRow("reliability", "shield", "Reliable teammate · demo", "Illustrative attendance highlight, not verified history."),
+                new IconRow("games", "shield", "Regular on the court · demo", "Fictional activity sample for the card layout."),
+                new IconRow("style", "shield", "Welcoming player · demo", "Sample feedback only; no community reviews exist."))), null));
+        }
         if (candidate.developmentProfile()) body.add(new Text("profile.development",
             new TextParameters("Fictional development profile — for testing Scout only.", "caption"), null));
         children.add(new SwipeComponents.Stack("profile.body", new StackParameters("regular"), List.copyOf(body),
