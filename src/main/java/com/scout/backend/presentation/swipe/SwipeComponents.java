@@ -1,5 +1,6 @@
 package com.scout.backend.presentation.swipe;
 
+import com.scout.backend.presentation.registry.PresentationNode;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.scout.backend.presentation.composition.Components.Presentation;
@@ -10,7 +11,7 @@ import java.util.*;
 public final class SwipeComponents {
     private SwipeComponents() {}
     public record Document(int version, String requestId, Template template, List<Node> components) {}
-    public sealed interface Node permits Card, Gallery, Identity, Vibe, Text, Stack, MatchScreen, MatchHeader, MatchPortraits, MatchActions, StatGrid, IconRows {
+    public sealed interface Node extends PresentationNode permits Card, Gallery, Identity, Vibe, Text, Stack, MatchScreen, MatchHeader, MatchPortraits, MatchActions, StatGrid, IconRows {
         String id();
         @JsonProperty("item") String item();
         @JsonProperty("version") default int version() { return 1; }
@@ -30,7 +31,7 @@ public final class SwipeComponents {
     }
     public record MatchScreenParameters(UUID candidateId, String requiredNativeState) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record MatchScreen(String id, MatchScreenParameters parameters, List<Node> components, Presentation presentation) implements Node {
+    public record MatchScreen(String id, MatchScreenParameters parameters, List<? extends PresentationNode> components, Presentation presentation) implements Node {
         public String item() { return "MatchScreen"; }
     }
     public record Close(String label, Action action) {}
@@ -55,7 +56,7 @@ public final class SwipeComponents {
     public record CardParameters(UUID candidateId, String requiredNativeState, boolean developmentProfile,
                                  Action passAction, Action likeAction) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Card(String id, CardParameters parameters, List<Node> components, Presentation presentation) implements Node {
+    public record Card(String id, CardParameters parameters, List<? extends PresentationNode> components, Presentation presentation) implements Node {
         public String item() { return "SwipeCard"; }
     }
     public record Photo(UUID id, String accessibilityLabel) {}
@@ -88,7 +89,7 @@ public final class SwipeComponents {
         public StackParameters(String spacing) { this(spacing, null); }
     }
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Stack(String id, StackParameters parameters, List<Node> components, Presentation presentation) implements Node {
+    public record Stack(String id, StackParameters parameters, List<? extends PresentationNode> components, Presentation presentation) implements Node {
         public String item() { return "Stack"; }
     }
 }

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scoutsports.app/contracts/presentation-tree-v1/registry.schema.json",
+  "$ref": "#/$defs/portableNode",
+  "$defs": {
+    "introductionPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/introductionPresentation"
+    },
+    "noticePresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/noticePresentation"
+    },
+    "padding": {
+      "$ref": "../shared/definitions.schema.json#/$defs/padding"
+    },
+    "portableNode": {
+      "$ref": "../shared/definitions.schema.json#/$defs/portableNode"
+    },
+    "portable_AuthStack": {
+      "$ref": "../shared/definitions.schema.json#/$defs/portable_AuthStack"
+    },
+    "portable_Stack": {
+      "$ref": "../shared/definitions.schema.json#/$defs/portable_Stack"
+    },
+    "portable_Text": {
+      "$ref": "../shared/definitions.schema.json#/$defs/portable_Text"
+    },
+    "progressPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/progressPresentation"
+    },
+    "stackPresentation__onboarding_v1": {
+      "$ref": "../shared/definitions.schema.json#/$defs/stackPresentation__onboarding_v1"
+    },
+    "swipeDetailsPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeDetailsPresentation"
+    },
+    "introduction__onboarding_v1": {
+      "$ref": "../shared/definitions.schema.json#/$defs/introduction__onboarding_v1"
+    },
+    "notice__auth_flow_v1": {
+      "$ref": "../shared/definitions.schema.json#/$defs/notice__auth_flow_v1"
+    },
+    "progress": {
+      "$ref": "../shared/definitions.schema.json#/$defs/progress"
+    },
+    "swipeStatGrid": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeStatGrid"
+    },
+    "swipeIconRows": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeIconRows"
+    },
+    "swipeIdentity": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeIdentity"
+    },
+    "swipeVibe": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeVibe"
+    }
+  }
+}

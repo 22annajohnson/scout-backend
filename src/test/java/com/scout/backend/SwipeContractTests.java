@@ -22,6 +22,8 @@ class SwipeContractTests {
             var contract = new SwipeContract(enabled);
             var result = mapper.readTree(contract.response(contract.deck(actor,
                 List.of(candidate(fictional, "Persisted introduction")), "demo")));
+            assertThat(mapper.readTree(contract.response(contract.deck(actor,
+                List.of(candidate(fictional, "Persisted introduction")), "demo"), true))).isEqualTo(result);
             var body = result.at("/result/candidates/0/screen/components/0/components/1/components");
             assertThat(body.get(0).at("/parameters/traits").size()).isEqualTo(enabled && fictional ? 3 : 0);
             assertThat(body.get(3).at("/parameters/items/1/value").asText())

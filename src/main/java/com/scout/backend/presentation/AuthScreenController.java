@@ -34,7 +34,7 @@ public final class AuthScreenController {
             compose(screen, Capability.AUTH_RECOVERY_V1, "startup-validation");
     }
     @GetMapping(value = "/v1/screens/auth/{screenId}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> screen(@PathVariable String screenId, @RequestHeader(value = "X-Scout-Capabilities", required = false) String capabilities) {
+    public ResponseEntity<?> screen(@PathVariable String screenId, @RequestHeader(value = "X-Scout-Capabilities", required = false) String capabilities, @RequestHeader(value="X-Scout-Components",required=false) String components) {
         String requestId = UUID.randomUUID().toString();
         Capability capability = "auth-recovery-v1".equals(capabilities) ? Capability.AUTH_RECOVERY_V1 : "auth-flow-v2".equals(capabilities) ? Capability.AUTH_FLOW_V2 : "auth-flow-v1".equals(capabilities) ? Capability.AUTH_FLOW_V1 : "auth-composition-v2".equals(capabilities) ? Capability.AUTH_COMPOSITION_V2
                 : "auth-composition-v1".equals(capabilities) ? Capability.AUTH_COMPOSITION_V1
@@ -46,9 +46,10 @@ public final class AuthScreenController {
                 .body(Map.of("version", 1, "requestId", requestId, "error", Map.of(
                     "code", "client_upgrade_required", "message", "Update Scout to display this screen.", "retryable", false)));
         }
-        return ResponseEntity.ok().header("Cache-Control", "no-store").body(compose(screenId, capability, requestId));
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(compose(screenId, capability, requestId, components != null));
     }
-    private String compose(String screenId, Capability capability, String requestId) {
+    private String compose(String screenId, Capability capability, String requestId) { return compose(screenId,capability,requestId,false); }
+    private String compose(String screenId, Capability capability, String requestId,boolean shared) {
         // This route is public: never infer identity, entitlements or onboarding state from request inputs.
         // A future private context adapter must use the verified-account/domain boundary first.
         var context = CompositionContext.publicLogin(capability);
@@ -64,7 +65,7 @@ public final class AuthScreenController {
             default -> throw new IllegalArgumentException("Unsupported auth screen");
         };
         var response = contract.serialize(document);
-        if (capability == Capability.AUTH_RECOVERY_V1) contract.validateRecovery(response);
+        if (capability == Capability.AUTH_RECOVERY_V1) contract.validateRecovery(response,shared);
         else if (capability == Capability.AUTH_FLOW_V2) contract.validateAuthMessages(response);
         else if (capability == Capability.AUTH_FLOW_V1) contract.validateAuthFlow(response);
         else if (capability == Capability.AUTH_V1) contract.validate(response);

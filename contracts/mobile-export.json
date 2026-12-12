@@ -204,6 +204,36 @@
       "local": "Resources/ContractFixtures/match-inbox.json",
       "kind": "fixture",
       "mobileBundle": true
+    },
+    {
+      "source": "contracts/presentation-tree-v1/registry.schema.json",
+      "local": "Resources/ContractFixtures/presentation-registry.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/presentation-tree-v1/contexts/auth-recovery-v1/screen.schema.json",
+      "local": "Resources/ContractFixtures/registry-auth-recovery-v1.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/presentation-tree-v1/contexts/onboarding-v2/response.schema.json",
+      "local": "Resources/ContractFixtures/registry-onboarding-v2.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/presentation-tree-v1/contexts/swipe-v1/response.schema.json",
+      "local": "Resources/ContractFixtures/registry-swipe-v1.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/presentation-tree-v1/contexts/match-inbox-v1/response.schema.json",
+      "local": "Resources/ContractFixtures/registry-match-inbox-v1.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
     }
   ]
 }

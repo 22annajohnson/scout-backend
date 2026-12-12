@@ -1,0 +1,968 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scoutsports.app/contracts/presentation-tree-v1/registry.schema.json",
+  "$ref": "#/$defs/portableNode",
+  "$defs": {
+    "introductionPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "secondaryForeground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "accent": {
+          "enum": [
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        }
+      },
+      "required": []
+    },
+    "noticePresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "secondaryForeground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "accent": {
+          "enum": [
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "border": {
+          "enum": [
+            "border.glass",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        }
+      },
+      "required": []
+    },
+    "padding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "top": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "trailing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "bottom": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "leading": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        }
+      },
+      "required": [
+        "top",
+        "trailing",
+        "bottom",
+        "leading"
+      ]
+    },
+    "portableNode": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/portable_Text"
+        },
+        {
+          "$ref": "#/$defs/introduction__onboarding_v1"
+        },
+        {
+          "$ref": "#/$defs/notice__auth_flow_v1"
+        },
+        {
+          "$ref": "#/$defs/progress"
+        },
+        {
+          "$ref": "#/$defs/swipeStatGrid"
+        },
+        {
+          "$ref": "#/$defs/swipeIconRows"
+        },
+        {
+          "$ref": "#/$defs/swipeIdentity"
+        },
+        {
+          "$ref": "#/$defs/swipeVibe"
+        },
+        {
+          "$ref": "#/$defs/portable_Stack"
+        },
+        {
+          "$ref": "#/$defs/portable_AuthStack"
+        }
+      ]
+    },
+    "portable_AuthStack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AuthStack"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "spacing": {
+              "enum": [
+                "compact",
+                "regular",
+                "spacious"
+              ]
+            },
+            "leadingIcon": {
+              "const": "play"
+            }
+          },
+          "required": [
+            "spacing"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/portableNode"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters",
+        "components"
+      ]
+    },
+    "portable_Stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "Stack"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "spacing": {
+              "enum": [
+                "compact",
+                "regular",
+                "spacious"
+              ]
+            },
+            "leadingIcon": {
+              "const": "play"
+            }
+          },
+          "required": [
+            "spacing"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/portableNode"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters",
+        "components"
+      ]
+    },
+    "portable_Text": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "Text"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "role": {
+              "enum": [
+                "headline",
+                "body",
+                "label",
+                "caption",
+                "display"
+              ]
+            }
+          },
+          "required": [
+            "text",
+            "role"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/introductionPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "progressPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "accent": {
+          "enum": [
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "border": {
+          "enum": [
+            "border.glass",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        }
+      },
+      "required": []
+    },
+    "stackPresentation__onboarding_v1": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        },
+        "border": {
+          "enum": [
+            "border.glass",
+            "clear"
+          ]
+        }
+      },
+      "required": []
+    },
+    "swipeDetailsPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        },
+        "border": {
+          "enum": [
+            "border.glass",
+            "clear"
+          ]
+        },
+        "secondaryForeground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        }
+      },
+      "required": []
+    },
+    "introduction__onboarding_v1": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AuthIntroduction"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 80
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "detail": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "detail"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/introductionPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "notice__auth_flow_v1": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AuthNotice"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "detail": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "tone": {
+              "enum": [
+                "info",
+                "success"
+              ]
+            }
+          },
+          "required": [
+            "title",
+            "detail",
+            "tone"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/noticePresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AuthProgress"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "accessibilityLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "current": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "label",
+            "accessibilityLabel",
+            "current",
+            "total"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/progressPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "swipeStatGrid": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "StatGrid"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "columns": {
+              "const": 3
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "id",
+                  "label",
+                  "value"
+                ]
+              }
+            }
+          },
+          "required": [
+            "columns",
+            "items"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/swipeDetailsPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "swipeIconRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "IconRows"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+                  },
+                  "icon": {
+                    "enum": [
+                      "shield"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "detail": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  }
+                },
+                "required": [
+                  "id",
+                  "icon",
+                  "title",
+                  "detail"
+                ]
+              }
+            }
+          },
+          "required": [
+            "rows"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/swipeDetailsPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "swipeIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "ProfileIdentity"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "age": {
+              "type": "integer",
+              "minimum": 18,
+              "maximum": 150
+            },
+            "introduction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "sportLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "levelLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "required": [
+            "name",
+            "age",
+            "sportLabel"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/introductionPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "swipeVibe": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "MatchVibe"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "detail": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "traitsHeading": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "traits": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "descriptor": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "accent": {
+                    "enum": [
+                      "mint",
+                      "blue",
+                      "violet"
+                    ]
+                  }
+                },
+                "required": [
+                  "label",
+                  "descriptor",
+                  "value",
+                  "accent"
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "detail",
+            "traits"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/introductionPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    }
+  }
+}

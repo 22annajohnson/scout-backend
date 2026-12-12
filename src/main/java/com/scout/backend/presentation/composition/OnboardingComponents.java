@@ -1,4 +1,5 @@
 package com.scout.backend.presentation.composition;
+import com.scout.backend.presentation.registry.PresentationNode;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 import static com.scout.backend.presentation.composition.Components.*;
@@ -8,7 +9,7 @@ import com.scout.backend.domain.onboarding.OnboardingCommand.Action;
 public final class OnboardingComponents {
     private OnboardingComponents() {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Screen(String id,ScreenParameters parameters,List<Component> components,Presentation presentation) implements Component { public String item(){return "OnboardingScreen";} }
+    public record Screen(String id,ScreenParameters parameters,List<? extends PresentationNode> components,Presentation presentation) implements Component { public String item(){return "OnboardingScreen";} }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ScreenParameters(String screenId,String requiredNativeState,Messages messages) {
         public ScreenParameters(String screenId,String requiredNativeState){this(screenId,requiredNativeState,null);}

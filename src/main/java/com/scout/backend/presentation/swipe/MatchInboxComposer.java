@@ -1,5 +1,6 @@
 package com.scout.backend.presentation.swipe;
 
+import com.scout.backend.presentation.registry.PresentationNode;
 import com.fasterxml.jackson.annotation.*;
 import com.scout.backend.domain.swipe.MatchInboxRepository.*;
 import com.scout.backend.presentation.composition.Components.Presentation;
@@ -11,7 +12,7 @@ import java.util.*;
 
 /** Server-owned copy and typed, ordered composition from real participant events. */
 public final class MatchInboxComposer {
-    public sealed interface Node permits Root,Header,Row,Stack,Text {
+    public sealed interface Node extends PresentationNode permits Root,Header,Row,Stack,Text {
         String id(); @JsonProperty("item") String item();
         @JsonProperty("version") default int version(){return 1;}
     }
@@ -22,13 +23,13 @@ public final class MatchInboxComposer {
     public record StackParameters(String spacing){}
     public record TextParameters(String text,String role){}
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Root(String id,Gate parameters,List<Node> components,Presentation presentation)implements Node{public String item(){return "MatchInbox";}}
+    public record Root(String id,Gate parameters,List<? extends PresentationNode> components,Presentation presentation)implements Node{public String item(){return "MatchInbox";}}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Header(String id,HeaderParameters parameters,Presentation presentation)implements Node{public String item(){return "MatchInboxHeader";}}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Row(String id,RowParameters parameters,Presentation presentation)implements Node{public String item(){return "MatchRow";}}
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Stack(String id,StackParameters parameters,List<Node> components,Presentation presentation)implements Node{public String item(){return "Stack";}}
+    public record Stack(String id,StackParameters parameters,List<? extends PresentationNode> components,Presentation presentation)implements Node{public String item(){return "Stack";}}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Text(String id,TextParameters parameters,Presentation presentation)implements Node{public String item(){return "Text";}}
     public record Document(int version,String requestId,Template template,List<Node> components){}
@@ -45,10 +46,20 @@ public final class MatchInboxComposer {
     public Map<String,String> messages(){return Map.of("loading","Loading your matches…","loadFailed","Your matches could not be loaded. Please try again.",
         "retry","Try again","loadMore","Load more","emptyTitle","Your next connection starts here.",
         "emptyDetail","When you both like each other, your match will appear here.","unavailableProfile","This player is no longer available.");}
-    public Document compose(List<Event> events,String requestId){
+    public Document compose(List<Event> events,String requestId){return compose(events,requestId,false);}
+    public Document compose(List<Event> events,String requestId,boolean registry){
         long unread=events.stream().filter(Event::unread).count();
         String unreadLabel=unread==0?"No unread matches on this page":unread+" unread on this page";
-        var nodes=new ArrayList<Node>();nodes.add(new Header("matches.header",new HeaderParameters("Messages",unreadLabel),null));
+        var nodes=new ArrayList<PresentationNode>();nodes.add(new Header("matches.header",new HeaderParameters("Messages",unreadLabel),null));
+        if(registry) {
+            var notice=new com.scout.backend.presentation.composition.Components.Notice("matches.shared.notice",
+                new com.scout.backend.presentation.composition.Components.NoticeParameters("Your new connections",
+                    "Mutual likes appear here. Messaging is coming later.",com.scout.backend.presentation.composition.Components.Tone.INFO));
+            var stats=new SwipeComponents.StatGrid("matches.shared.stats",new SwipeComponents.StatGridParameters(3,List.of(
+                new SwipeComponents.Stat("matches","On this page",Integer.toString(events.size())),
+                new SwipeComponents.Stat("unread","Unread",Long.toString(unread)))),null);
+            nodes.add(new Stack("matches.shared.summary",new StackParameters("compact"),List.of(notice,stats),null));
+        }
         if(events.isEmpty()){
             nodes.add(new Text("matches.empty.title",new TextParameters(messages().get("emptyTitle"),"headline"),null));
             nodes.add(new Text("matches.empty.detail",new TextParameters(messages().get("emptyDetail"),"body"),null));

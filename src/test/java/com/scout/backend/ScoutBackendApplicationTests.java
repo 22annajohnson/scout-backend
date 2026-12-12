@@ -73,6 +73,17 @@ class ScoutBackendApplicationTests {
     @Value("${local.server.port}") int port;
     private final HttpClient client = HttpClient.newHttpClient();
 
+    @Test void componentRegistryNegotiatesSeparatelyAndFailsClosed() throws Exception {
+        for(String components:java.util.List.of("presentation-tree-v1","unknown")) {
+            var response=client.send(HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/v1/screens/auth/login"))
+                .header("X-Scout-Capabilities","auth-recovery-v1").header("X-Scout-Components",components).GET().build(),HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).isEqualTo(components.equals("presentation-tree-v1")?200:426);
+            if(response.statusCode()==200)assertThat(response.headers().firstValue("X-Scout-Components")).contains(components);
+        }
+        var legacy=client.send(HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/v1/screens/auth/login"))
+            .header("X-Scout-Capabilities","auth-v1").header("X-Scout-Components","presentation-tree-v1").GET().build(),HttpResponse.BodyHandlers.ofString());
+        assertThat(legacy.statusCode()).isEqualTo(426);
+    }
     private HttpResponse<String> get(String path, String token) throws Exception {
         var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path));
         if (token != null) request.header("Authorization", "Bearer " + token);

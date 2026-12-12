@@ -11,6 +11,7 @@ public final class MatchInboxContract {
     private final ObjectMapper mapper=new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     private final JsonSchema schema;
+    private final com.scout.backend.presentation.registry.PresentationRegistry registry=new com.scout.backend.presentation.registry.PresentationRegistry();
     public MatchInboxContract()throws IOException{
         try(var in=getClass().getResourceAsStream("/contracts/match-inbox-v1/response.schema.json")){
             if(in==null)throw new IOException("Missing inbox schema");
@@ -25,16 +26,19 @@ public final class MatchInboxContract {
             return MatchInboxRepository.Ack.valueOf(value.path("kind").asText());
         }catch(IOException|IllegalArgumentException failure){throw new SwipeFailure("invalid_input");}
     }
-    public String response(Object body){
-        var tree=mapper.valueToTree(body);validate(tree);
+    public String response(Object body){return response(body,false);}
+    public String response(Object body,boolean shared){
+        var tree=mapper.valueToTree(body);validate(tree,shared);
         try{
             String json=mapper.writeValueAsString(tree);
             if(json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>262144)throw new IllegalArgumentException("Inbox response too large");
             return json;
         }catch(IOException failure){throw new IllegalStateException(failure);}
     }
-    public void validate(JsonNode tree){
-        if(!schema.validate(tree).isEmpty())throw new IllegalArgumentException("Invalid match inbox response");
+    public void validate(JsonNode tree){validate(tree,false);}
+    public void validate(JsonNode tree,boolean shared){
+        if(shared)registry.validate("match-inbox-v1",tree);
+        if(!shared&&!schema.validate(tree).isEmpty())throw new IllegalArgumentException("Invalid match inbox response");
         var result=tree.path("result");var events=new HashMap<String,JsonNode>();
         for(String group:List.of("events","notifications")){
             var groupIds=new HashSet<String>();
