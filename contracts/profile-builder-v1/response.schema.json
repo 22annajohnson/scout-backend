@@ -1,0 +1,2275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scoutsports.app/contracts/profile-builder-v1/response.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "result": {
+          "$ref": "#/$defs/profile_state"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "result"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "error": {
+          "$ref": "#/$defs/profile_error"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "error"
+      ]
+    }
+  ],
+  "$defs": {
+    "actionsPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        }
+      },
+      "required": []
+    },
+    "availability_day": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/availability_range"
+          },
+          "minItems": 0,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "day",
+        "ranges"
+      ]
+    },
+    "availability_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "startMinute": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1425,
+          "multipleOf": 15
+        },
+        "endMinute": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440,
+          "multipleOf": 15
+        },
+        "endsNextDay": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "startMinute",
+        "endMinute",
+        "endsNextDay"
+      ]
+    },
+    "availability_schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeZone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/availability_day"
+          },
+          "minItems": 7,
+          "maxItems": 7
+        }
+      },
+      "required": [
+        "timeZone",
+        "days"
+      ]
+    },
+    "buttonPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "backgroundEnd": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        }
+      },
+      "required": [],
+      "dependentRequired": {
+        "backgroundEnd": [
+          "background"
+        ]
+      }
+    },
+    "formPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "border": {
+          "enum": [
+            "border.glass",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        }
+      },
+      "required": []
+    },
+    "navigationPresentation__onboarding_v2": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        }
+      },
+      "required": []
+    },
+    "padding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "top": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "trailing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "bottom": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "leading": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        }
+      },
+      "required": [
+        "top",
+        "trailing",
+        "bottom",
+        "leading"
+      ]
+    },
+    "profile_AvailabilityDayRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AvailabilityDayRow"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "binding": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "draftDay"
+                },
+                "day": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 7
+                }
+              },
+              "required": [
+                "kind",
+                "day"
+              ]
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "emptySummary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "addLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "editLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "action": {
+              "$ref": "#/$defs/profile_action"
+            }
+          },
+          "required": [
+            "binding",
+            "label",
+            "emptySummary",
+            "addLabel",
+            "editLabel",
+            "action"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "profile_AvailabilityRangeBar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AvailabilityRangeBar"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "scaleLabels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "minItems": 5,
+                  "maxItems": 5
+                },
+                "accessibilityLabel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "binding": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "draftDay"
+                    },
+                    "day": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 7
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "day"
+                  ]
+                }
+              },
+              "required": [
+                "scaleLabels",
+                "accessibilityLabel",
+                "binding"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "scaleLabels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "minItems": 5,
+                  "maxItems": 5
+                },
+                "accessibilityLabel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "segments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+                      },
+                      "startMinute": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1439
+                      },
+                      "endMinute": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1440
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "startMinute",
+                      "endMinute"
+                    ]
+                  },
+                  "minItems": 0,
+                  "maxItems": 8
+                }
+              },
+              "required": [
+                "scaleLabels",
+                "accessibilityLabel",
+                "segments"
+              ]
+            }
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "profile_AvailabilityRangeEditor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AvailabilityRangeEditor"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "binding": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "draftDay"
+                },
+                "day": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 7
+                }
+              },
+              "required": [
+                "kind",
+                "day"
+              ]
+            },
+            "fromLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "toLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "nextDayLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "emptyLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "add": {
+              "$ref": "#/$defs/profile_button"
+            },
+            "remove": {
+              "$ref": "#/$defs/profile_button"
+            }
+          },
+          "required": [
+            "binding",
+            "fromLabel",
+            "toLabel",
+            "nextDayLabel",
+            "emptyLabel",
+            "add",
+            "remove"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "profile_AvailabilityTimeZone": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AvailabilityTimeZone"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "helper": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "action": {
+              "$ref": "#/$defs/profile_action"
+            },
+            "searchLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "confirmLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "cancelLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "required": [
+            "label",
+            "helper",
+            "action",
+            "searchLabel",
+            "confirmLabel",
+            "cancelLabel"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "profile_ProfileActions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "ProfileActions"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "buttons": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/profile_button"
+              },
+              "minItems": 1,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "buttons"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/actionsPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "profile_ProfileChoiceGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "ProfileChoiceGroup"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "binding": {
+              "enum": [
+                "skill",
+                "intensity",
+                "intents",
+                "sportId"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "helper": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 240
+            },
+            "multiple": {
+              "type": "boolean"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "detail": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 240
+                  }
+                },
+                "required": [
+                  "id",
+                  "label",
+                  "detail"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "binding",
+            "title",
+            "helper",
+            "multiple",
+            "options"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "profile_ProfileCompletion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "ProfileCompletion"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "detail": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "current": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "total": {
+              "const": 3
+            }
+          },
+          "required": [
+            "title",
+            "summary",
+            "detail",
+            "current",
+            "total"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "profile_ProfileLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "ProfileLocation"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "binding": {
+              "const": "location"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "helper": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "radiusLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "minimumKm": {
+              "const": 1
+            },
+            "maximumKm": {
+              "const": 100
+            },
+            "useLocation": {
+              "$ref": "#/$defs/profile_button"
+            },
+            "unitLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "required": [
+            "binding",
+            "title",
+            "helper",
+            "radiusLabel",
+            "minimumKm",
+            "maximumKm",
+            "useLocation",
+            "unitLabel"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "profile_ProfileNavigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "ProfileNavigation"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "brand": {
+              "const": "SCOUT"
+            },
+            "closeLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "action": {
+              "$ref": "#/$defs/profile_action"
+            }
+          },
+          "required": [
+            "brand",
+            "closeLabel",
+            "action"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/navigationPresentation__onboarding_v2"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "profile_ProfilePhotoManager": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "ProfilePhotoManager"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "binding": {
+              "const": "photos"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "helper": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "choose": {
+              "$ref": "#/$defs/profile_button"
+            },
+            "replace": {
+              "$ref": "#/$defs/profile_button"
+            },
+            "remove": {
+              "$ref": "#/$defs/profile_button"
+            },
+            "makeMain": {
+              "$ref": "#/$defs/profile_button"
+            },
+            "mainLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "extraLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "emptyLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "required": [
+            "binding",
+            "title",
+            "helper",
+            "choose",
+            "replace",
+            "remove",
+            "makeMain",
+            "mainLabel",
+            "extraLabel",
+            "emptyLabel"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "profile_ProfileSectionRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "ProfileSectionRow"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "detail": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "action": {
+              "$ref": "#/$defs/profile_action"
+            }
+          },
+          "required": [
+            "title",
+            "detail",
+            "action"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "profile_ProfileTextInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "ProfileTextInput"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "binding": {
+              "enum": [
+                "firstName",
+                "age",
+                "bio"
+              ]
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "placeholder": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 200
+            },
+            "helper": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 240
+            },
+            "multiline": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "binding",
+            "label",
+            "placeholder",
+            "helper",
+            "multiline"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/formPresentation"
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
+    "profile_action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "const": "profile.close"
+            }
+          },
+          "required": [
+            "kind",
+            "operation"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "const": "profile.back"
+            }
+          },
+          "required": [
+            "kind",
+            "operation"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "const": "profile.useLocation"
+            }
+          },
+          "required": [
+            "kind",
+            "operation"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "const": "profile.choosePhoto"
+            }
+          },
+          "required": [
+            "kind",
+            "operation"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "const": "profile.replacePhoto"
+            }
+          },
+          "required": [
+            "kind",
+            "operation"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "const": "profile.removePhoto"
+            }
+          },
+          "required": [
+            "kind",
+            "operation"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "const": "profile.makeMain"
+            }
+          },
+          "required": [
+            "kind",
+            "operation"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "const": "profile.chooseTimeZone"
+            }
+          },
+          "required": [
+            "kind",
+            "operation"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "const": "profile.editSection"
+            },
+            "section": {
+              "enum": [
+                "overview",
+                "basics",
+                "photosBio",
+                "game",
+                "location",
+                "availability"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "operation",
+            "section"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "const": "profile.editDay"
+            },
+            "day": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "required": [
+            "kind",
+            "operation",
+            "day"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "const": "profile.applyDay"
+            },
+            "day": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "required": [
+            "kind",
+            "operation",
+            "day"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "const": "profile.addRange"
+            },
+            "day": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "required": [
+            "kind",
+            "operation",
+            "day"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "operation": {
+              "const": "profile.removeRange"
+            },
+            "day": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "required": [
+            "kind",
+            "operation",
+            "day"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "submit"
+            },
+            "operation": {
+              "const": "profile.saveSection"
+            },
+            "section": {
+              "enum": [
+                "overview",
+                "basics",
+                "photosBio",
+                "game",
+                "location",
+                "availability"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "operation",
+            "section"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "submit"
+            },
+            "operation": {
+              "const": "profile.publish"
+            }
+          },
+          "required": [
+            "kind",
+            "operation"
+          ]
+        }
+      ]
+    },
+    "profile_body": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/profile_ProfileCompletion"
+        },
+        {
+          "$ref": "#/$defs/profile_ProfileSectionRow"
+        },
+        {
+          "$ref": "#/$defs/profile_ProfileTextInput"
+        },
+        {
+          "$ref": "#/$defs/profile_ProfilePhotoManager"
+        },
+        {
+          "$ref": "#/$defs/profile_ProfileChoiceGroup"
+        },
+        {
+          "$ref": "#/$defs/profile_ProfileLocation"
+        },
+        {
+          "$ref": "#/$defs/profile_AvailabilityDayRow"
+        },
+        {
+          "$ref": "#/$defs/profile_AvailabilityTimeZone"
+        },
+        {
+          "$ref": "#/$defs/profile_AvailabilityRangeBar"
+        },
+        {
+          "$ref": "#/$defs/profile_AvailabilityRangeEditor"
+        },
+        {
+          "$ref": "#/$defs/profile_ProfileActions"
+        },
+        {
+          "$ref": "#/$defs/profile_stack"
+        }
+      ]
+    },
+    "profile_button": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "style": {
+          "enum": [
+            "primary",
+            "secondary",
+            "text"
+          ]
+        },
+        "action": {
+          "$ref": "#/$defs/profile_action"
+        },
+        "presentation": {
+          "$ref": "#/$defs/buttonPresentation"
+        }
+      },
+      "required": [
+        "label",
+        "style",
+        "action"
+      ]
+    },
+    "profile_document": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "template": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "id",
+            "revision"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/profile_root"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "template",
+        "components"
+      ]
+    },
+    "profile_draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "firstName": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "age": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 18,
+              "maximum": 150
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sportId": {
+          "oneOf": [
+            {
+              "const": "pickleball"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "photoIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "minItems": 0,
+          "maxItems": 3
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "skill": {
+          "oneOf": [
+            {
+              "enum": [
+                "justStarting",
+                "gettingComfortable",
+                "confident"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intensity": {
+          "oneOf": [
+            {
+              "enum": [
+                "goodCompany",
+                "challenge"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intents": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "regularPartner",
+              "pickupGames",
+              "learnTogether",
+              "tournaments"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "location": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latitude": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                "longitude": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                "radiusKm": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "latitude",
+                "longitude",
+                "radiusKm"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "availability": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/availability_schedule"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "firstName",
+        "age",
+        "sportId",
+        "photoIds",
+        "bio",
+        "skill",
+        "intensity",
+        "intents",
+        "location",
+        "availability"
+      ]
+    },
+    "profile_error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_input",
+            "onboarding_required",
+            "profile_required",
+            "revision_conflict",
+            "idempotency_conflict",
+            "photo_not_found",
+            "photo_limit",
+            "storage_unavailable",
+            "unsupported_capability",
+            "unauthenticated",
+            "forbidden",
+            "provider_unavailable"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "fieldErrors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "maxProperties": 12,
+          "propertyNames": {
+            "enum": [
+              "firstName",
+              "age",
+              "sportId",
+              "photoIds",
+              "bio",
+              "skill",
+              "intensity",
+              "intents",
+              "location",
+              "availability"
+            ]
+          }
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable",
+        "fieldErrors"
+      ]
+    },
+    "profile_messages": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "loading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "loadFailed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "saveFailed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "saved": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "publishFailed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "published": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "invalidInput": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "invalidRange": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "tooManyRanges": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "invalidTimeZone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "conflict": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "retry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "locationDenied": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "photoInvalid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "photoUploadFailed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "photoLimit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "profileRequired": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "discardTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "discardDetail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "discard": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "keepEditing": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "entryLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "saving": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "publishing": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      },
+      "required": [
+        "loading",
+        "loadFailed",
+        "saveFailed",
+        "saved",
+        "publishFailed",
+        "published",
+        "invalidInput",
+        "invalidRange",
+        "tooManyRanges",
+        "invalidTimeZone",
+        "conflict",
+        "retry",
+        "locationDenied",
+        "photoInvalid",
+        "photoUploadFailed",
+        "photoLimit",
+        "profileRequired",
+        "discardTitle",
+        "discardDetail",
+        "discard",
+        "keepEditing",
+        "entryLabel",
+        "saving",
+        "publishing"
+      ]
+    },
+    "profile_root": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "ProfileScreen"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "section": {
+              "enum": [
+                "overview",
+                "basics",
+                "photosBio",
+                "game",
+                "location",
+                "availability"
+              ]
+            },
+            "requiredNativeState": {
+              "const": "sessionVerified"
+            }
+          },
+          "required": [
+            "section",
+            "requiredNativeState"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/screenPresentation"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/profile_ProfileNavigation"
+              },
+              {
+                "$ref": "#/$defs/profile_body"
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters",
+        "components"
+      ]
+    },
+    "profile_stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "Stack"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "spacing": {
+              "enum": [
+                "compact",
+                "regular",
+                "spacious"
+              ]
+            }
+          },
+          "required": [
+            "spacing"
+          ]
+        },
+        "presentation": {
+          "$ref": "#/$defs/stackPresentation__onboarding_v1"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/profile_body"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters",
+        "components"
+      ]
+    },
+    "profile_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "onboardingCompleted": {
+          "type": "boolean"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "canSwipe": {
+          "type": "boolean"
+        },
+        "nextSection": {
+          "enum": [
+            "overview",
+            "basics",
+            "photosBio",
+            "game",
+            "location",
+            "availability"
+          ]
+        },
+        "draft": {
+          "$ref": "#/$defs/profile_draft"
+        },
+        "screens": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "overview": {
+              "$ref": "#/$defs/profile_document"
+            },
+            "basics": {
+              "$ref": "#/$defs/profile_document"
+            },
+            "photosBio": {
+              "$ref": "#/$defs/profile_document"
+            },
+            "game": {
+              "$ref": "#/$defs/profile_document"
+            },
+            "location": {
+              "$ref": "#/$defs/profile_document"
+            },
+            "availability": {
+              "$ref": "#/$defs/profile_document"
+            },
+            "days": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "day": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 7
+                  },
+                  "screen": {
+                    "$ref": "#/$defs/profile_document"
+                  }
+                },
+                "required": [
+                  "day",
+                  "screen"
+                ]
+              },
+              "minItems": 7,
+              "maxItems": 7
+            }
+          },
+          "required": [
+            "overview",
+            "basics",
+            "photosBio",
+            "game",
+            "location",
+            "availability",
+            "days"
+          ]
+        },
+        "messages": {
+          "$ref": "#/$defs/profile_messages"
+        }
+      },
+      "required": [
+        "userId",
+        "revision",
+        "onboardingCompleted",
+        "published",
+        "canSwipe",
+        "nextSection",
+        "draft",
+        "screens",
+        "messages"
+      ]
+    },
+    "screenPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "accent": {
+          "enum": [
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        }
+      },
+      "required": []
+    },
+    "stackPresentation__onboarding_v1": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "text.primary",
+            "text.secondary",
+            "text.inverse",
+            "accent.mint",
+            "accent.cyan",
+            "accent.blue"
+          ]
+        },
+        "background": {
+          "enum": [
+            "surface.canvas",
+            "surface.glass",
+            "surface.elevated",
+            "surface.subtle",
+            "clear"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/padding"
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "alignment": {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        },
+        "border": {
+          "enum": [
+            "border.glass",
+            "clear"
+          ]
+        }
+      },
+      "required": []
+    }
+  }
+}
