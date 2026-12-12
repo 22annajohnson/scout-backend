@@ -12,7 +12,11 @@ public final class SwipeContract {
     private final ObjectMapper mapper = new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
     private final JsonSchema response, action;
     private final com.scout.backend.presentation.registry.PresentationRegistry registry = new com.scout.backend.presentation.registry.PresentationRegistry();
-    public SwipeContract() throws IOException { response = load("response"); action = load("action"); }
+    private final boolean demoPreview;
+    public SwipeContract() throws IOException { this(false); }
+    public SwipeContract(boolean demoPreview) throws IOException {
+        this.demoPreview = demoPreview; response = load("response"); action = load("action");
+    }
     private JsonSchema load(String name) throws IOException {
         try (var input = getClass().getResourceAsStream("/contracts/swipe-v1/" + name + ".schema.json")) {
             if (input == null) throw new IOException("Missing swipe schema");
@@ -29,7 +33,7 @@ public final class SwipeContract {
         } catch (IOException | IllegalArgumentException failure) { throw new SwipeFailure("invalid_input"); }
     }
     public Object deck(UUID actor, List<Candidate> candidates, String requestId) {
-        var composer = new SwipeComposer();
+        var composer = new SwipeComposer(demoPreview);
         return envelope(requestId, Map.of("userId", actor, "messages", composer.messages(), "candidates", candidates.stream()
             .map(candidate -> Map.of("candidateId", candidate.id(), "incomingLike", candidate.incomingLike(), "screen", composer.compose(candidate, requestId), "matchPresentation", composer.matchPresentation(candidate, requestId))).toList()));
     }

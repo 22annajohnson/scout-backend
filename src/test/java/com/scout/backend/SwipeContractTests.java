@@ -17,6 +17,28 @@ class SwipeContractTests {
         return new Candidate(UUID.fromString("20000000-0000-4000-8000-000000000001"), "Alex", 28, introduction,
             "Pickleball", development, List.of(new Photo(UUID.fromString("30000000-0000-4000-8000-000000000001"), "Alex’s first profile photo")));
     }
+    @Test void sampleDetailsRequireBothExplicitOptInAndFictionalProfile() throws Exception {
+        for (boolean enabled : List.of(false, true)) for (boolean fictional : List.of(false, true)) {
+            var contract = new SwipeContract(enabled);
+            var result = mapper.readTree(contract.response(contract.deck(actor,
+                List.of(candidate(fictional, "Persisted introduction")), "demo")));
+            assertThat(mapper.readTree(contract.response(contract.deck(actor,
+                List.of(candidate(fictional, "Persisted introduction")), "demo"), true))).isEqualTo(result);
+            var body = result.at("/result/candidates/0/screen/components/0/components/1/components");
+            assertThat(body.get(0).at("/parameters/traits").size()).isEqualTo(enabled && fictional ? 3 : 0);
+            assertThat(body.get(3).at("/parameters/items/1/value").asText())
+                .isEqualTo(enabled && fictional ? "24" : "Unavailable");
+            assertThat(body.get(6).at("/components/1/parameters/text").asText()).isEqualTo("Persisted introduction");
+            assertThat(body.get(7).at("/parameters/text").asText()).isEqualTo("Scout score unavailable");
+            if (enabled && fictional) {
+                assertThat(body.get(0).at("/parameters/basis").asText()).contains("not player reviews");
+                assertThat(body.get(1).at("/components/2/parameters/text").asText()).contains("not a calculated overlap");
+            }
+        }
+        var ordinary = candidate(false, null);
+        assertThat(mapper.<JsonNode>valueToTree(new SwipeContract(true).deck(actor, List.of(ordinary), "same")))
+            .isEqualTo(mapper.valueToTree(new SwipeContract().deck(actor, List.of(ordinary), "same")));
+    }
     @Test void representativeGoldenAndRealStateComposition() throws Exception {
         var contract = new SwipeContract();
         String json = contract.response(contract.deck(actor, List.of(candidate(true, "Looking for friendly games.")), "swipe-example"));
