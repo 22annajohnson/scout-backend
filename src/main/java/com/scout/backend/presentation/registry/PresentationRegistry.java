@@ -24,7 +24,7 @@ public final class PresentationRegistry {
     }
     public static boolean negotiated(String header,String capability) {
         if(header==null)return false;
-        if(!VERSION.equals(header)||!FILES.containsKey(capability))throw new IllegalArgumentException("Unsupported component registry");
+        if(!VERSION.equals(header)||capability==null||!FILES.containsKey(capability))throw new IllegalArgumentException("Unsupported component registry");
         return true;
     }
     public JsonSchema schema(String capability) {

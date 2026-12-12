@@ -45,9 +45,24 @@ class PresentationRegistryTests {
         JsonNode form=find(auth,"AuthForm");((ArrayNode)form.path("components")).add(stats);
         assertThatThrownBy(()->registry.validate("auth-recovery-v1",auth)).isInstanceOf(IllegalArgumentException.class);
     }
+    @Test void typedJavaComposerMovesExistingComponentsAboveInboxWithoutLegacyChange()throws Exception {
+        var composer=new com.scout.backend.presentation.swipe.MatchInboxComposer();
+        var contract=new com.scout.backend.presentation.swipe.MatchInboxContract();
+        var actor=UUID.fromString("10000000-0000-4000-8000-000000000001");
+        var page=new com.scout.backend.presentation.swipe.MatchInboxController.PageView(actor,List.of(),List.of(),null,
+            composer.compose(List.of(),"registry-example",true),composer.messages());
+        var response=Map.of("version",1,"requestId","registry-example","result",page);
+        var tree=mapper.readTree(contract.response(response,true));
+        assertThat(tree.at("/result/screen/components/0/components/1/components/0/item").asText()).isEqualTo("AuthNotice");
+        assertThat(tree.at("/result/screen/components/0/components/1/components/1/item").asText()).isEqualTo("StatGrid");
+        assertThatThrownBy(()->contract.response(response)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(mapper.valueToTree(composer.compose(List.of(),"same",false)).toString())
+            .isEqualTo(mapper.valueToTree(composer.compose(List.of(),"same")).toString());
+    }
     @Test void negotiationIsExplicitAndUnknownRegistryFailsClosed() {
         assertThat(PresentationRegistry.negotiated(null,"auth-recovery-v1")).isFalse();
         assertThat(PresentationRegistry.negotiated("presentation-tree-v1","match-inbox-v1")).isTrue();
+        assertThatThrownBy(()->PresentationRegistry.negotiated("presentation-tree-v1",null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(()->PresentationRegistry.negotiated("unknown","match-inbox-v1")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(()->PresentationRegistry.negotiated("presentation-tree-v1","auth-v1")).isInstanceOf(IllegalArgumentException.class);
     }

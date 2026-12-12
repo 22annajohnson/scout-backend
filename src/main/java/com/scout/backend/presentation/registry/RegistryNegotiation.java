@@ -17,7 +17,8 @@ public class RegistryNegotiation implements WebMvcConfigurer {
                     return true;
                 }catch(IllegalArgumentException unsupported) {
                     response.setStatus(426);response.setContentType("application/json");response.setHeader("Cache-Control","no-store");
-                    response.getWriter().write("{\"version\":1,\"requestId\":\"registry-negotiation\",\"error\":{\"code\":\"unsupported_capability\",\"message\":\"Update Scout to display these components.\",\"retryable\":false}}");
+                    String fields=request.getRequestURI().startsWith("/v1/onboarding")?",\"fieldErrors\":{}":"";
+                    response.getWriter().write("{\"version\":1,\"requestId\":\"registry-negotiation\",\"error\":{\"code\":\"unsupported_capability\",\"message\":\"Update Scout to display these components.\",\"retryable\":false"+fields+"}}");
                     return false;
                 }
             }
