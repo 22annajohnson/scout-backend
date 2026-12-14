@@ -29,28 +29,12 @@ public final class ProfileContract {
             throw new IllegalArgumentException();
         return node.put("operation","saveRadius");
     }
-    public static JsonNode mobileDraft(com.scout.backend.domain.profile.ProfileDraft draft) {
-        var value = com.scout.backend.domain.profile.ProfileValues.wire(draft);
-        if (value.get("location") instanceof com.fasterxml.jackson.databind.node.ObjectNode location) {
-            int km = location.remove("radiusKm").intValue();
-            location.put("radiusMiles", Math.max(1, (int)Math.round(km / 1.609344)));
-        }
-        return value;
-    }
-    private JsonNode storageUnits(JsonNode value) {
-        if (value.get("location") instanceof com.fasterxml.jackson.databind.node.ObjectNode location) {
-            int miles = location.remove("radiusMiles").intValue();
-            location.put("radiusKm", (int)Math.round(miles * 1.609344));
-        }
-        return value;
-    }
     public JsonNode command(String body) {
         try {
             if(body.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>32768)throw new IllegalArgumentException("Profile action too large");
             var value=json.readTree(body);
             if(value==null||!action.validate(value).isEmpty())throw new IllegalArgumentException("Invalid profile action");
-            return storageUnits(value);
-
+            return value;
         }catch(IOException e){throw new IllegalArgumentException("Invalid profile JSON",e);}
     }
     public String response(Object value) {
@@ -75,7 +59,7 @@ public final class ProfileContract {
             document(day.path("screen"),"availability",value);
         }
         var draft=state.path("draft");
-        if(!mobileDraft(com.scout.backend.domain.profile.ProfileValues.read(storageUnits(draft.deepCopy()))).equals(draft))
+        if(!com.scout.backend.domain.profile.ProfileValues.wire(com.scout.backend.domain.profile.ProfileValues.read(draft)).equals(draft))
             throw new IllegalArgumentException("Noncanonical profile draft");
     }
     private void document(JsonNode document,String section,Integer day) {

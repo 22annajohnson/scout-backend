@@ -72,8 +72,8 @@ BEGIN
  OR jsonb_typeof(data->'location') IS DISTINCT FROM 'object'
  OR jsonb_typeof(data#>'{location,latitude}') IS DISTINCT FROM 'number'
  OR jsonb_typeof(data#>'{location,longitude}') IS DISTINCT FROM 'number'
- OR jsonb_typeof(data#>'{location,radiusKm}') IS DISTINCT FROM 'number'
- OR (data->'location')-ARRAY['latitude','longitude','radiusKm'] <> '{}'::jsonb
+ OR jsonb_typeof(data#>'{location,radiusMiles}') IS DISTINCT FROM 'number'
+ OR (data->'location')-ARRAY['latitude','longitude','radiusMiles'] <> '{}'::jsonb
  OR jsonb_typeof(data->'availability') IS DISTINCT FROM 'object'
  OR jsonb_typeof(data#>'{availability,timeZone}') IS DISTINCT FROM 'string'
  OR jsonb_typeof(data#>'{availability,days}') IS DISTINCT FROM 'array'
@@ -107,7 +107,7 @@ BEGIN
    OR COALESCE(data->>'intensity','') NOT IN ('goodCompany','challenge')
    OR COALESCE(jsonb_array_length(data->'intents'),0) NOT BETWEEN 1 AND 4
    OR COALESCE(jsonb_array_length(data->'photoIds'),0) NOT BETWEEN 1 AND 3
-   OR COALESCE((data#>>'{location,radiusKm}')::integer,0) NOT BETWEEN 1 AND 100
+   OR COALESCE((data#>>'{location,radiusMiles}')::integer,0) NOT BETWEEN 1 AND 62
    OR data#>>'{location,latitude}' IS NULL OR (data#>>'{location,latitude}')::numeric NOT BETWEEN -90 AND 90
    OR data#>>'{location,longitude}' IS NULL OR (data#>>'{location,longitude}')::numeric NOT BETWEEN -180 AND 180
    OR NOT EXISTS(SELECT 1 FROM pg_timezone_names WHERE name=data#>>'{availability,timeZone}')

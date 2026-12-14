@@ -34,7 +34,7 @@ public final class ProfileValues {
         var photos=new ArrayList<UUID>();n.path("photoIds").forEach(v->photos.add(UUID.fromString(v.asText())));
         var intents=new HashSet<String>();n.path("intents").forEach(v->{if(!intents.add(v.asText()))throw new IllegalArgumentException("Duplicate intent");});
         ProfileDraft.Location location=null;
-        if(!n.path("location").isNull()) {var l=n.path("location");location=new ProfileDraft.Location(l.path("latitude").asDouble(),l.path("longitude").asDouble(),l.path("radiusKm").asInt());}
+        if(!n.path("location").isNull()) {var l=n.path("location");location=new ProfileDraft.Location(l.path("latitude").asDouble(),l.path("longitude").asDouble(),l.path("radiusMiles").asInt());}
         WeeklyAvailability availability=null;
         if(!n.path("availability").isNull()) {
             var a=n.path("availability");var windows=new ArrayList<WeeklyAvailability.Window>();var days=new HashSet<Integer>();

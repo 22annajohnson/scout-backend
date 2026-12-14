@@ -42,7 +42,7 @@ class ProfileRepositoryTests {
                 var steal=command(0,"savePhotosBio","{\"photoIds\":[\""+photoId+"\"],\"bio\":\"Hi\"}");assertThatThrownBy(()->repo.submit(bob,steal)).hasMessage("photo_not_found");assertThat(repo.read(bob).revision()).isZero();
                 repo.submit(alice,command(2,"savePhotosBio","{\"photoIds\":[\""+photoId+"\"],\"bio\":\"Friendly games\"}"));
                 repo.submit(alice,command(3,"saveGame","{\"skill\":\"confident\",\"intensity\":\"goodCompany\",\"intents\":[\"regularPartner\"]}"));
-                repo.submit(alice,command(4,"saveLocation","{\"location\":{\"latitude\":40.78123,\"longitude\":-73.97,\"radiusKm\":25}}"));
+                repo.submit(alice,command(4,"saveLocation","{\"location\":{\"latitude\":40.78123,\"longitude\":-73.97,\"radiusMiles\":16}}"));
                 var schedule=command(5,"saveAvailability","{}");var a=schedule.putObject("availability");a.put("timeZone","America/New_York");var days=a.putArray("days");for(int day=1;day<=7;day++){var d=days.addObject().put("day",day);var ranges=d.putArray("ranges");if(day==6)ranges.addObject().put("startMinute",540).put("endMinute",660).put("endsNextDay",false);}
                 repo.submit(alice,schedule);assertThat(repo.read(alice).nextSection()).isEqualTo("game");assertThat(repo.read(alice).published()).isFalse();
                 var publish=command(6,"publish","{}");var ready=repo.submit(alice,publish);assertThat(ready.canSwipe()).isTrue();assertThat(ready.nextSection()).isEqualTo("overview");assertThat(repo.submit(alice,publish)).isEqualTo(ready);
@@ -69,7 +69,7 @@ class ProfileRepositoryTests {
                 publishSample(c,alice,bob,40.79,-73.97,true);publishSample(c,alice,far,34.05,-118.24,true);publishSample(c,alice,hidden,40.78,-73.97,false);
                 var discovery=new com.scout.backend.infrastructure.profile.ProfileDiscovery(java.time.Clock.fixed(java.time.Instant.parse("2026-12-12T12:00:00Z"),java.time.ZoneOffset.UTC));
                 var swipe=new com.scout.backend.infrastructure.swipe.JdbcSwipeRepository(restricted,com.scout.backend.infrastructure.swipe.SwipePhotoObjects.unavailable(),discovery);
-                var candidates=swipe.candidates(alice);assertThat(candidates).hasSize(1);assertThat(candidates.getFirst().name()).isEqualTo("Sample");assertThat(candidates.getFirst().details().distanceKm()).isBetween(1.0,1.2);
+                var candidates=swipe.candidates(alice);assertThat(candidates).hasSize(1);assertThat(candidates.getFirst().name()).isEqualTo("Sample");assertThat(candidates.getFirst().details().distanceMiles()).isBetween(0.68,0.70);
                 UUID peer=candidates.getFirst().id();var choice=new com.scout.backend.domain.swipe.SwipeRepository.Command(UUID.randomUUID(),peer,com.scout.backend.domain.swipe.SwipeRepository.Decision.like);
                 var receipt=swipe.submit(alice,choice);assertThat(swipe.submit(alice,choice)).isEqualTo(receipt);assertThat(swipe.candidates(alice)).isEmpty();
                 UUID aliceCandidate;try(var q=c.prepareStatement("SELECT candidate_id FROM app.player_profile_publication WHERE user_id=?")){q.setObject(1,alice);try(var r=q.executeQuery()){r.next();aliceCandidate=r.getObject(1,UUID.class);}}

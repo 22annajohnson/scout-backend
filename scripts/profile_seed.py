@@ -45,7 +45,7 @@ def seed(latitude=40.78, longitude=-73.97, project=PROJECT, test_user=None):
                      skill=["justStarting", "gettingComfortable", "confident"][index % 3],
                      intensity=["goodCompany", "challenge"][index % 2],
                      intents=[["regularPartner"], ["pickupGames", "learnTogether"], ["tournaments"]][index % 3],
-                     location=dict(latitude=lat, longitude=lon, radiusKm=25),
+                     location=dict(latitude=lat, longitude=lon, radiusMiles=16),
                      availability=dict(timeZone="America/New_York", days=[dict(day=day, ranges=[dict(startMinute=540 + (index % 3) * 60, endMinute=780, endsNextDay=False)] if day in (3, 6, 7) else []) for day in range(1, 8)]))
         lines.append(f"DO $$ BEGIN IF EXISTS(SELECT 1 FROM app.starter_profile WHERE user_id='{user}') AND NOT EXISTS(SELECT 1 FROM app.development_seed_player WHERE user_id='{user}' AND candidate_id='{candidate}') THEN RAISE EXCEPTION 'Refusing to overwrite an unregistered user'; END IF; IF EXISTS(SELECT 1 FROM app.swipe_profile WHERE (user_id='{user}' OR candidate_id='{candidate}') AND (NOT development_profile OR user_id<>'{user}' OR candidate_id<>'{candidate}')) THEN RAISE EXCEPTION 'Refusing to overwrite a real profile'; END IF; END $$;")
         lines.append(f"INSERT INTO app.onboarding_draft(user_id,revision,current_step,reached_step,first_name,age,sport_id,completed_at) VALUES('{user}',1,5,5,{quote(draft['firstName'])},{draft['age']},'pickleball',CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO NOTHING;")

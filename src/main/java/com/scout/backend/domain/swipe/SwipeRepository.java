@@ -17,7 +17,7 @@ public interface SwipeRepository {
             this(id, name, age, introduction, sportLabel, developmentProfile, photos, false);
         }
     }
-    record ProfileDetails(com.scout.backend.domain.profile.ProfileDraft profile,double distanceKm,
+    record ProfileDetails(com.scout.backend.domain.profile.ProfileDraft profile,double distanceMiles,
         List<com.scout.backend.domain.availability.WeeklyAvailability.Interval> overlap,java.time.ZoneId viewerZone) {}
     enum Decision { pass, like }
     record Command(UUID idempotencyKey, UUID candidateId, Decision decision) {}

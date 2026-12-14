@@ -36,7 +36,7 @@ class ProfileSeedRepositoryTests {
                 assertThat(profiles.submit(actor,command).canSwipe()).isTrue();
                 var disabled=new JdbcSwipeRepository(restricted,SwipePhotoObjects.unavailable(),new ProfileDiscovery());assertThat(disabled.candidates(actor)).isEmpty();
                 var enabled=new JdbcSwipeRepository(restricted,SwipePhotoObjects.unavailable(),new ProfileDiscovery(Clock.systemUTC(),true));
-                var deck=enabled.candidates(actor);assertThat(deck).hasSize(10);assertThat(deck).allMatch(v->v.details()!=null&&v.details().profile().complete()&&v.details().distanceKm()<=25);
+                var deck=enabled.candidates(actor);assertThat(deck).hasSize(10);assertThat(deck).allMatch(v->v.details()!=null&&v.details().profile().complete()&&v.details().distanceMiles()<=16);
                 var contract=new com.scout.backend.presentation.swipe.SwipeContract();
                 assertThat(contract.response(contract.deck(actor,deck,"real-profile-deck"),true)).contains("Based on shared profile preferences").doesNotContain("96%");
                 var liked=deck.stream().filter(Candidate::incomingLike).findFirst().orElseThrow();
@@ -54,13 +54,13 @@ class ProfileSeedRepositoryTests {
                 profiles.submit(actor,edit);
                 var radius = mapper.createObjectNode().put("operation","saveRadius").put("radiusMiles",40).put("expectedRevision",3).put("idempotencyKey",UUID.randomUUID().toString());
                 var updated = profiles.submit(actor,radius);
-                assertThat(updated.draft().location().radiusKm()).isEqualTo(64);
+                assertThat(updated.draft().location().radiusMiles()).isEqualTo(40);
                 assertThat(updated.draft().firstName()).isEqualTo("Private name");
                 assertThat(profiles.submit(actor,radius)).isEqualTo(updated);
                 assertThat(enabled.page(actor,0).candidates()).isNotEmpty();
-                try(var q=c.prepareStatement("SELECT snapshot->>'firstName',snapshot#>>'{location,radiusKm}' FROM app.player_profile_publication WHERE user_id=?")){
+                try(var q=c.prepareStatement("SELECT snapshot->>'firstName',snapshot#>>'{location,radiusMiles}' FROM app.player_profile_publication WHERE user_id=?")){
                     q.setObject(1,actor);
-                    try(var rows=q.executeQuery()){assertThat(rows.next()).isTrue();assertThat(rows.getString(1)).isEqualTo("Real test");assertThat(rows.getString(2)).isEqualTo("64");}
+                    try(var rows=q.executeQuery()){assertThat(rows.next()).isTrue();assertThat(rows.getString(1)).isEqualTo("Real test");assertThat(rows.getString(2)).isEqualTo("40");}
                 }
                 profiles.submit(actor,radius.deepCopy().put("idempotencyKey",UUID.randomUUID().toString()).put("expectedRevision",4).put("radiusMiles",16));
                 var first = expanded.getFirst().id();
