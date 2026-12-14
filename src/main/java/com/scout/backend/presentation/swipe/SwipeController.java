@@ -17,17 +17,32 @@ public final class SwipeController {
     public SwipeController(VerifiedAccountService accounts, SwipeRepository repository, @org.springframework.beans.factory.annotation.Value("${scout.swipe.demo-preview:false}") boolean demoPreview) throws IOException {
         this.accounts = accounts; this.repository = repository; this.contract = new SwipeContract(demoPreview);
     }
+    static int expansion(jakarta.servlet.http.HttpServletRequest request) {
+        var expand = request.getHeader("X-Scout-Expand");
+        var limit = request.getHeader("X-Scout-Expansion-Miles");
+        if (expand == null && limit == null) return 0;
+        if (!"true".equals(expand) || Collections.list(request.getHeaders("X-Scout-Expand")).size() != 1
+                || Collections.list(request.getHeaders("X-Scout-Expansion-Miles")).size() > 1)
+            throw new SwipeFailure("invalid_input");
+        if (limit == null) return 62;
+        if (!limit.matches("[1-9]|[1-5][0-9]|6[0-2]")) throw new SwipeFailure("invalid_input");
+        return Integer.parseInt(limit);
+    }
     @GetMapping("/v1/swipe/candidates")
     ResponseEntity<String> candidates(@AuthenticationPrincipal Jwt jwt,
-            @RequestHeader(value="X-Scout-Capabilities",required=false) String capability,@RequestHeader(value="X-Scout-Components",required=false)String components) {
+            @RequestHeader(value="X-Scout-Capabilities",required=false) String capability,@RequestHeader(value="X-Scout-Components",required=false)String components, jakarta.servlet.http.HttpServletRequest request) {
         var actor = actor(jwt, capability);
-        return ResponseEntity.ok().header("Cache-Control","no-store").contentType(MediaType.APPLICATION_JSON).body(contract.response(contract.deck(actor, repository.candidates(actor), UUID.randomUUID().toString()),components!=null));
+        var page = repository.page(actor, expansion(request));
+        var response = ResponseEntity.ok().header("Cache-Control","no-store");
+        if (page.radiusMiles() != null) response.header("X-Scout-Radius-Miles", page.radiusMiles().toString());
+        if (page.offerExpansion()) response.header("X-Scout-Expansion-Miles", "62");
+        return response.contentType(MediaType.APPLICATION_JSON).body(contract.response(contract.deck(actor, page.candidates(), UUID.randomUUID().toString()),components!=null));
     }
     @PostMapping(value="/v1/swipe/actions", consumes=MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<String> submit(@AuthenticationPrincipal Jwt jwt,
-            @RequestHeader(value="X-Scout-Capabilities",required=false) String capability, @RequestBody String body) {
+            @RequestHeader(value="X-Scout-Capabilities",required=false) String capability, @RequestBody String body, jakarta.servlet.http.HttpServletRequest request) {
         var actor = actor(jwt, capability);
-        return json(200, contract.envelope(UUID.randomUUID().toString(), repository.submit(actor, contract.command(body))));
+        return json(200, contract.envelope(UUID.randomUUID().toString(), repository.submit(actor, contract.command(body), expansion(request))));
     }
     @GetMapping("/v1/swipe/candidates/{candidateId}/photos/{photoId}")
     ResponseEntity<byte[]> photo(@AuthenticationPrincipal Jwt jwt,

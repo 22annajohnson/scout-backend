@@ -28,6 +28,15 @@ public interface SwipeRepository {
                 command.decision(), "saved", "none", null);
         }
     }
+    record Page(List<Candidate> candidates, boolean offerExpansion, Integer radiusMiles) {}
+    default Page page(UUID actor, int miles) {
+        if (miles != 0) throw new SwipeFailure("invalid_input");
+        return new Page(candidates(actor), false, null);
+    }
+    default Receipt submit(UUID actor, Command command, int miles) {
+        if (miles != 0) throw new SwipeFailure("invalid_input");
+        return submit(actor, command);
+    }
     List<Candidate> candidates(UUID actor);
     Receipt submit(UUID actor, Command command);
     byte[] photo(UUID actor, UUID candidate, UUID photo);

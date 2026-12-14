@@ -17,6 +17,18 @@ public final class ProfileContract {
             action=JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
         }
     }
+    public JsonNode radius(byte[] bytes) throws IOException {
+        if (bytes.length > 1024) throw new IllegalArgumentException();
+        JsonNode value = json.reader().with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(bytes);
+        if (!(value instanceof com.fasterxml.jackson.databind.node.ObjectNode node) || node.size()!=3
+                || !node.path("idempotencyKey").isTextual()
+                || !UUID.fromString(node.path("idempotencyKey").textValue()).toString().equalsIgnoreCase(node.path("idempotencyKey").textValue())
+                || !node.path("expectedRevision").isIntegralNumber() || !node.path("expectedRevision").canConvertToLong()
+                || node.path("expectedRevision").asLong()<0 || node.path("expectedRevision").asLong()>9007199254740991L
+                || !node.path("radiusMiles").isInt() || node.path("radiusMiles").asInt()<1 || node.path("radiusMiles").asInt()>62)
+            throw new IllegalArgumentException();
+        return node.put("operation","saveRadius");
+    }
     public JsonNode command(String body) {
         try {
             if(body.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>32768)throw new IllegalArgumentException("Profile action too large");

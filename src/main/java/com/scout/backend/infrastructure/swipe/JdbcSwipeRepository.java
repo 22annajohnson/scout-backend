@@ -71,7 +71,15 @@ public final class JdbcSwipeRepository implements SwipeRepository {
         }
         return photos;
     }
+    @Override public Page page(UUID actor, int miles) {
+        if (profiles == null) return SwipeRepository.super.page(actor, miles);
+        return transaction(actor, c -> profiles.page(c, actor, miles));
+    }
     @Override public Receipt submit(UUID actor, Command command) {
+        return submit(actor, command, 0);
+    }
+    @Override public Receipt submit(UUID actor, Command command, int miles) {
+        if (profiles == null && miles != 0) throw new SwipeFailure("invalid_input");
         if (command == null || command.idempotencyKey() == null || command.candidateId() == null || command.decision() == null)
             throw new SwipeFailure("invalid_input");
         return transaction(actor, c -> {
@@ -101,7 +109,7 @@ public final class JdbcSwipeRepository implements SwipeRepository {
                 }
             }
             if (!saved) {
-                if(profiles!=null)profiles.authorize(c,actor,command.candidateId());
+                if(profiles!=null)profiles.authorize(c,actor,command.candidateId(),miles);
                 // RLS excludes actor/unpublished/inactive profiles in this serializable transaction.
                 try (var q = c.prepareStatement("""
                     SELECT p.candidate_id FROM app.swipe_profile p
