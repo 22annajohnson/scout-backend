@@ -132,13 +132,6 @@
                   "kind" : "submit",
                   "operation" : "profile.publish"
                 }
-              }, {
-                "label" : "Save for later",
-                "style" : "text",
-                "action" : {
-                  "kind" : "native",
-                  "operation" : "profile.close"
-                }
               } ]
             },
             "item" : "ProfileActions",
@@ -165,10 +158,10 @@
             "id" : "navigation",
             "parameters" : {
               "brand" : "SCOUT",
-              "closeLabel" : "Close profile",
+              "closeLabel" : "Back",
               "action" : {
                 "kind" : "native",
-                "operation" : "profile.close"
+                "operation" : "profile.back"
               }
             },
             "item" : "ProfileNavigation",
@@ -255,10 +248,10 @@
             "id" : "navigation",
             "parameters" : {
               "brand" : "SCOUT",
-              "closeLabel" : "Close profile",
+              "closeLabel" : "Back",
               "action" : {
                 "kind" : "native",
-                "operation" : "profile.close"
+                "operation" : "profile.back"
               }
             },
             "item" : "ProfileNavigation",
@@ -363,10 +356,10 @@
             "id" : "navigation",
             "parameters" : {
               "brand" : "SCOUT",
-              "closeLabel" : "Close profile",
+              "closeLabel" : "Back",
               "action" : {
                 "kind" : "native",
-                "operation" : "profile.close"
+                "operation" : "profile.back"
               }
             },
             "item" : "ProfileNavigation",
@@ -485,10 +478,10 @@
             "id" : "navigation",
             "parameters" : {
               "brand" : "SCOUT",
-              "closeLabel" : "Close profile",
+              "closeLabel" : "Back",
               "action" : {
                 "kind" : "native",
-                "operation" : "profile.close"
+                "operation" : "profile.back"
               }
             },
             "item" : "ProfileNavigation",
@@ -518,7 +511,7 @@
                   "operation" : "profile.useLocation"
                 }
               },
-              "unitLabel" : "km"
+              "unitLabel" : "mi"
             },
             "item" : "ProfileLocation",
             "version" : 1
@@ -559,10 +552,10 @@
             "id" : "navigation",
             "parameters" : {
               "brand" : "SCOUT",
-              "closeLabel" : "Close profile",
+              "closeLabel" : "Back",
               "action" : {
                 "kind" : "native",
-                "operation" : "profile.close"
+                "operation" : "profile.back"
               }
             },
             "item" : "ProfileNavigation",
@@ -762,10 +755,10 @@
               "id" : "navigation",
               "parameters" : {
                 "brand" : "SCOUT",
-                "closeLabel" : "Close profile",
+                "closeLabel" : "Back",
                 "action" : {
                   "kind" : "native",
-                  "operation" : "profile.close"
+                  "operation" : "profile.back"
                 }
               },
               "item" : "ProfileNavigation",
@@ -868,10 +861,10 @@
               "id" : "navigation",
               "parameters" : {
                 "brand" : "SCOUT",
-                "closeLabel" : "Close profile",
+                "closeLabel" : "Back",
                 "action" : {
                   "kind" : "native",
-                  "operation" : "profile.close"
+                  "operation" : "profile.back"
                 }
               },
               "item" : "ProfileNavigation",
@@ -974,10 +967,10 @@
               "id" : "navigation",
               "parameters" : {
                 "brand" : "SCOUT",
-                "closeLabel" : "Close profile",
+                "closeLabel" : "Back",
                 "action" : {
                   "kind" : "native",
-                  "operation" : "profile.close"
+                  "operation" : "profile.back"
                 }
               },
               "item" : "ProfileNavigation",
@@ -1080,10 +1073,10 @@
               "id" : "navigation",
               "parameters" : {
                 "brand" : "SCOUT",
-                "closeLabel" : "Close profile",
+                "closeLabel" : "Back",
                 "action" : {
                   "kind" : "native",
-                  "operation" : "profile.close"
+                  "operation" : "profile.back"
                 }
               },
               "item" : "ProfileNavigation",
@@ -1186,10 +1179,10 @@
               "id" : "navigation",
               "parameters" : {
                 "brand" : "SCOUT",
-                "closeLabel" : "Close profile",
+                "closeLabel" : "Back",
                 "action" : {
                   "kind" : "native",
-                  "operation" : "profile.close"
+                  "operation" : "profile.back"
                 }
               },
               "item" : "ProfileNavigation",
@@ -1292,10 +1285,10 @@
               "id" : "navigation",
               "parameters" : {
                 "brand" : "SCOUT",
-                "closeLabel" : "Close profile",
+                "closeLabel" : "Back",
                 "action" : {
                   "kind" : "native",
-                  "operation" : "profile.close"
+                  "operation" : "profile.back"
                 }
               },
               "item" : "ProfileNavigation",
@@ -1398,10 +1391,10 @@
               "id" : "navigation",
               "parameters" : {
                 "brand" : "SCOUT",
-                "closeLabel" : "Close profile",
+                "closeLabel" : "Back",
                 "action" : {
                   "kind" : "native",
-                  "operation" : "profile.close"
+                  "operation" : "profile.back"
                 }
               },
               "item" : "ProfileNavigation",
