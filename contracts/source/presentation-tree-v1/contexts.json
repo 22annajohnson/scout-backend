@@ -40,6 +40,15 @@
           "stack": "inboxStack"
         }
       ]
+    },
+    {
+      "source": "profile-builder-v1/response.schema.json",
+      "slots": [
+        {
+          "root": "profile_root",
+          "stack": "profile_stack"
+        }
+      ]
     }
   ]
 }

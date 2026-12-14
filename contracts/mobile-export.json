@@ -234,6 +234,24 @@
       "local": "Resources/ContractFixtures/registry-match-inbox-v1.schema.json",
       "kind": "schema",
       "mobileBundle": false
+    },
+    {
+      "source": "contracts/presentation-tree-v1/contexts/profile-builder-v1/response.schema.json",
+      "local": "Resources/profile-builder-v1-response.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/profile-builder-v1/action.schema.json",
+      "local": "Resources/profile-builder-v1-action.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
+    },
+    {
+      "source": "contracts/profile-builder-v1/examples/profile.json",
+      "local": "Resources/profile-builder.json",
+      "kind": "fixture",
+      "mobileBundle": true
     }
   ]
 }

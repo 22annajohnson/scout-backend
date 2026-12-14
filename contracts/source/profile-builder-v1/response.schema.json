@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scoutsports.app/contracts/profile-builder-v1/response.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "result": {
+          "$ref": "#/$defs/profile_state"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "result"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "error": {
+          "$ref": "#/$defs/profile_error"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "error"
+      ]
+    }
+  ],
+  "$defs": {
+    "actionsPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/actionsPresentation"
+    },
+    "availability_day": {
+      "$ref": "../shared/definitions.schema.json#/$defs/availability_day"
+    },
+    "availability_range": {
+      "$ref": "../shared/definitions.schema.json#/$defs/availability_range"
+    },
+    "availability_schedule": {
+      "$ref": "../shared/definitions.schema.json#/$defs/availability_schedule"
+    },
+    "buttonPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/buttonPresentation"
+    },
+    "formPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/formPresentation"
+    },
+    "navigationPresentation__onboarding_v2": {
+      "$ref": "../shared/definitions.schema.json#/$defs/navigationPresentation__onboarding_v2"
+    },
+    "padding": {
+      "$ref": "../shared/definitions.schema.json#/$defs/padding"
+    },
+    "profile_AvailabilityDayRow": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_AvailabilityDayRow"
+    },
+    "profile_AvailabilityRangeBar": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_AvailabilityRangeBar"
+    },
+    "profile_AvailabilityRangeEditor": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_AvailabilityRangeEditor"
+    },
+    "profile_AvailabilityTimeZone": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_AvailabilityTimeZone"
+    },
+    "profile_ProfileActions": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_ProfileActions"
+    },
+    "profile_ProfileChoiceGroup": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_ProfileChoiceGroup"
+    },
+    "profile_ProfileCompletion": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_ProfileCompletion"
+    },
+    "profile_ProfileLocation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_ProfileLocation"
+    },
+    "profile_ProfileNavigation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_ProfileNavigation"
+    },
+    "profile_ProfilePhotoManager": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_ProfilePhotoManager"
+    },
+    "profile_ProfileSectionRow": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_ProfileSectionRow"
+    },
+    "profile_ProfileTextInput": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_ProfileTextInput"
+    },
+    "profile_action": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_action"
+    },
+    "profile_body": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_body"
+    },
+    "profile_button": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_button"
+    },
+    "profile_document": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_document"
+    },
+    "profile_draft": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_draft"
+    },
+    "profile_error": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_error"
+    },
+    "profile_messages": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_messages"
+    },
+    "profile_root": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_root"
+    },
+    "profile_stack": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_stack"
+    },
+    "profile_state": {
+      "$ref": "../shared/definitions.schema.json#/$defs/profile_state"
+    },
+    "screenPresentation": {
+      "$ref": "../shared/definitions.schema.json#/$defs/screenPresentation"
+    },
+    "stackPresentation__onboarding_v1": {
+      "$ref": "../shared/definitions.schema.json#/$defs/stackPresentation__onboarding_v1"
+    }
+  }
+}
