@@ -15,10 +15,19 @@ public final class ProfileDiscovery {
     public ProfileDiscovery(){this(Clock.systemUTC(),false);}
     public ProfileDiscovery(Clock clock){this(clock,false);}
     public ProfileDiscovery(Clock clock,boolean developmentPlayers){this.clock=clock;this.developmentPlayers=developmentPlayers;}
-    public List<Candidate> candidates(Connection c,UUID actor)throws SQLException{return candidates(c,actor,null);}
-    public void authorize(Connection c,UUID actor,UUID candidate)throws SQLException {
+    public List<Candidate> candidates(Connection c,UUID actor)throws SQLException{return candidates(c,actor,null,0);}
+    public Page page(Connection c, UUID actor, int miles) throws SQLException {
+        var point = viewer(c, actor).location();
+        if (point == null) return new Page(List.of(), false, null);
+        int radius = Math.max(1, (int)Math.round(point.radiusKm() / 1.609344));
+        var visible = candidates(c, actor, null, miles);
+        // The offer discloses no card or media IDs. Consent always triggers a fresh transaction.
+        boolean offer = radius < 62 && miles == 0 && visible.isEmpty() && !candidates(c, actor, null, 62).isEmpty();
+        return new Page(visible, offer, radius);
+    }
+    public void authorize(Connection c,UUID actor,UUID candidate,int miles)throws SQLException {
         try(var r=c.createStatement().executeQuery("SELECT app.profile_can_swipe()")){r.next();if(!r.getBoolean(1))throw new SwipeFailure("profile_required");}
-        if(candidates(c,actor,candidate).isEmpty())throw new SwipeFailure("candidate_unavailable");
+        if(candidates(c,actor,candidate,miles).isEmpty())throw new SwipeFailure("candidate_unavailable");
     }
     private ProfileDraft viewer(Connection c,UUID actor)throws SQLException {
         try(var q=c.prepareStatement("SELECT snapshot::text FROM app.player_profile_publication WHERE user_id=? UNION ALL SELECT draft::text FROM app.player_profile_draft WHERE user_id=? LIMIT 1")) {
@@ -32,7 +41,8 @@ public final class ProfileDiscovery {
         }throw new SwipeFailure("onboarding_required");
     }
     private ProfileDraft parse(String value) {try{return ProfileValues.read(json.readTree(value));}catch(Exception invalid){throw new SwipeFailure("storage_unavailable");}}
-    private List<Candidate> candidates(Connection c,UUID actor,UUID candidate)throws SQLException {
+    private List<Candidate> candidates(Connection c,UUID actor,UUID candidate,int miles)throws SQLException {
+        if (miles < 0 || miles > 62) throw new SwipeFailure("invalid_input");
         var viewer=viewer(c,actor);if(viewer.location()==null)return List.of();var point=viewer.location();
         var result=new ArrayList<Candidate>();
         try(var q=c.prepareStatement("""
@@ -49,9 +59,11 @@ public final class ProfileDiscovery {
             )
             SELECT candidate_id,name,age,introduction,development_profile,profile_data::text,distance,
                 EXISTS(SELECT 1 FROM app.swipe_like l WHERE l.sender_user_id=nearby.user_id AND l.recipient_user_id=?)
-            FROM nearby WHERE distance<=? ORDER BY distance,candidate_id LIMIT 10
+            FROM nearby WHERE distance<=? AND distance>? ORDER BY distance,candidate_id LIMIT ?
             """.formatted(developmentPlayers?"true":"false"))) {
-            q.setDouble(1,point.latitude());q.setDouble(2,point.latitude());q.setDouble(3,point.longitude());q.setString(4,viewer.sportId());q.setObject(5,candidate);q.setObject(6,candidate);q.setObject(7,actor);q.setObject(8,actor);q.setInt(9,point.radiusKm());
+            q.setDouble(1,point.latitude());q.setDouble(2,point.latitude());q.setDouble(3,point.longitude());q.setString(4,viewer.sportId());q.setObject(5,candidate);q.setObject(6,candidate);q.setObject(7,actor);q.setObject(8,actor);q.setDouble(9, miles == 0 ? point.radiusKm() : miles * 1.609344);
+            q.setInt(10, miles == 0 ? -1 : point.radiusKm());
+            q.setInt(11, miles == 0 ? 10 : 5);
             try(var r=q.executeQuery()){while(r.next()){
                 UUID id=r.getObject(1,UUID.class);var profile=parse(r.getString(6));
                 if(!profile.complete())continue;

@@ -41,6 +41,23 @@ class ProfileSeedRepositoryTests {
                 assertThat(contract.response(contract.deck(actor,deck,"real-profile-deck"),true)).contains("Based on shared profile preferences").doesNotContain("96%");
                 var liked=deck.stream().filter(Candidate::incomingLike).findFirst().orElseThrow();
                 var choice=new Command(UUID.randomUUID(),liked.id(),Decision.like);var receipt=enabled.submit(actor,choice);assertThat(receipt.matchStatus()).isEqualTo("matched");assertThat(enabled.submit(actor,choice)).isEqualTo(receipt);
+                assertThat(enabled.page(actor,0).offerExpansion()).isFalse();
+                c.createStatement().executeUpdate("UPDATE app.swipe_profile SET profile_data=jsonb_set(profile_data,'{location,latitude}','41.18') WHERE development_profile AND active AND published AND candidate_id IN (SELECT candidate_id FROM app.development_seed_player WHERE scenario='nearby')");
+                var empty = enabled.page(actor,0);
+                assertThat(empty.candidates()).isEmpty();
+                assertThat(empty.offerExpansion()).isTrue();
+                assertThat(enabled.page(actor,20).candidates()).isEmpty();
+                var expanded = enabled.page(actor, 40).candidates();
+                assertThat(expanded).hasSize(5).noneMatch(v -> v.id().equals(liked.id()));
+                var first = expanded.getFirst().id();
+                var pass = new Command(UUID.randomUUID(),first,Decision.pass);
+                assertThatThrownBy(() -> enabled.submit(actor,pass)).hasMessage("candidate_unavailable");
+                assertThatThrownBy(() -> enabled.submit(actor,pass,20)).hasMessage("candidate_unavailable");
+                assertThat(enabled.submit(actor,pass,40).outcome()).isEqualTo("saved");
+                assertThat(enabled.page(actor,40).candidates()).hasSize(5).noneMatch(v -> v.id().equals(first));
+                c.createStatement().executeUpdate("UPDATE app.swipe_profile SET active=false WHERE candidate_id='"+expanded.get(1).id()+"'");
+                assertThatThrownBy(() -> enabled.submit(actor,new Command(UUID.randomUUID(),expanded.get(1).id(),Decision.like),40)).hasMessage("candidate_unavailable");
+                c.createStatement().executeUpdate("UPDATE app.swipe_profile SET active=true,profile_data=snapshot FROM app.player_profile_publication b WHERE swipe_profile.candidate_id=b.candidate_id AND swipe_profile.candidate_id IN (SELECT candidate_id FROM app.development_seed_player WHERE scenario='nearby')");
                 // Seed reruns preserve saved decisions/matches and never overwrite the real user's profile.
                 c.createStatement().execute(sql);assertThat(enabled.candidates(actor)).noneMatch(v->v.id().equals(liked.id()));assertThat(profiles.read(actor).draft().firstName()).isEqualTo("Real test");
                 assertThat(new ProcessBuilder("python3","scripts/profile_seed.py","--development-project","lrcpifrphqymisfdltue","--reset-actor",actor.toString(),"--output",reset.toString()).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor()).isZero();
