@@ -32,6 +32,14 @@ public final class ProfileController {
         catch(IOException|IllegalArgumentException invalid){throw new ProfileFailure("invalid_input");}
         return state(repository.submit(actor,command));
     }
+    @PostMapping(value="/v1/profile/radius",consumes=MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<String> radius(@AuthenticationPrincipal Jwt jwt,HttpServletRequest request) {
+        UUID actor=actor(jwt,request);
+        try {
+            var bytes=request.getInputStream().readNBytes(1025);
+            return state(repository.submit(actor,contract.radius(bytes)));
+        } catch(IOException|IllegalArgumentException invalid) { throw new ProfileFailure("invalid_input"); }
+    }
     @PutMapping(value="/v1/profile/photos",consumes=MediaType.IMAGE_JPEG_VALUE)
     ResponseEntity<String> upload(@AuthenticationPrincipal Jwt jwt,HttpServletRequest request,
             @RequestHeader(value="If-Match",required=false)String revision,@RequestHeader(value="Idempotency-Key",required=false)String key,

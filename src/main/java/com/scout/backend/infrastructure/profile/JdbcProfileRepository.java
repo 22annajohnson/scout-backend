@@ -93,8 +93,19 @@ public final class JdbcProfileRepository implements ProfileRepository {
             State replay=replay(c,actor,key,hash);if(replay!=null)return replay;
             State state=load(c,actor);check(state,command.path("expectedRevision").asLong());
             String op=command.path("operation").asText(),resume=state.nextSection();ObjectNode next=ProfileValues.wire(state.draft());
-            List<String> fields=switch(op){case "saveBasics"->List.of("firstName","age","sportId");case "savePhotosBio"->List.of("photoIds","bio");case "saveGame"->List.of("skill","intensity","intents");case "saveLocation"->List.of("location");case "saveAvailability"->List.of("availability");case "saveResume","publish"->List.of();default->throw new ProfileFailure("invalid_input");};
+            List<String> fields=switch(op){case "saveBasics"->List.of("firstName","age","sportId");case "savePhotosBio"->List.of("photoIds","bio");case "saveGame"->List.of("skill","intensity","intents");case "saveLocation"->List.of("location");case "saveAvailability"->List.of("availability");case "saveRadius","saveResume","publish"->List.of();default->throw new ProfileFailure("invalid_input");};
             fields.forEach(k->next.set(k,command.get(k)));
+            if (op.equals("saveRadius")) {
+                if (!state.canSwipe() || state.draft().location()==null) throw new ProfileFailure("profile_required");
+                int miles=command.path("radiusMiles").asInt();
+                if (miles<1 || miles>62) throw new ProfileFailure("invalid_input");
+                int km=(int)Math.round(miles*1.609344);
+                ((ObjectNode)next.get("location")).put("radiusKm",km);
+                try(var q=c.prepareStatement("SELECT app.save_profile_radius(?)")) {
+                    q.setInt(1,km);
+                    q.execute();
+                }
+            }
             ProfileDraft draft;
             try{draft=ProfileValues.read(next);}catch(RuntimeException invalid){throw new ProfileFailure("invalid_input");}
             if(op.equals("saveResume"))resume=command.path("section").asText();

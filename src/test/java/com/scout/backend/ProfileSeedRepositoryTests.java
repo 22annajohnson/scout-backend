@@ -20,7 +20,7 @@ class ProfileSeedRepositoryTests {
         try(var c=admin.getConnection()) {
             c.createStatement().execute(Files.readString(Path.of("db/migrations/V001__onboarding.sql")));
             try {
-                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql","V006__match_inbox.sql","V007__player_profiles.sql"))c.createStatement().execute(Files.readString(Path.of("db/migrations/"+migration)));
+                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql","V006__match_inbox.sql","V007__player_profiles.sql","V008__profile_radius.sql"))c.createStatement().execute(Files.readString(Path.of("db/migrations/"+migration)));
                 assertThat(new ProcessBuilder("python3","scripts/profile_seed.py","--development-project","lrcpifrphqymisfdltue","--output",seed.toString()).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor()).isZero();
                 String sql=Files.readString(seed);c.createStatement().execute(sql);c.createStatement().execute(sql);
                 try(var r=c.createStatement().executeQuery("SELECT count(*) FROM app.development_seed_player")){r.next();assertThat(r.getInt(1)).isEqualTo(30);}
@@ -49,6 +49,20 @@ class ProfileSeedRepositoryTests {
                 assertThat(enabled.page(actor,20).candidates()).isEmpty();
                 var expanded = enabled.page(actor, 40).candidates();
                 assertThat(expanded).hasSize(5).noneMatch(v -> v.id().equals(liked.id()));
+                var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                var edit = mapper.createObjectNode().put("operation","saveBasics").put("firstName","Private name").put("age",30).put("sportId","pickleball").put("expectedRevision",2).put("idempotencyKey",UUID.randomUUID().toString());
+                profiles.submit(actor,edit);
+                var radius = mapper.createObjectNode().put("operation","saveRadius").put("radiusMiles",40).put("expectedRevision",3).put("idempotencyKey",UUID.randomUUID().toString());
+                var updated = profiles.submit(actor,radius);
+                assertThat(updated.draft().location().radiusKm()).isEqualTo(64);
+                assertThat(updated.draft().firstName()).isEqualTo("Private name");
+                assertThat(profiles.submit(actor,radius)).isEqualTo(updated);
+                assertThat(enabled.page(actor,0).candidates()).isNotEmpty();
+                try(var q=c.prepareStatement("SELECT snapshot->>'firstName',snapshot#>>'{location,radiusKm}' FROM app.player_profile_publication WHERE user_id=?")){
+                    q.setObject(1,actor);
+                    try(var rows=q.executeQuery()){assertThat(rows.next()).isTrue();assertThat(rows.getString(1)).isEqualTo("Real test");assertThat(rows.getString(2)).isEqualTo("64");}
+                }
+                profiles.submit(actor,radius.deepCopy().put("idempotencyKey",UUID.randomUUID().toString()).put("expectedRevision",4).put("radiusMiles",16));
                 var first = expanded.getFirst().id();
                 var pass = new Command(UUID.randomUUID(),first,Decision.pass);
                 assertThatThrownBy(() -> enabled.submit(actor,pass)).hasMessage("candidate_unavailable");
@@ -59,9 +73,9 @@ class ProfileSeedRepositoryTests {
                 assertThatThrownBy(() -> enabled.submit(actor,new Command(UUID.randomUUID(),expanded.get(1).id(),Decision.like),40)).hasMessage("candidate_unavailable");
                 c.createStatement().executeUpdate("UPDATE app.swipe_profile SET active=true,profile_data=snapshot FROM app.player_profile_publication b WHERE swipe_profile.candidate_id=b.candidate_id AND swipe_profile.candidate_id IN (SELECT candidate_id FROM app.development_seed_player WHERE scenario='nearby')");
                 // Seed reruns preserve saved decisions/matches and never overwrite the real user's profile.
-                c.createStatement().execute(sql);assertThat(enabled.candidates(actor)).noneMatch(v->v.id().equals(liked.id()));assertThat(profiles.read(actor).draft().firstName()).isEqualTo("Real test");
+                c.createStatement().execute(sql);assertThat(enabled.candidates(actor)).noneMatch(v->v.id().equals(liked.id()));assertThat(profiles.read(actor).draft().firstName()).isEqualTo("Private name");
                 assertThat(new ProcessBuilder("python3","scripts/profile_seed.py","--development-project","lrcpifrphqymisfdltue","--reset-actor",actor.toString(),"--output",reset.toString()).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor()).isZero();
-                c.createStatement().execute(Files.readString(reset));assertThat(enabled.candidates(actor)).anyMatch(v->v.id().equals(liked.id())&&v.incomingLike());assertThat(profiles.read(actor).draft().firstName()).isEqualTo("Real test");
+                c.createStatement().execute(Files.readString(reset));assertThat(enabled.candidates(actor)).anyMatch(v->v.id().equals(liked.id())&&v.incomingLike());assertThat(profiles.read(actor).draft().firstName()).isEqualTo("Private name");
             }finally{c.createStatement().execute("ROLLBACK;DROP SCHEMA app CASCADE; DROP ROLE scout_app_runtime");Files.deleteIfExists(seed);Files.deleteIfExists(reset);}
         }
     }

@@ -64,7 +64,7 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.POST, "/v1/matches/*/ack").authenticated()
                 .requestMatchers(HttpMethod.PUT, "/v1/onboarding/photo", "/v1/profile/photos").authenticated()
                 .requestMatchers(HttpMethod.GET, "/v1/profile", "/v1/profile/photos/*").authenticated()
-                .requestMatchers(HttpMethod.POST, "/v1/profile/actions").authenticated()
+                .requestMatchers(HttpMethod.POST, "/v1/profile/actions", "/v1/profile/radius").authenticated()
                 .anyRequest().denyAll())
             .oauth2ResourceServer(resource -> resource.jwt(Customizer.withDefaults()))
             .build();
