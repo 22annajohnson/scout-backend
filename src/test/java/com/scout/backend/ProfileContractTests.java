@@ -13,7 +13,7 @@ class ProfileContractTests {
     private JsonNode example()throws Exception {
         var draft=new ProfileDraft("Alex",28,"pickleball",List.of(UUID.fromString("30000000-0000-4000-8000-000000000001")),"",null,null,Set.of(),new ProfileDraft.Location(40.78,-73.97,25),null);
         var composer=new ProfileComposer();
-        return json.valueToTree(Map.of("version",1,"requestId","profile-example","result",Map.of("userId","10000000-0000-4000-8000-000000000001","revision",0,"onboardingCompleted",true,"published",false,"canSwipe",false,"nextSection","photosBio","draft",ProfileValues.wire(draft),"screens",composer.screens(draft,"profile-example"),"messages",composer.messages())));
+        return json.valueToTree(Map.of("version",1,"requestId","profile-example","result",Map.of("userId","10000000-0000-4000-8000-000000000001","revision",0,"onboardingCompleted",true,"published",false,"canSwipe",false,"nextSection","photosBio","draft",ProfileContract.mobileDraft(draft),"screens",composer.screens(draft,"profile-example"),"messages",composer.messages())));
     }
     @Test void oneRepresentativeMultiScreenComposition()throws Exception {
         var tree=example();var contract=new ProfileContract();contract.validate(tree);
@@ -21,6 +21,21 @@ class ProfileContractTests {
         if(Boolean.getBoolean("updateProfileGolden")){Files.createDirectories(file.getParent());Files.writeString(file,json.writerWithDefaultPrettyPrinter().writeValueAsString(tree)+"\n");}
         assertThat(tree).isEqualTo(json.readTree(Files.readString(file)));
         assertThat(json.readTree(contract.response(tree))).isEqualTo(tree);
+    }
+    @Test void radiusUsesMilesAcrossTheMobileBoundary() throws Exception {
+        var contract = new ProfileContract();
+        String body = """
+            {"operation":"saveLocation","expectedRevision":0,"idempotencyKey":"10000000-0000-4000-8000-000000000001",
+             "location":{"latitude":40.78,"longitude":-73.97,"radiusMiles":40}}
+            """;
+        for (int miles=1; miles<=62; miles++) {
+            var saved=contract.command(body.replace(":40}",":"+miles+"}"));
+            var draft=example().at("/result/draft").deepCopy();
+            ((ObjectNode)draft).set("location",saved.get("location"));
+            assertThat(ProfileContract.mobileDraft(ProfileValues.read(draft)).at("/location/radiusMiles").asInt()).isEqualTo(miles);
+        }
+        assertThatThrownBy(()->contract.command(body.replace("radiusMiles","radiusKm"))).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(()->contract.command(body.replace(":40}",":63}"))).isInstanceOf(IllegalArgumentException.class);
     }
     @Test void semanticBoundaryMutationsRejectAfterValidBaseline()throws Exception {
         var contract=new ProfileContract();var baseline=example();contract.validate(baseline);

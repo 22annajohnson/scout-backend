@@ -45,7 +45,7 @@ public final class ProfileComponents {
             String mainLabel,String extraLabel,String emptyLabel) implements Parameters {}
     public record Option(String id,String label,String detail) {}
     public record ChoiceGroup(String binding,String title,String helper,boolean multiple,List<Option> options) implements Parameters {}
-    public record Location(String binding,String title,String helper,String radiusLabel,int minimumKm,int maximumKm,Button useLocation,String unitLabel) implements Parameters {}
+    public record Location(String binding,String title,String helper,String radiusLabel,int minimumMiles,int maximumMiles,Button useLocation,String unitLabel) implements Parameters {}
     public record Binding(String kind,int day){public Binding(int day){this("draftDay",day);}}
     public record DayRow(Binding binding,String label,String emptySummary,String addLabel,String editLabel,Action action) implements Parameters {}
     public record TimeZone(String label,String helper,Action action,String searchLabel,String confirmLabel,String cancelLabel) implements Parameters {}

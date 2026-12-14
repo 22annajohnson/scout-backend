@@ -59,7 +59,7 @@ public final class ProfileController {
     }
     private ResponseEntity<String> state(ProfileRepository.State state) {
         String request=UUID.randomUUID().toString();
-        return json(200,Map.of("version",1,"requestId",request,"result",Map.of("userId",state.userId(),"revision",state.revision(),"onboardingCompleted",state.onboardingCompleted(),"published",state.published(),"canSwipe",state.canSwipe(),"nextSection",state.nextSection(),"draft",ProfileValues.wire(state.draft()),"screens",composer.screens(state.draft(),request),"messages",composer.messages())));
+        return json(200,Map.of("version",1,"requestId",request,"result",Map.of("userId",state.userId(),"revision",state.revision(),"onboardingCompleted",state.onboardingCompleted(),"published",state.published(),"canSwipe",state.canSwipe(),"nextSection",state.nextSection(),"draft",ProfileContract.mobileDraft(state.draft()),"screens",composer.screens(state.draft(),request),"messages",composer.messages())));
     }
     private ResponseEntity<String> json(int status,Object value){return ResponseEntity.status(status).header("Cache-Control","no-store").contentType(MediaType.APPLICATION_JSON).body(contract.response(value));}
     @ExceptionHandler(ProfileFailure.class) ResponseEntity<String> failure(ProfileFailure failure) {
