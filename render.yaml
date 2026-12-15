@@ -6,7 +6,7 @@ services:
     name: scout-backend-dev
     runtime: docker
     repo: https://github.com/22annajohnson/scout-backend
-    branch: codex/damon-render-development
+    branch: develop
     plan: 1c-2g
     numInstances: 1
     dockerfilePath: ./Dockerfile
@@ -14,6 +14,9 @@ services:
     healthCheckPath: /actuator/health/readiness
     autoDeployTrigger: 'off'
     envVars:
+      # Only for this development service connected to Scout Sports V3.
+      - key: SCOUT_DEVELOPMENT_PLAYERS
+        value: "true"
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_PUBLISHABLE_KEY

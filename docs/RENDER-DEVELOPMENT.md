@@ -1,10 +1,10 @@
 # Scout development on Render
 
-Deployment preparation by Damon, based on merged develop `af88455` (2026-12-08). This branch adds packaging only, not onboarding APIs. No Render service, production deploy, runtime role or Supabase migration has been created by this change. Never paste passwords, access tokens or secret keys into chat.
+Development only. Never paste passwords, access tokens or secret keys into chat.
 
 ## 1. Select the actual code and service
 
-In Render choose **New → Web Service**, connect `22annajohnson/scout-backend`, and choose **Docker**. Until this packaging PR is human-merged, deploy development branch **codex/damon-render-development**. After it is merged, switch to develop and explicitly select the reviewed commit. Current develop alone has no Dockerfile. Leave automatic deploys **Off** so branch pushes cannot silently change the shared test server.
+Use the Docker service for `22annajohnson/scout-backend`, branch `develop`, with automatic deploys off. Select the reviewed commit. On the development service connected to Scout Sports V3 only, set `SCOUT_DEVELOPMENT_PLAYERS=true` to include Persona Studio players and enable development likes at first publication. Existing published accounts do not receive retroactive likes. Keep this setting absent in production.
 
 Name: `scout-backend-dev`. Root directory: blank (repository root). Dockerfile: `./Dockerfile`. Docker build context: `.`. Docker command: blank (use the image ENTRYPOINT). No custom build/start/pre-deploy command, disk or Render database. One instance. Start with **1 CPU / 2 GB RAM (`1c-2g`, formerly Standard)** for Spring Boot; consider a smaller paid instance only after measuring startup and memory. Check the dashboard price before creating it. The image runs Java 21 as UID 10001 and reserves JVM heap headroom.
 
