@@ -17,6 +17,33 @@ class SwipeContractTests {
         return new Candidate(UUID.fromString("20000000-0000-4000-8000-000000000001"), "Alex", 28, introduction,
             "Pickleball", development, List.of(new Photo(UUID.fromString("30000000-0000-4000-8000-000000000001"), "Alex’s first profile photo")));
     }
+    @Test void weeklyOfferIsOptInAndOnlyRevealsSharedPeerMinutes() throws Exception {
+        var contract = new SwipeContract();
+        var base = candidate(false,"Test");
+        var zone = java.time.ZoneId.of("America/New_York");
+        var now = java.time.Instant.parse("2026-12-14T12:00:00Z");
+        var mine = new com.scout.backend.domain.availability.WeeklyAvailability(zone,List.of(
+            new com.scout.backend.domain.availability.WeeklyAvailability.Window(2,1110,1200,false)));
+        var peer = new com.scout.backend.domain.availability.WeeklyAvailability(java.time.ZoneId.of("UTC"),List.of(
+            new com.scout.backend.domain.availability.WeeklyAvailability.Window(2,1320,120,true)));
+        var profile = new com.scout.backend.domain.profile.ProfileDraft("Alex",28,"pickleball",List.of(base.photos().getFirst().id()),
+            "Test","confident","challenge",Set.of("pickupGames"),null,peer);
+        var card = new Candidate(base.id(),base.name(),28,"Test","Pickleball",false,base.photos(),false,
+            new ProfileDetails(profile,2,mine.overlap(peer,now),zone,mine.upcoming(now)));
+        for(boolean shared:List.of(false,true)) {
+            assertThat(contract.response(contract.deck(actor,List.of(card),"old"),shared)).doesNotContain("AvailabilityOverlap");
+            var result=mapper.readTree(contract.response(contract.deck(actor,List.of(card),"week",true),shared));
+            var params=result.at("/result/candidates/0/screen/components/0/components/1/components/1/parameters");
+            assertThat(params.path("bestFit").asText()).isEqualTo("Next fit · Tue, 6:30–8 PM");
+            assertThat(params.at("/days/1/player")).isEqualTo(params.at("/days/1/both"));
+            assertThat(params.at("/days/1/both/0/start").asInt()).isEqualTo(771);
+            ((ObjectNode)params.at("/days/1/player/0")).put("start",0);
+            assertThatThrownBy(()->contract.validateResponse(result,shared)).isInstanceOf(IllegalArgumentException.class);
+            ((ObjectNode)params.at("/days/1/both/0")).put("start",0);
+            assertThatThrownBy(()->contract.validateResponse(result,shared)).isInstanceOf(IllegalArgumentException.class);
+            assertThat(contract.response(contract.deck(actor,List.of(base),"missing",true),shared)).contains("Availability unavailable");
+        }
+    }
     @Test void sampleDetailsRequireBothExplicitOptInAndFictionalProfile() throws Exception {
         for (boolean enabled : List.of(false, true)) for (boolean fictional : List.of(false, true)) {
             var contract = new SwipeContract(enabled);

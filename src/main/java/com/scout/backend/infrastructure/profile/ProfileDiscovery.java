@@ -44,6 +44,8 @@ public final class ProfileDiscovery {
     private List<Candidate> candidates(Connection c,UUID actor,UUID candidate,int miles)throws SQLException {
         if (miles < 0 || miles > 62) throw new SwipeFailure("invalid_input");
         var viewer=viewer(c,actor);if(viewer.location()==null)return List.of();var point=viewer.location();
+        var now = clock.instant();
+        var windows = viewer.availability()==null ? List.<com.scout.backend.domain.availability.WeeklyAvailability.Interval>of() : viewer.availability().upcoming(now);
         var result=new ArrayList<Candidate>();
         try(var q=c.prepareStatement("""
             WITH nearby AS (
@@ -68,8 +70,8 @@ public final class ProfileDiscovery {
                 UUID id=r.getObject(1,UUID.class);var profile=parse(r.getString(6));
                 if(!profile.complete())continue;
                 var photos=new ArrayList<Photo>();try(var f=c.prepareStatement("SELECT photo_id,accessibility_label FROM app.swipe_photo WHERE candidate_id=? ORDER BY position")){f.setObject(1,id);try(var p=f.executeQuery()){while(p.next())photos.add(new Photo(p.getObject(1,UUID.class),p.getString(2)));}}
-                var overlap=viewer.availability()==null?List.<com.scout.backend.domain.availability.WeeklyAvailability.Interval>of():viewer.availability().overlap(profile.availability(),clock.instant());
-                result.add(new Candidate(id,r.getString(2),r.getInt(3),r.getString(4),"Pickleball",r.getBoolean(5),photos,r.getBoolean(8),new ProfileDetails(profile,r.getDouble(7),overlap,viewer.availability()==null?null:viewer.availability().zone())));
+                var overlap=viewer.availability()==null?List.<com.scout.backend.domain.availability.WeeklyAvailability.Interval>of():viewer.availability().overlap(profile.availability(),now);
+                result.add(new Candidate(id,r.getString(2),r.getInt(3),r.getString(4),"Pickleball",r.getBoolean(5),photos,r.getBoolean(8),new ProfileDetails(profile,r.getDouble(7),overlap,viewer.availability()==null?null:viewer.availability().zone(),windows)));
             }}
         }return List.copyOf(result);
     }

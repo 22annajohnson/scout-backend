@@ -33,9 +33,12 @@ public final class SwipeContract {
         } catch (IOException | IllegalArgumentException failure) { throw new SwipeFailure("invalid_input"); }
     }
     public Object deck(UUID actor, List<Candidate> candidates, String requestId) {
+        return deck(actor,candidates,requestId,false);
+    }
+    public Object deck(UUID actor, List<Candidate> candidates, String requestId, boolean week) {
         var composer = new SwipeComposer(demoPreview);
         return envelope(requestId, Map.of("userId", actor, "messages", composer.messages(), "candidates", candidates.stream()
-            .map(candidate -> Map.of("candidateId", candidate.id(), "incomingLike", candidate.incomingLike(), "screen", composer.compose(candidate, requestId), "matchPresentation", composer.matchPresentation(candidate, requestId))).toList()));
+            .map(candidate -> Map.of("candidateId", candidate.id(), "incomingLike", candidate.incomingLike(), "screen", composer.compose(candidate, requestId, week), "matchPresentation", composer.matchPresentation(candidate, requestId))).toList()));
     }
     public Object envelope(String requestId, Object result) { return Map.of("version", 1, "requestId", requestId, "result", result); }
     public String response(Object value) { return response(value,false); }
@@ -87,6 +90,7 @@ public final class SwipeContract {
         for (var child : node.path("components")) validatePortraitPhotos(child,photos);
     }
     private void walk(JsonNode node, int depth, Set<String> ids, Map<String,Integer> counts) {
+        if ("AvailabilityOverlap".equals(node.path("item").asText())) AvailabilityOverlap.validate(node.path("parameters"));
         if (depth > 6 || !ids.add(node.path("id").asText()) || ids.size() > 100)
             throw new IllegalArgumentException("Invalid swipe tree");
         String item = node.path("item").asText(); counts.merge(item, 1, Integer::sum);

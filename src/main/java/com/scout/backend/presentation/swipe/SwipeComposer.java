@@ -17,6 +17,9 @@ public final class SwipeComposer {
     public SwipeComposer() { this(false); }
     public SwipeComposer(boolean demoPreview) { this.demoPreview = demoPreview; }
     public Document compose(Candidate candidate, String requestId) {
+        return compose(candidate, requestId, false);
+    }
+    public Document compose(Candidate candidate, String requestId, boolean week) {
         var identity = new Identity("profile.identity", new IdentityParameters(candidate.name(), candidate.age(),
             null, candidate.sportLabel(), candidate.details()==null?null:skill(candidate.details().profile().skill())), null);
         var children = new ArrayList<Node>();
@@ -74,6 +77,7 @@ public final class SwipeComposer {
         }
         if (candidate.developmentProfile()) body.add(new Text("profile.development",
             new TextParameters("Fictional development profile — for testing Scout only.", "caption"), null));
+        if (week) body.set(1, AvailabilityOverlap.compose(candidate.details()));
         children.add(new SwipeComponents.Stack("profile.body", new StackParameters("regular"), List.copyOf(body),
             new Presentation(null,null,null,null,null,new Padding(8,24,24,24),16,null)));
         var card = new Card("profile.card", new CardParameters(candidate.id(), "sessionVerified", candidate.developmentProfile(),
