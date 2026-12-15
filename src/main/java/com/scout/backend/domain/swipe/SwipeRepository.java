@@ -19,7 +19,7 @@ public interface SwipeRepository {
     }
     record ProfileDetails(com.scout.backend.domain.profile.ProfileDraft profile,double distanceMiles,
         List<com.scout.backend.domain.availability.WeeklyAvailability.Interval> overlap,java.time.ZoneId viewerZone,
-        List<com.scout.backend.domain.availability.WeeklyAvailability.Interval> viewerWindows) {}
+        List<com.scout.backend.domain.availability.WeeklyAvailability.Interval> viewerWindows, String headline) {}
     enum Decision { pass, like }
     record Command(UUID idempotencyKey, UUID candidateId, Decision decision) {}
     record Receipt(UUID userId, UUID idempotencyKey, UUID candidateId, Decision decision,
