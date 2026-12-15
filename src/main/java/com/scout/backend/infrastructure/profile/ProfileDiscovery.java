@@ -19,7 +19,7 @@ public final class ProfileDiscovery {
     public Page page(Connection c, UUID actor, int miles) throws SQLException {
         var point = viewer(c, actor).location();
         if (point == null) return new Page(List.of(), false, null);
-        int radius = Math.max(1, (int)Math.round(point.radiusKm() / 1.609344));
+        int radius = point.radiusMiles();
         var visible = candidates(c, actor, null, miles);
         // The offer discloses no card or media IDs. Consent always triggers a fresh transaction.
         boolean offer = radius < 62 && miles == 0 && visible.isEmpty() && !candidates(c, actor, null, 62).isEmpty();
@@ -36,7 +36,7 @@ public final class ProfileDiscovery {
         try(var q=c.prepareStatement("SELECT first_name,age,sport_id,latitude,longitude FROM app.starter_profile WHERE user_id=?")) {
             q.setObject(1,actor);try(var r=q.executeQuery()){if(r.next()){
                 Double lat=(Double)r.getObject(4),lon=(Double)r.getObject(5);
-                return new ProfileDraft(r.getString(1),r.getInt(2),r.getString(3),List.of(),"",null,null,Set.of(),lat==null||lon==null?null:new ProfileDraft.Location(lat,lon,25),null);
+                return new ProfileDraft(r.getString(1),r.getInt(2),r.getString(3),List.of(),"",null,null,Set.of(),lat==null||lon==null?null:new ProfileDraft.Location(lat,lon,16),null);
             }}
         }throw new SwipeFailure("onboarding_required");
     }
@@ -47,7 +47,7 @@ public final class ProfileDiscovery {
         var result=new ArrayList<Candidate>();
         try(var q=c.prepareStatement("""
             WITH nearby AS (
-                SELECT p.*,6371.0088*2*asin(sqrt(least(1.0,greatest(0.0,
+                SELECT p.*,3958.7613*2*asin(sqrt(least(1.0,greatest(0.0,
                     power(sin(radians((p.profile_data#>>'{location,latitude}')::double precision-?)/2),2)
                     +cos(radians(?))*cos(radians((p.profile_data#>>'{location,latitude}')::double precision))
                     *power(sin(radians((p.profile_data#>>'{location,longitude}')::double precision-?)/2),2))))) distance
@@ -61,8 +61,8 @@ public final class ProfileDiscovery {
                 EXISTS(SELECT 1 FROM app.swipe_like l WHERE l.sender_user_id=nearby.user_id AND l.recipient_user_id=?)
             FROM nearby WHERE distance<=? AND distance>? ORDER BY distance,candidate_id LIMIT ?
             """.formatted(developmentPlayers?"true":"false"))) {
-            q.setDouble(1,point.latitude());q.setDouble(2,point.latitude());q.setDouble(3,point.longitude());q.setString(4,viewer.sportId());q.setObject(5,candidate);q.setObject(6,candidate);q.setObject(7,actor);q.setObject(8,actor);q.setDouble(9, miles == 0 ? point.radiusKm() : miles * 1.609344);
-            q.setInt(10, miles == 0 ? -1 : point.radiusKm());
+            q.setDouble(1,point.latitude());q.setDouble(2,point.latitude());q.setDouble(3,point.longitude());q.setString(4,viewer.sportId());q.setObject(5,candidate);q.setObject(6,candidate);q.setObject(7,actor);q.setObject(8,actor);q.setDouble(9, miles == 0 ? point.radiusMiles() : miles);
+            q.setInt(10, miles == 0 ? -1 : point.radiusMiles());
             q.setInt(11, miles == 0 ? 10 : 5);
             try(var r=q.executeQuery()){while(r.next()){
                 UUID id=r.getObject(1,UUID.class);var profile=parse(r.getString(6));

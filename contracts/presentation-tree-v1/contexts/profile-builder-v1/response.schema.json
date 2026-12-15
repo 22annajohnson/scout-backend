@@ -909,19 +909,17 @@
               "minLength": 1,
               "maxLength": 80
             },
-            "minimumKm": {
+            "minimumMiles": {
               "const": 1
             },
-            "maximumKm": {
-              "const": 100
+            "maximumMiles": {
+              "const": 62
             },
             "useLocation": {
               "$ref": "#/$defs/profile_button"
             },
             "unitLabel": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 80
+              "const": "mi"
             }
           },
           "required": [
@@ -929,8 +927,8 @@
             "title",
             "helper",
             "radiusLabel",
-            "minimumKm",
-            "maximumKm",
+            "minimumMiles",
+            "maximumMiles",
             "useLocation",
             "unitLabel"
           ]
@@ -1703,16 +1701,16 @@
                   "minimum": -180,
                   "maximum": 180
                 },
-                "radiusKm": {
+                "radiusMiles": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 100
+                  "maximum": 62
                 }
               },
               "required": [
                 "latitude",
                 "longitude",
-                "radiusKm"
+                "radiusMiles"
               ]
             },
             {

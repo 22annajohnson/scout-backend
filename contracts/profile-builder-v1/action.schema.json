@@ -180,16 +180,16 @@
                   "minimum": -180,
                   "maximum": 180
                 },
-                "radiusKm": {
+                "radiusMiles": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 100
+                  "maximum": 62
                 }
               },
               "required": [
                 "latitude",
                 "longitude",
-                "radiusKm"
+                "radiusMiles"
               ]
             },
             {

@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.*;
 class ProfileDraftTests {
     private ProfileDraft complete() {
         return new ProfileDraft("Alex",28,"pickleball",List.of(UUID.randomUUID()),"Friendly games", "confident",
-            "goodCompany",Set.of("regularPartner"),new Location(40.78,-73.97,25),
+            "goodCompany",Set.of("regularPartner"),new Location(40.78,-73.97,16),
             new WeeklyAvailability(ZoneId.of("America/New_York"),List.of(new WeeklyAvailability.Window(6,540,660,false))));
     }
     @Test void privateIncompleteStateCanSaveButCannotPublish() {
@@ -39,10 +39,10 @@ class ProfileDraftTests {
     @Test void locationIsCoarsenedAndDistanceHandlesBoundaryCases() {
         var ny=new Location(40.78123,-73.97456,25);
         assertThat(ny.latitude()).isEqualTo(40.78);assertThat(ny.longitude()).isEqualTo(-73.97);
-        assertThat(ny.distanceKm(ny)).isZero();
-        assertThat(ny.distanceKm(new Location(40.79,-73.97,25))).isBetween(1.0,1.2);
-        assertThat(ny.distanceKm(new Location(34.05,-118.24,25))).isGreaterThan(3900);
-        assertThat(new Location(0,179.99,25).distanceKm(new Location(0,-179.99,25))).isLessThan(3);
+        assertThat(ny.distanceMiles(ny)).isZero();
+        assertThat(ny.distanceMiles(new Location(40.79,-73.97,16))).isBetween(0.68,0.70);
+        assertThat(ny.distanceMiles(new Location(34.05,-118.24,25))).isGreaterThan(2400);
+        assertThat(new Location(0,179.99,25).distanceMiles(new Location(0,-179.99,25))).isLessThan(3);
         assertThatThrownBy(()->new Location(Double.NaN,0,25)).isInstanceOf(IllegalArgumentException.class);
     }
 }

@@ -37,7 +37,7 @@ public final class JdbcProfileRepository implements ProfileRepository {
         try(var q=c.prepareStatement("SELECT s.first_name,s.age,s.sport_id,s.photo_id,s.latitude,s.longitude FROM app.starter_profile s WHERE s.user_id=?")) {
             q.setObject(1,actor);try(var r=q.executeQuery()){if(r.next()){
                 onboarded=true;UUID photo=r.getObject(4,UUID.class);Double lat=(Double)r.getObject(5),lon=(Double)r.getObject(6);
-                draft=new ProfileDraft(r.getString(1),r.getInt(2),r.getString(3),photo==null?List.of():List.of(photo),"",null,null,Set.of(),lat==null||lon==null?null:new ProfileDraft.Location(lat,lon,25),null);
+                draft=new ProfileDraft(r.getString(1),r.getInt(2),r.getString(3),photo==null?List.of():List.of(photo),"",null,null,Set.of(),lat==null||lon==null?null:new ProfileDraft.Location(lat,lon,16),null);
             }}
         }
         long revision=0;String resume=draft.nextSection();
@@ -99,10 +99,9 @@ public final class JdbcProfileRepository implements ProfileRepository {
                 if (!state.canSwipe() || state.draft().location()==null) throw new ProfileFailure("profile_required");
                 int miles=command.path("radiusMiles").asInt();
                 if (miles<1 || miles>62) throw new ProfileFailure("invalid_input");
-                int km=(int)Math.round(miles*1.609344);
-                ((ObjectNode)next.get("location")).put("radiusKm",km);
+                ((ObjectNode)next.get("location")).put("radiusMiles",miles);
                 try(var q=c.prepareStatement("SELECT app.save_profile_radius(?)")) {
-                    q.setInt(1,km);
+                    q.setInt(1,miles);
                     q.execute();
                 }
             }

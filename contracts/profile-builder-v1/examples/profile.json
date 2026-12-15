@@ -14,7 +14,7 @@
       "location" : {
         "latitude" : 40.78,
         "longitude" : -73.97,
-        "radiusKm" : 25
+        "radiusMiles" : 16
       },
       "availability" : null
     },
@@ -501,8 +501,8 @@
               "title" : "Find players nearby",
               "helper" : "Only an approximate location is saved. Your exact position is never shown.",
               "radiusLabel" : "Search radius",
-              "minimumKm" : 1,
-              "maximumKm" : 100,
+              "minimumMiles" : 1,
+              "maximumMiles" : 62,
               "useLocation" : {
                 "label" : "Use my location",
                 "style" : "secondary",

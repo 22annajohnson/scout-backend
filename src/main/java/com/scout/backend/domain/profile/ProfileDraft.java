@@ -10,20 +10,20 @@ public record ProfileDraft(String firstName, Integer age, String sportId, List<U
     public static final Set<String> SKILLS = Set.of("justStarting", "gettingComfortable", "confident");
     public static final Set<String> INTENSITIES = Set.of("goodCompany", "challenge");
     public static final Set<String> INTENTS = Set.of("regularPartner", "pickupGames", "learnTogether", "tournaments");
-    public record Location(double latitude, double longitude, int radiusKm) {
+    public record Location(double latitude, double longitude, int radiusMiles) {
         public Location {
             if (!Double.isFinite(latitude) || !Double.isFinite(longitude) || latitude < -90 || latitude > 90
-                    || longitude < -180 || longitude > 180 || radiusKm < 1 || radiusKm > 100)
+                    || longitude < -180 || longitude > 180 || radiusMiles < 1 || radiusMiles > 62)
                 throw new IllegalArgumentException("Invalid location");
             latitude = Math.round(latitude * 100d) / 100d;
             longitude = Math.round(longitude * 100d) / 100d;
         }
-        public double distanceKm(Location other) {
+        public double distanceMiles(Location other) {
             double lat = Math.toRadians(other.latitude - latitude);
             double lon = Math.toRadians(other.longitude - longitude);
             double a = Math.pow(Math.sin(lat / 2), 2) + Math.cos(Math.toRadians(latitude))
                 * Math.cos(Math.toRadians(other.latitude)) * Math.pow(Math.sin(lon / 2), 2);
-            return 6371.0088 * 2 * Math.asin(Math.sqrt(Math.min(1, Math.max(0, a))));
+            return 3958.7613 * 2 * Math.asin(Math.sqrt(Math.min(1, Math.max(0, a))));
         }
     }
     public ProfileDraft {

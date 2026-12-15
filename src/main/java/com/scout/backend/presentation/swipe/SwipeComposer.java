@@ -10,8 +10,7 @@ import com.scout.backend.presentation.swipe.SwipeComponents.*;
 import java.util.*;
 
 public final class SwipeComposer {
-    static String distanceLabel(double kilometers) {
-        double miles = kilometers / 1.609344;
+    static String distanceLabel(double miles) {
         return miles < 1 ? "Less than 1 mi away" : Math.round(miles) + " mi away";
     }
     private final boolean demoPreview;
@@ -22,7 +21,7 @@ public final class SwipeComposer {
             null, candidate.sportLabel(), candidate.details()==null?null:skill(candidate.details().profile().skill())), null);
         var children = new ArrayList<Node>();
         children.add(new Gallery("profile.photos", new GalleryParameters(candidate.photos().stream()
-            .map(photo -> new Photo(photo.id(), photo.accessibilityLabel())).toList(), candidate.details()==null?null:distanceLabel(candidate.details().distanceKm())), List.of(identity), null));
+            .map(photo -> new Photo(photo.id(), photo.accessibilityLabel())).toList(), candidate.details()==null?null:distanceLabel(candidate.details().distanceMiles())), List.of(identity), null));
         var body = new ArrayList<Node>();
         body.add(new Vibe("profile.vibe", new VibeParameters("YOUR MATCH VIBE", "A new player to discover",
             "Player feedback is not available yet.", null, null, List.of()), null));
