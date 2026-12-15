@@ -125,7 +125,7 @@ public final class JdbcSwipeRepository implements SwipeRepository {
                     q.setObject(1, actor); q.setObject(2, command.candidateId()); q.setString(3, command.decision().name()); q.executeUpdate();
                 }
             }
-            UUID matchId = command.decision() == Decision.like ? match(c, actor, command.candidateId()) : null;
+            UUID matchId = !saved && command.decision() == Decision.like ? match(c, actor, command.candidateId()) : null;
             String matchStatus = matchId == null ? "none" : "matched";
             try (var q = c.prepareStatement("INSERT INTO app.swipe_submission(user_id,idempotency_key,candidate_id,decision,match_status,match_id) VALUES (?,?,?,?,?,?)")) {
                 q.setObject(1, actor); q.setObject(2, command.idempotencyKey()); q.setObject(3, command.candidateId());

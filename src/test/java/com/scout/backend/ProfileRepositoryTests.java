@@ -23,7 +23,7 @@ class ProfileRepositoryTests {
         try(var c=admin.getConnection()) {
             c.createStatement().execute(Files.readString(Path.of("db/migrations/V001__onboarding.sql")));
             try {
-                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql","V006__match_inbox.sql","V007__player_profiles.sql"))c.createStatement().execute(Files.readString(Path.of("db/migrations/"+migration)));
+                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql","V006__match_inbox.sql","V007__player_profiles.sql","V009__discovery_exclusions.sql"))c.createStatement().execute(Files.readString(Path.of("db/migrations/"+migration)));
                 var restricted=new DelegatingDataSource(admin){@Override public Connection getConnection()throws SQLException{var v=super.getConnection();v.createStatement().execute("SET ROLE scout_app_runtime");return v;}};
                 var repo=new JdbcProfileRepository(restricted);UUID alice=UUID.randomUUID(),bob=UUID.randomUUID();
                 assertThat(repo.read(alice).onboardingCompleted()).isFalse();
