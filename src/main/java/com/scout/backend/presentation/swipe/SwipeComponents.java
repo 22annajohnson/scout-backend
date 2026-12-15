@@ -11,7 +11,7 @@ import java.util.*;
 public final class SwipeComponents {
     private SwipeComponents() {}
     public record Document(int version, String requestId, Template template, List<Node> components) {}
-    public sealed interface Node extends PresentationNode permits Card, Gallery, Identity, Vibe, Text, Stack, MatchScreen, MatchHeader, MatchPortraits, MatchActions, StatGrid, IconRows {
+    public sealed interface Node extends PresentationNode permits AvailabilityOverlap, Card, Gallery, Identity, Vibe, Text, Stack, MatchScreen, MatchHeader, MatchPortraits, MatchActions, StatGrid, IconRows {
         String id();
         @JsonProperty("item") String item();
         @JsonProperty("version") default int version() { return 1; }

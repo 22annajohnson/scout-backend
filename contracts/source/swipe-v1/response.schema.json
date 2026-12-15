@@ -156,6 +156,12 @@
     },
     "swipeIconRows": {
       "$ref": "../shared/definitions.schema.json#/$defs/swipeIconRows"
+    },
+    "swipeSegment": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeSegment"
+    },
+    "swipeAvailability": {
+      "$ref": "../shared/definitions.schema.json#/$defs/swipeAvailability"
     }
   }
 }

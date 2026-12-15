@@ -32,11 +32,12 @@ public final class SwipeController {
     ResponseEntity<String> candidates(@AuthenticationPrincipal Jwt jwt,
             @RequestHeader(value="X-Scout-Capabilities",required=false) String capability,@RequestHeader(value="X-Scout-Components",required=false)String components, jakarta.servlet.http.HttpServletRequest request) {
         var actor = actor(jwt, capability);
+        boolean week = Collections.list(request.getHeaders("X-Scout-Availability")).equals(List.of("week-v1"));
         var page = repository.page(actor, expansion(request));
         var response = ResponseEntity.ok().header("Cache-Control","no-store");
         if (page.radiusMiles() != null) response.header("X-Scout-Radius-Miles", page.radiusMiles().toString());
         if (page.offerExpansion()) response.header("X-Scout-Expansion-Miles", "62");
-        return response.contentType(MediaType.APPLICATION_JSON).body(contract.response(contract.deck(actor, page.candidates(), UUID.randomUUID().toString()),components!=null));
+        return response.contentType(MediaType.APPLICATION_JSON).body(contract.response(contract.deck(actor, page.candidates(), UUID.randomUUID().toString(),week),components!=null));
     }
     @PostMapping(value="/v1/swipe/actions", consumes=MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<String> submit(@AuthenticationPrincipal Jwt jwt,

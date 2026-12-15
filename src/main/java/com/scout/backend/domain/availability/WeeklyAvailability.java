@@ -67,6 +67,10 @@ public record WeeklyAvailability(ZoneId zone, List<Window> windows) {
         return merge(intersections);
     }
 
+    public List<Interval> upcoming(Instant now) {
+        return expand(now, now.atZone(zone).toLocalDate().plusDays(7).atStartOfDay(zone).toInstant());
+    }
+
     private List<Interval> expand(Instant from, Instant until) {
         var result = new ArrayList<Interval>();
         LocalDate first = from.atZone(zone).toLocalDate().minusDays(1);

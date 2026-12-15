@@ -363,6 +363,9 @@
               },
               {
                 "$ref": "#/$defs/swipeGallery"
+              },
+              {
+                "$ref": "#/$defs/swipeAvailability"
               }
             ]
           },
@@ -397,6 +400,9 @@
         },
         {
           "$ref": "#/$defs/swipeIconRows"
+        },
+        {
+          "$ref": "#/$defs/swipeAvailability"
         }
       ]
     },
@@ -1849,6 +1855,174 @@
         "parameters"
       ]
     },
+    "swipeSegment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "swipeAvailability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "const": "AvailabilityOverlap"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "bestFit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "hint": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "viewerLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "playerLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "bothLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "selectedDay": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            },
+            "days": {
+              "type": "array",
+              "minItems": 7,
+              "maxItems": 7,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "day": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 7
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "summary": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "scaleLabels": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240
+                    }
+                  },
+                  "viewer": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 16,
+                    "items": {
+                      "$ref": "#/$defs/swipeSegment"
+                    }
+                  },
+                  "player": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 16,
+                    "items": {
+                      "$ref": "#/$defs/swipeSegment"
+                    }
+                  },
+                  "both": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 16,
+                    "items": {
+                      "$ref": "#/$defs/swipeSegment"
+                    }
+                  }
+                },
+                "required": [
+                  "day",
+                  "label",
+                  "summary",
+                  "scaleLabels",
+                  "viewer",
+                  "player",
+                  "both"
+                ]
+              }
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "bestFit",
+            "hint",
+            "viewerLabel",
+            "playerLabel",
+            "bothLabel",
+            "selectedDay",
+            "days"
+          ]
+        }
+      },
+      "required": [
+        "item",
+        "id",
+        "version",
+        "parameters"
+      ]
+    },
     "registry_introductionPresentation": {
       "type": "object",
       "additionalProperties": false,
@@ -2879,6 +3053,9 @@
               },
               {
                 "$ref": "#/$defs/registry_body_0_AuthStack"
+              },
+              {
+                "$ref": "#/$defs/swipeAvailability"
               }
             ]
           },
@@ -2963,6 +3140,9 @@
               },
               {
                 "$ref": "#/$defs/registry_body_0_AuthStack"
+              },
+              {
+                "$ref": "#/$defs/swipeAvailability"
               }
             ]
           },
