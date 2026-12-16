@@ -20,7 +20,7 @@ class ProfileSeedRepositoryTests {
         try(var c=admin.getConnection()) {
             c.createStatement().execute(Files.readString(Path.of("db/migrations/V001__onboarding.sql")));
             try {
-                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql","V006__match_inbox.sql","V007__player_profiles.sql","V008__profile_radius.sql"))c.createStatement().execute(Files.readString(Path.of("db/migrations/"+migration)));
+                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql","V006__match_inbox.sql","V007__player_profiles.sql","V008__profile_radius.sql","V009__discovery_exclusions.sql"))c.createStatement().execute(Files.readString(Path.of("db/migrations/"+migration)));
                 assertThat(new ProcessBuilder("python3","scripts/profile_seed.py","--development-project","lrcpifrphqymisfdltue","--output",seed.toString()).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor()).isZero();
                 String sql=Files.readString(seed);c.createStatement().execute(sql);c.createStatement().execute(sql);
                 try(var r=c.createStatement().executeQuery("SELECT count(*) FROM app.development_seed_player")){r.next();assertThat(r.getInt(1)).isEqualTo(30);}
@@ -37,6 +37,24 @@ class ProfileSeedRepositoryTests {
                 var disabled=new JdbcSwipeRepository(restricted,SwipePhotoObjects.unavailable(),new ProfileDiscovery());assertThat(disabled.candidates(actor)).isEmpty();
                 var enabled=new JdbcSwipeRepository(restricted,SwipePhotoObjects.unavailable(),new ProfileDiscovery(Clock.systemUTC(),true));
                 var deck=enabled.candidates(actor);assertThat(deck).hasSize(10);assertThat(deck).allMatch(v->v.details()!=null&&v.details().profile().complete()&&v.details().distanceMiles()<=16);
+                assertThat(deck).extracting(Candidate::id).doesNotHaveDuplicates();
+                var stale = deck.stream().filter(v -> !v.incomingLike()).findFirst().orElseThrow();
+                for (String reason : List.of("block","unmatch")) for (boolean reverse : List.of(false,true)) {
+                    String pair = reverse ? "user_id,?" : "?,user_id";
+                    try (var insert = c.prepareStatement("INSERT INTO app.discovery_exclusion SELECT " + pair +
+                            ",? FROM app.swipe_profile WHERE candidate_id=?")) {
+                        insert.setObject(1,actor);
+                        insert.setString(2,reason);
+                        insert.setObject(3,stale.id());
+                        assertThat(insert.executeUpdate()).isOne();
+                    }
+                    assertThat(enabled.candidates(actor)).hasSize(10).noneMatch(v -> v.id().equals(stale.id()));
+                    assertThatThrownBy(() -> enabled.submit(actor,new Command(UUID.randomUUID(),stale.id(),Decision.like)))
+                        .hasMessage("candidate_unavailable");
+                    assertThatThrownBy(() -> enabled.photo(actor,stale.id(),stale.photos().getFirst().id()))
+                        .hasMessage("photo_not_found");
+                    c.createStatement().executeUpdate("DELETE FROM app.discovery_exclusion");
+                }
                 var contract=new com.scout.backend.presentation.swipe.SwipeContract();
                 assertThat(contract.response(contract.deck(actor,deck,"real-profile-deck"),true)).contains("Based on shared profile preferences").doesNotContain("96%");
                 var liked=deck.stream().filter(Candidate::incomingLike).findFirst().orElseThrow();
@@ -71,6 +89,16 @@ class ProfileSeedRepositoryTests {
                 assertThat(enabled.page(actor,40).candidates()).hasSize(5).noneMatch(v -> v.id().equals(first));
                 c.createStatement().executeUpdate("UPDATE app.swipe_profile SET active=false WHERE candidate_id='"+expanded.get(1).id()+"'");
                 assertThatThrownBy(() -> enabled.submit(actor,new Command(UUID.randomUUID(),expanded.get(1).id(),Decision.like),40)).hasMessage("candidate_unavailable");
+                var seen = new HashSet<UUID>();
+                for (var batch = enabled.page(actor,62).candidates(); !batch.isEmpty(); batch = enabled.page(actor,62).candidates()) {
+                    assertThat(batch).hasSizeLessThanOrEqualTo(5);
+                    for (var card : batch) {
+                        assertThat(seen.add(card.id())).isTrue();
+                        enabled.submit(actor,new Command(UUID.randomUUID(),card.id(),Decision.pass),62);
+                    }
+                }
+                assertThat(seen.size()).isGreaterThan(5);
+                assertThat(enabled.page(actor,0).offerExpansion()).isFalse();
                 c.createStatement().executeUpdate("UPDATE app.swipe_profile SET active=true,profile_data=snapshot FROM app.player_profile_publication b WHERE swipe_profile.candidate_id=b.candidate_id AND swipe_profile.candidate_id IN (SELECT candidate_id FROM app.development_seed_player WHERE scenario='nearby')");
                 // Seed reruns preserve saved decisions/matches and never overwrite the real user's profile.
                 c.createStatement().execute(sql);assertThat(enabled.candidates(actor)).noneMatch(v->v.id().equals(liked.id()));assertThat(profiles.read(actor).draft().firstName()).isEqualTo("Private name");

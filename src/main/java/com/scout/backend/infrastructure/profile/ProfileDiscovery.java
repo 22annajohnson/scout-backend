@@ -49,24 +49,28 @@ public final class ProfileDiscovery {
         var result=new ArrayList<Candidate>();
         try(var q=c.prepareStatement("""
             WITH nearby AS (
-                SELECT p.*,3958.7613*2*asin(sqrt(least(1.0,greatest(0.0,
+                SELECT p.candidate_id,p.user_id,p.name,p.age,p.introduction,p.development_profile,p.profile_data,3958.7613*2*asin(sqrt(least(1.0,greatest(0.0,
                     power(sin(radians((p.profile_data#>>'{location,latitude}')::double precision-?)/2),2)
                     +cos(radians(?))*cos(radians((p.profile_data#>>'{location,latitude}')::double precision))
                     *power(sin(radians((p.profile_data#>>'{location,longitude}')::double precision-?)/2),2))))) distance
                 FROM app.swipe_profile p
-                WHERE p.profile_data IS NOT NULL AND p.sport_id=? AND (NOT p.development_profile OR %s)
+                WHERE p.profile_data IS NOT NULL AND p.sport_id='pickleball'
+                AND p.active AND p.published AND p.user_id <> current_setting('scout.actor')::uuid
+                AND NOT EXISTS (SELECT FROM app.swipe_match m
+                    WHERE m.user_low=least(p.user_id,current_setting('scout.actor')::uuid)
+                      AND m.user_high=greatest(p.user_id,current_setting('scout.actor')::uuid)) AND p.sport_id=? AND (NOT p.development_profile OR %s)
                 AND (?::uuid IS NULL OR p.candidate_id=?)
                 AND EXISTS(SELECT 1 FROM app.swipe_photo f WHERE f.candidate_id=p.candidate_id)
                 AND NOT EXISTS(SELECT 1 FROM app.swipe_action a WHERE a.user_id=? AND a.candidate_id=p.candidate_id)
             )
             SELECT candidate_id,name,age,introduction,development_profile,profile_data::text,distance,
                 EXISTS(SELECT 1 FROM app.swipe_like l WHERE l.sender_user_id=nearby.user_id AND l.recipient_user_id=?)
-            FROM nearby WHERE distance<=? AND distance>? ORDER BY distance,candidate_id LIMIT ?
+            FROM nearby WHERE distance<=? AND distance>? ORDER BY distance,candidate_id
             """.formatted(developmentPlayers?"true":"false"))) {
             q.setDouble(1,point.latitude());q.setDouble(2,point.latitude());q.setDouble(3,point.longitude());q.setString(4,viewer.sportId());q.setObject(5,candidate);q.setObject(6,candidate);q.setObject(7,actor);q.setObject(8,actor);q.setDouble(9, miles == 0 ? point.radiusMiles() : miles);
             q.setInt(10, miles == 0 ? -1 : point.radiusMiles());
-            q.setInt(11, miles == 0 ? 10 : 5);
-            try(var r=q.executeQuery()){while(r.next()){
+            int limit = miles == 0 ? 10 : 5;
+            try(var r=q.executeQuery()){while(result.size() < limit && r.next()){
                 UUID id=r.getObject(1,UUID.class);var profile=parse(r.getString(6));
                 if(!profile.complete())continue;
                 var photos=new ArrayList<Photo>();try(var f=c.prepareStatement("SELECT photo_id,accessibility_label FROM app.swipe_photo WHERE candidate_id=? ORDER BY position")){f.setObject(1,id);try(var p=f.executeQuery()){while(p.next())photos.add(new Photo(p.getObject(1,UUID.class),p.getString(2)));}}
