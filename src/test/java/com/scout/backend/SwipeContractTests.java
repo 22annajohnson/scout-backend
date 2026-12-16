@@ -29,7 +29,7 @@ class SwipeContractTests {
         var profile = new com.scout.backend.domain.profile.ProfileDraft("Alex",28,"pickleball",List.of(base.photos().getFirst().id()),
             "Test","confident","challenge",Set.of("pickupGames"),null,peer);
         var card = new Candidate(base.id(),base.name(),28,"Test","Pickleball",false,base.photos(),false,
-            new ProfileDetails(profile,2,mine.overlap(peer,now),zone,mine.upcoming(now)));
+            new ProfileDetails(profile,2,mine.overlap(peer,now),zone,mine.upcoming(now),"Schedules line up"));
         for(boolean shared:List.of(false,true)) {
             assertThat(contract.response(contract.deck(actor,List.of(card),"old"),shared)).doesNotContain("AvailabilityOverlap");
             var result=mapper.readTree(contract.response(contract.deck(actor,List.of(card),"week",true),shared));

@@ -50,7 +50,10 @@ public final class SwipeComposer {
         if(candidate.details()!=null) {
             var detail=candidate.details();var profile=detail.profile();
             String times=detail.viewerZone()==null?"Add your availability to see shared times.":detail.overlap().isEmpty()?"No shared times in the next seven days.":detail.overlap().stream().limit(3).map(interval->java.time.format.DateTimeFormatter.ofPattern("EEE h:mm a",Locale.US).withZone(detail.viewerZone()).format(interval.start())+"–"+java.time.format.DateTimeFormatter.ofPattern("h:mm a",Locale.US).withZone(detail.viewerZone()).format(interval.end())).collect(java.util.stream.Collectors.joining(" · "))+" ("+detail.viewerZone().getId()+")";
-            body.set(0,new Vibe("profile.vibe",new VibeParameters("YOUR MATCH VIBE",profile.intensity().equals("goodCompany")?"Good company on court":"Ready for a challenge","Based on shared profile preferences, not player reviews.",null,null,List.of()),null));
+            body.set(0,new SwipeComponents.Stack("profile.vibe",new StackParameters("compact"),List.of(
+                new Text("vibe.label",new TextParameters("YOUR MATCH VIBE","label"),
+                    new Presentation(Color.MINT,null,null,null,null,null,null,null)),
+                new Text("vibe.title",new TextParameters(detail.headline(),"headline"),primaryText())),null));
             body.set(1,new SwipeComponents.Stack("profile.availability",new StackParameters("regular"),List.of(new Text("availability.label",new TextParameters("AVAILABILITY OVERLAP","label"),null),new Text("availability.title",new TextParameters(detail.overlap().isEmpty()?"Find your next time":"Time to play together","headline"),primaryText()),new Text("availability.detail",new TextParameters(times,"body"),null)),new Presentation(null,null,null,Color.GLASS,Color.BORDER,Padding.all(16),12,null)));
             body.set(5,new IconRows("profile.highlights",new IconRowsParameters(List.of(new IconRow("experience","shield",skill(profile.skill()),"Experience shared by this player."),new IconRow("preference","shield",profile.intensity().equals("goodCompany")?"Good company":"A challenge","Their preferred game intensity."),new IconRow("lookingFor","shield","Looking for",profile.intents().stream().sorted().map(this::intent).collect(java.util.stream.Collectors.joining(" · "))))),null));
         }
