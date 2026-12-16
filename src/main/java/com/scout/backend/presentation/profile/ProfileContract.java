@@ -9,7 +9,7 @@ import java.util.*;
 
 public final class ProfileContract {
     private final ObjectMapper json=new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
-    private final PresentationRegistry registry=new PresentationRegistry();
+    private final PresentationRegistry registry=PresentationRegistry.shared();
     private final JsonSchema action;
     public ProfileContract()throws IOException {
         try(var input=getClass().getResourceAsStream("/contracts/profile-builder-v1/action.schema.json")) {

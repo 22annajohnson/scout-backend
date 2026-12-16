@@ -11,13 +11,23 @@ public final class PresentationRegistry {
     private static final Map<String,String> FILES=Map.of(
         "auth-recovery-v1","screen", "onboarding-v2","response", "swipe-v1","response", "match-inbox-v1","response", "profile-builder-v1","response");
     private final Map<String,JsonSchema> schemas;
-    public PresentationRegistry() throws IOException {
+    private static PresentationRegistry instance;
+
+    /** Called at contract construction. Publish only after every validator is initialized. */
+    public static synchronized PresentationRegistry shared() throws IOException {
+        if (instance == null) instance = new PresentationRegistry();
+        return instance;
+    }
+
+    private PresentationRegistry() throws IOException {
         var loaded=new HashMap<String,JsonSchema>();
         for(var entry:FILES.entrySet()) {
             String path="/contracts/presentation-tree-v1/contexts/"+entry.getKey()+"/"+entry.getValue()+".schema.json";
             try(var input=getClass().getResourceAsStream(path)) {
                 if(input==null)throw new IOException("Missing generated presentation context");
-                loaded.put(entry.getKey(),JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input));
+                var schema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
+                schema.initializeValidators();
+                loaded.put(entry.getKey(), schema);
             }
         }
         schemas=Map.copyOf(loaded);

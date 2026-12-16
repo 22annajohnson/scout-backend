@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 public final class ScreenContract {
     private final ObjectMapper mapper = new ObjectMapper();
     private final JsonSchema schema;
-    private final com.scout.backend.presentation.registry.PresentationRegistry registry=new com.scout.backend.presentation.registry.PresentationRegistry();
+    private final com.scout.backend.presentation.registry.PresentationRegistry registry=com.scout.backend.presentation.registry.PresentationRegistry.shared();
     private final JsonSchema compositionSchema;
     private final JsonSchema presentationSchema;
     private final JsonSchema authFlowSchema;
