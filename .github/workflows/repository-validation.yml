@@ -109,7 +109,10 @@ jobs:
 
       - name: Build and smoke-test development image
         run: |
-          docker build -t scout-backend:ci .
+          # Use the mirrored Temurin 21 Jammy pair for CI without Docker Hub credentials.
+          docker build -t scout-backend:ci \
+            --build-arg BUILD_IMAGE=mirror.gcr.io/library/eclipse-temurin:21-jdk-jammy@sha256:22f88be5b263ffcbe2e2d70eeea13478a6010736146194f0bfb7f68d91d5bbf1 \
+            --build-arg RUNTIME_IMAGE=mirror.gcr.io/library/eclipse-temurin:21-jre-jammy@sha256:c49679030e6d840bd2ec87f6f0fe4bef44f788db4b80128c2b09f71563aa1a7f .
           python3 scripts/smoke-container.py scout-backend:ci
 
   required:
