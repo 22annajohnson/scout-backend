@@ -23,7 +23,7 @@ class ProfileRepositoryTests {
         try(var c=admin.getConnection()) {
             c.createStatement().execute(Files.readString(Path.of("db/migrations/V001__onboarding.sql")));
             try {
-                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql","V006__match_inbox.sql","V007__player_profiles.sql","V009__discovery_exclusions.sql"))c.createStatement().execute(Files.readString(Path.of("db/migrations/"+migration)));
+                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql","V006__match_inbox.sql","V007__player_profiles.sql","V008__profile_radius.sql","V009__discovery_exclusions.sql","V010__published_week.sql"))c.createStatement().execute(Files.readString(Path.of("db/migrations/"+migration)));
                 var restricted=new DelegatingDataSource(admin){@Override public Connection getConnection()throws SQLException{var v=super.getConnection();v.createStatement().execute("SET ROLE scout_app_runtime");return v;}};
                 var repo=new JdbcProfileRepository(restricted);UUID alice=UUID.randomUUID(),bob=UUID.randomUUID();
                 assertThat(repo.read(alice).onboardingCompleted()).isFalse();
@@ -70,6 +70,16 @@ class ProfileRepositoryTests {
                 var discovery=new com.scout.backend.infrastructure.profile.ProfileDiscovery(java.time.Clock.fixed(java.time.Instant.parse("2026-12-12T12:00:00Z"),java.time.ZoneOffset.UTC));
                 var swipe=new com.scout.backend.infrastructure.swipe.JdbcSwipeRepository(restricted,com.scout.backend.infrastructure.swipe.SwipePhotoObjects.unavailable(),discovery);
                 var candidates=swipe.candidates(alice);assertThat(candidates).hasSize(1);assertThat(candidates.getFirst().name()).isEqualTo("Sample");assertThat(candidates.getFirst().details().distanceMiles()).isBetween(0.68,0.70);
+                assertThat(candidates.getFirst().details().weekVisible()).isFalse();
+                var disclosed = command(1,"publish","{}");
+                repo.submit(bob,disclosed,true);
+                assertThatThrownBy(() -> repo.submit(bob,disclosed)).hasMessage("idempotency_conflict");
+                assertThat(swipe.candidates(alice).getFirst().details().weekVisible()).isTrue();
+                repo.submit(bob,command(2,"saveRadius","{\"radiusMiles\":20}"));
+                repo.submit(bob,command(3,"saveResume","{\"section\":\"overview\"}"));
+                assertThat(swipe.candidates(alice).getFirst().details().weekVisible()).isTrue();
+                repo.submit(bob,command(4,"publish","{}"));
+                assertThat(swipe.candidates(alice).getFirst().details().weekVisible()).isFalse();
                 UUID peer=candidates.getFirst().id();var choice=new com.scout.backend.domain.swipe.SwipeRepository.Command(UUID.randomUUID(),peer,com.scout.backend.domain.swipe.SwipeRepository.Decision.like);
                 var receipt=swipe.submit(alice,choice);assertThat(swipe.submit(alice,choice)).isEqualTo(receipt);assertThat(swipe.candidates(alice)).isEmpty();
                 UUID aliceCandidate;try(var q=c.prepareStatement("SELECT candidate_id FROM app.player_profile_publication WHERE user_id=?")){q.setObject(1,alice);try(var r=q.executeQuery()){r.next();aliceCandidate=r.getObject(1,UUID.class);}}

@@ -29,8 +29,32 @@ class SwipeContractTests {
         var profile = new com.scout.backend.domain.profile.ProfileDraft("Alex",28,"pickleball",List.of(base.photos().getFirst().id()),
             "Test","confident","challenge",Set.of("pickupGames"),null,peer);
         var card = new Candidate(base.id(),base.name(),28,"Test","Pickleball",false,base.photos(),false,
-            new ProfileDetails(profile,2,mine.overlap(peer,now),zone,mine.upcoming(now)));
+            new ProfileDetails(profile,2,mine.overlap(peer,now),zone,mine.upcoming(now),now,true));
+        var mode = AvailabilityOverlap.Mode.from(List.of("week-v2"));
+        assertThat(mode).isEqualTo(AvailabilityOverlap.Mode.PUBLISHED);
+        assertThat(AvailabilityOverlap.Mode.from(List.of("week-v2","week-v1"))).isEqualTo(AvailabilityOverlap.Mode.NONE);
+        var separate = new Candidate(base.id(),base.name(),28,"Test","Pickleball",false,base.photos(),false,
+            new ProfileDetails(profile,2,List.of(),zone,List.of(),now,true));
+        var path = "/result/candidates/0/screen/components/0/components/1/components/1/parameters";
         for(boolean shared:List.of(false,true)) {
+            var legacy = new Candidate(base.id(),base.name(),28,"Test","Pickleball",false,base.photos(),false,
+                new ProfileDetails(profile,2,mine.overlap(peer,now),zone,mine.upcoming(now),now,false));
+            var limited = mapper.readTree(contract.response(contract.deck(actor,List.of(legacy),"old-publish",mode),shared,mode)).at(path);
+            assertThat(limited.at("/days/1/player")).isEqualTo(limited.at("/days/1/both"));
+            assertThat(limited.toString()).doesNotContain("5–9 PM");
+            var full = mapper.readTree(contract.response(contract.deck(actor,List.of(card),"full",mode),shared,mode));
+            var hours = full.at(path);
+            assertThat(hours.at("/days/1/summary").asText()).isEqualTo("Tue · 5–9 PM");
+            assertThat(hours.at("/days/1/both/0/start").asInt()).isEqualTo(771);
+            assertThatThrownBy(() -> contract.validateResponse(full,shared)).isInstanceOf(IllegalArgumentException.class);
+            ((ObjectNode)hours.at("/days/1/player/0")).put("start",800);
+            assertThatThrownBy(() -> contract.validateResponse(full,shared,mode)).hasMessage("Shared time outside published hours");
+            var alone = mapper.readTree(contract.response(contract.deck(actor,List.of(separate),"apart",mode),shared,mode)).at(path);
+            assertThat(alone.path("selectedDay").asInt()).isEqualTo(2);
+            assertThat(alone.at("/days/1/summary").asText()).isEqualTo("Tue · 5–9 PM");
+            assertThat(alone.at("/days/1/both").size()).isZero();
+            assertThat(alone.path("bestFit").asText()).startsWith("No shared time");
+            assertThat(contract.response(contract.deck(actor,List.of(base),"missing",mode),shared,mode)).contains("No published hours");
             assertThat(contract.response(contract.deck(actor,List.of(card),"old"),shared)).doesNotContain("AvailabilityOverlap");
             var result=mapper.readTree(contract.response(contract.deck(actor,List.of(card),"week",true),shared));
             var params=result.at("/result/candidates/0/screen/components/0/components/1/components/1/parameters");

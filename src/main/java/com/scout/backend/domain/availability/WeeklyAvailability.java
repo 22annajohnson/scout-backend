@@ -68,7 +68,11 @@ public record WeeklyAvailability(ZoneId zone, List<Window> windows) {
     }
 
     public List<Interval> upcoming(Instant now) {
-        return expand(now, now.atZone(zone).toLocalDate().plusDays(7).atStartOfDay(zone).toInstant());
+        return upcoming(now, zone);
+    }
+
+    public List<Interval> upcoming(Instant now, ZoneId displayZone) {
+        return expand(now, now.atZone(displayZone).toLocalDate().plusDays(7).atStartOfDay(displayZone).toInstant());
     }
 
     private List<Interval> expand(Instant from, Instant until) {

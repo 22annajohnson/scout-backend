@@ -123,6 +123,14 @@
             "item" : "ProfileSectionRow",
             "version" : 1
           }, {
+            "id" : "availability.disclosure",
+            "parameters" : {
+              "text" : "Players who see your card can see all your published play times for the next seven days, even when your schedules don’t overlap.",
+              "role" : "body"
+            },
+            "item" : "Text",
+            "version" : 1
+          }, {
             "id" : "publish",
             "parameters" : {
               "buttons" : [ {
@@ -565,6 +573,14 @@
             "parameters" : {
               "text" : "When do you like to play?",
               "role" : "headline"
+            },
+            "item" : "Text",
+            "version" : 1
+          }, {
+            "id" : "availability.disclosure",
+            "parameters" : {
+              "text" : "Players who see your card can see all your published play times for the next seven days, even when your schedules don’t overlap.",
+              "role" : "body"
             },
             "item" : "Text",
             "version" : 1
