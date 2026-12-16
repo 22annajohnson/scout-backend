@@ -56,11 +56,20 @@ public final class ScreenContract {
     public void validateAuthMessages(JsonNode screen) { validateAuthFlow(screen, authMessagesSchema); }
     public void validateRecovery(JsonNode screen) { validateRecovery(screen,false); }
     public void validateRecovery(JsonNode screen,boolean shared) {
-        if(shared)registry.validate("auth-recovery-v1",screen);
-        validateAuthFlow(screen,shared?registry.schema("auth-recovery-v1"):recoverySchema);
+        if (!shared) {
+            validateAuthFlow(screen, recoverySchema);
+            return;
+        }
+        validateBounds(screen);
+        registry.validate("auth-recovery-v1", screen);
+        validateCompositionRules(screen);
+        validateAuthRules(screen, true);
     }
     private void validateAuthFlow(JsonNode screen, JsonSchema selectedSchema) {
         validateComposition(screen, selectedSchema);
+        validateAuthRules(screen, selectedSchema == recoverySchema);
+    }
+    private void validateAuthRules(JsonNode screen, boolean recovery) {
         JsonNode root = screen.path("components").get(0);
         String gate = root.path("parameters").path("requiredNativeState").asText();
         JsonNode form = find(root, "AuthForm");
@@ -74,7 +83,6 @@ public final class ScreenContract {
             throw new IllegalArgumentException("Invalid sign-in action");
         if (hasOperation(root, "auth.resendConfirmation") && (!gate.equals("confirmationPending") || form != null))
             throw new IllegalArgumentException("Invalid confirmation action");
-        boolean recovery = (selectedSchema == recoverySchema || selectedSchema == registry.schema("auth-recovery-v1"));
         if (form != null && !(recovery && mode.equals("updatePassword") ? gate.equals("passwordRecovery") : gate.equals("public")))
             throw new IllegalArgumentException("Invalid credential form state");
         if (recovery && hasOperation(root, "auth.updatePassword") && (!mode.equals("updatePassword") || !gate.equals("passwordRecovery")))
@@ -97,6 +105,9 @@ public final class ScreenContract {
         validateBounds(screen);
         if (!selectedSchema.validate(screen).isEmpty())
             throw new IllegalArgumentException("Invalid screen contract");
+        validateCompositionRules(screen);
+    }
+    private void validateCompositionRules(JsonNode screen) {
         JsonNode root = screen.path("components").get(0);
         validateProgress(root);
         if (count(root, "AuthForm") > 1 || count(root, "AuthNavigation") > 1)
