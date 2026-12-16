@@ -1,6 +1,7 @@
 package com.scout.backend.presentation.swipe;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.scout.backend.domain.availability.WeeklyAvailability;
 import com.scout.backend.domain.availability.WeeklyAvailability.Interval;
 import com.scout.backend.domain.swipe.SwipeRepository.ProfileDetails;
 import java.time.*;
@@ -38,8 +39,12 @@ public record AvailabilityOverlap(String id, Parameters parameters) implements S
     static AvailabilityOverlap compose(ProfileDetails details, Mode mode) {
         boolean published = mode == Mode.PUBLISHED && (details == null || details.weekVisible());
         ZoneId zone = details != null && details.viewerZone() != null ? details.viewerZone() : ZoneId.of("UTC");
-        var player = published && details != null && details.profile().availability() != null
-            ? details.profile().availability().upcoming(details.asOf(),zone) : List.<Interval>of();
+        // Chart days start at viewer midnight. Only the next-fit suggestion clips at now.
+        var player = details != null && details.profile().availability() != null
+            ? details.profile().availability().calendarWeek(details.asOf(), zone)
+            : List.<Interval>of();
+        var chartOverlap = details == null ? List.<Interval>of()
+            : WeeklyAvailability.intersections(details.viewerWindows(), player);
         boolean available = details != null && details.viewerZone() != null;
         var days = new ArrayList<Day>();
         int selected = 1;
@@ -47,6 +52,9 @@ public record AvailabilityOverlap(String id, Parameters parameters) implements S
         if (available && !details.overlap().isEmpty()) {
             var first = details.overlap().getFirst().start().atZone(details.viewerZone());
             selected = first.getDayOfWeek().getValue();
+            var next = segments(List.of(details.overlap().getFirst()), zone, first.getDayOfWeek());
+            if (!next.isEmpty()) best = "Next fit · " + first.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.US)
+                + ", " + next.getFirst().label();
         }
         if (published && (details == null || details.overlap().isEmpty())) {
             best = player.isEmpty() ? "No published hours this week" :
@@ -55,10 +63,8 @@ public record AvailabilityOverlap(String id, Parameters parameters) implements S
         }
         for (var weekday : DayOfWeek.values()) {
             var viewer = available ? segments(details.viewerWindows(),details.viewerZone(),weekday) : List.<Window>of();
-            var shared = available ? segments(details.overlap(),details.viewerZone(),weekday) : List.<Window>of();
+            var shared = available ? segments(chartOverlap,zone,weekday) : List.<Window>of();
             String label = weekday.getDisplayName(TextStyle.SHORT,Locale.US);
-            if (selected == weekday.getValue() && !shared.isEmpty())
-                best = "Next fit · " + label + ", " + shared.getFirst().label();
             String summary = !available ? "Availability unavailable" : shared.isEmpty() ? "No shared time" :
                 label + " · " + shared.stream().limit(3).map(Window::label)
                     .collect(java.util.stream.Collectors.joining(" · "));
@@ -76,6 +82,10 @@ public record AvailabilityOverlap(String id, Parameters parameters) implements S
                 List.of("12 AM","12 PM","12 AM"),viewer.stream().map(Window::scaled).toList(),displayed.stream().map(Window::scaled).toList(),both));
         }
         int count = days.stream().mapToInt(d -> d.both().size()).sum();
+        if (count > 0 && details.overlap().isEmpty()) {
+            best = "No upcoming shared time this week";
+            selected = chartOverlap.getFirst().start().atZone(zone).getDayOfWeek().getValue();
+        }
         return new AvailabilityOverlap("profile.availability", new Parameters("AVAILABILITY OVERLAP",
             published && player.isEmpty() ? "No published hours" : available ? count + (count == 1 ? " shared window" : " shared windows") : "Availability unavailable",best,
             published || available ? "Swipe through days · " + zone.getId() : "Set your weekly hours in Profile.",

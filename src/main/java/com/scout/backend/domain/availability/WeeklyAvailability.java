@@ -56,7 +56,10 @@ public record WeeklyAvailability(ZoneId zone, List<Window> windows) {
         Objects.requireNonNull(peer); Objects.requireNonNull(now);
         LocalDate first = now.atZone(zone).toLocalDate();
         Instant until = first.plusDays(7).atStartOfDay(zone).toInstant();
-        var mine = expand(now, until); var theirs = peer.expand(now, until);
+        return intersections(expand(now, until), peer.expand(now, until));
+    }
+
+    public static List<Interval> intersections(List<Interval> mine, List<Interval> theirs) {
         var intersections = new ArrayList<Interval>();
         for (var left : mine) for (var right : theirs) {
             Instant start = left.start.isAfter(right.start) ? left.start : right.start;
@@ -65,6 +68,11 @@ public record WeeklyAvailability(ZoneId zone, List<Window> windows) {
                 intersections.add(new Interval(start, end));
         }
         return merge(intersections);
+    }
+
+    public List<Interval> calendarWeek(Instant now, ZoneId displayZone) {
+        var midnight = now.atZone(displayZone).toLocalDate().atStartOfDay(displayZone).toInstant();
+        return upcoming(midnight, displayZone);
     }
 
     public List<Interval> upcoming(Instant now) {

@@ -6,6 +6,8 @@ import com.scout.backend.domain.swipe.*;
 import com.scout.backend.domain.swipe.SwipeRepository.*;
 import com.scout.backend.presentation.swipe.*;
 import java.util.*;
+import com.scout.backend.domain.availability.WeeklyAvailability;
+import com.scout.backend.domain.availability.WeeklyAvailability.Window;
 import java.nio.file.*;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.*;
@@ -17,6 +19,38 @@ class SwipeContractTests {
         return new Candidate(UUID.fromString("20000000-0000-4000-8000-000000000001"), "Alex", 28, introduction,
             "Pickleball", development, List.of(new Photo(UUID.fromString("30000000-0000-4000-8000-000000000001"), "Alex’s first profile photo")));
     }
+    @Test void wednesdayAfternoonShowsMorningHoursButSuggestsOnlyRemainingTime() throws Exception {
+        var zone = java.time.ZoneId.of("America/New_York");
+        var peer = new WeeklyAvailability(java.time.ZoneId.of("UTC"), List.of(
+            new Window(3,780,960,false), new Window(3,1320,1380,false)));
+        var mine = new WeeklyAvailability(zone,List.of(
+            new Window(3,540,600,false), new Window(3,1020,1080,false)));
+        var base = candidate(false,"Test");
+        var profile = new com.scout.backend.domain.profile.ProfileDraft("Alex",28,"pickleball",
+            List.of(base.photos().getFirst().id()),"Test","confident","challenge",Set.of("pickupGames"),null,peer);
+        var contract = new SwipeContract();
+        for (int hour : List.of(15,19)) {
+            var now = java.time.ZonedDateTime.of(2026,12,16,hour,0,0,0,zone).toInstant();
+            var upcoming = mine.overlap(peer,now);
+            assertThat(upcoming).hasSize(hour == 15 ? 1 : 0);
+            for (boolean visible : List.of(false,true)) {
+                var card = new Candidate(base.id(),base.name(),28,"Test","Pickleball",false,base.photos(),false,
+                    new ProfileDetails(profile,2,upcoming,zone,mine.calendarWeek(now,zone),now,visible));
+                var mode = AvailabilityOverlap.Mode.PUBLISHED;
+                var tree = mapper.readTree(contract.response(contract.deck(actor,List.of(card),"wed",mode),true,mode));
+                var params = tree.at("/result/candidates/0/screen/components/0/components/1/components/1/parameters");
+                var wed = params.at("/days/2");
+                assertThat(wed.path("viewer").size()).isEqualTo(2);
+                assertThat(wed.path("both").size()).isEqualTo(2);
+                assertThat(wed.at("/both/0/start").asInt()).isEqualTo(375);
+                assertThat(wed.at("/player/0/start").asInt()).isEqualTo(visible ? 333 : 375);
+                assertThat(params.path("selectedDay").asInt()).isEqualTo(3);
+                assertThat(params.path("bestFit").asText()).isEqualTo(
+                    hour == 15 ? "Next fit · Wed, 5–6 PM" : "No upcoming shared time this week");
+            }
+        }
+    }
+
     @Test void weeklyOfferIsOptInAndOnlyRevealsSharedPeerMinutes() throws Exception {
         var contract = new SwipeContract();
         var base = candidate(false,"Test");
