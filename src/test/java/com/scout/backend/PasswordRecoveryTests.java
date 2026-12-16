@@ -21,6 +21,7 @@ class PasswordRecoveryTests {
     @ParameterizedTest @EnumSource(PasswordRecoveryComposer.ScreenName.class)
     void allRecoveryStatesAreTypedAndIndependentlyGated(PasswordRecoveryComposer.ScreenName name) {
         var tree = screen(name); contract.validateRecovery(tree);
+        contract.validateRecovery(tree, true);
         var expected = switch(name) {
             case FORGOT_PASSWORD -> "public";
             case RESET_REQUESTED -> "resetRequested";
@@ -46,10 +47,21 @@ class PasswordRecoveryTests {
         ((ObjectNode)tree.at("/components/0/parameters")).put("requiredNativeState",state);
         assertThatThrownBy(() -> contract.validateRecovery(tree)).hasMessage("Invalid credential form state");
     }
+    @Test void sharedRecoveryRetainsShapeSizeAndCredentialChecks() {
+        var tree = screen(PasswordRecoveryComposer.ScreenName.NEW_PASSWORD);
+        tree.put("unexpected", true);
+        assertThatThrownBy(() -> contract.validateRecovery(tree, true)).hasMessage("Invalid shared presentation");
+        tree.remove("unexpected");
+        ((ObjectNode)tree.at("/components/0/parameters")).put("requiredNativeState", "public");
+        assertThatThrownBy(() -> contract.validateRecovery(tree, true)).hasMessage("Invalid credential form state");
+        tree.put("requestId", "x".repeat(65536));
+        assertThatThrownBy(() -> contract.validateRecovery(tree, true)).hasMessage("Invalid screen contract");
+    }
     @Test void nativeOperationsMustMatchFormAndGate() {
         var request=screen(PasswordRecoveryComposer.ScreenName.FORGOT_PASSWORD);contract.validateRecovery(request);
         ((ObjectNode)request.at("/components/0/components/3/parameters/primary/action")).put("operation","auth.updatePassword");
         assertThatThrownBy(() -> contract.validateRecovery(request)).hasMessage("Invalid password update action");
+        assertThatThrownBy(() -> contract.validateRecovery(request, true)).hasMessage("Invalid password update action");
         var resend=screen(PasswordRecoveryComposer.ScreenName.RESET_REQUESTED);contract.validateRecovery(resend);
         ((ObjectNode)resend.at("/components/0/parameters")).put("requiredNativeState","public");
         assertThatThrownBy(() -> contract.validateRecovery(resend)).hasMessage("Invalid password reset action");
