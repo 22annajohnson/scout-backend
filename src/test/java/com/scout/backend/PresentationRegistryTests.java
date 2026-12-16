@@ -10,8 +10,41 @@ import static org.assertj.core.api.Assertions.*;
 
 class PresentationRegistryTests {
     private final ObjectMapper mapper=new ObjectMapper();
+    @Test void concurrentContractsRetainOneSetOfSchemasAndIsolateValidationResults() throws Exception {
+        var cases = Map.of(
+            "auth-recovery-v1", "fixtures/new-password.json",
+            "onboarding-v2", "fixtures/basics.json",
+            "swipe-v1", "examples/deck.json",
+            "match-inbox-v1", "examples/inbox.json",
+            "profile-builder-v1", "examples/profile.json");
+        var start = new java.util.concurrent.CountDownLatch(1);
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(5)) {
+            var jobs = new ArrayList<java.util.concurrent.Future<PresentationRegistry>>();
+            for (int i = 0; i < 5; i++) jobs.add(pool.submit(() -> {
+                start.await();
+                var registry = PresentationRegistry.shared();
+                for (var entry : cases.entrySet()) {
+                    var valid = mapper.readTree(Path.of("contracts", entry.getKey(), entry.getValue()).toFile());
+                    var invalid = ((ObjectNode) valid.deepCopy()).put("untrustedExtra", true);
+                    registry.validate(entry.getKey(), valid);
+                    assertThatThrownBy(() -> registry.validate(entry.getKey(), invalid))
+                        .isInstanceOf(IllegalArgumentException.class);
+                    registry.validate(entry.getKey(), valid);
+                }
+                return registry;
+            }));
+            start.countDown();
+            var first = jobs.getFirst().get();
+            for (var job : jobs) {
+                var registry = job.get();
+                assertThat(registry).isSameAs(first);
+                for (var name : cases.keySet()) assertThat(registry.schema(name)).isSameAs(first.schema(name));
+            }
+        }
+    }
+
     @Test void samePortableNodesWorkInAllActiveBodiesWithoutChangingProtectedSlots()throws Exception {
-        var registry=new PresentationRegistry();
+        var registry=PresentationRegistry.shared();
         var cases=Map.of(
             "auth-recovery-v1",List.of("contracts/auth-recovery-v1/fixtures/new-password.json","/components/0"),
             "onboarding-v2",List.of("contracts/onboarding-v2/fixtures/basics.json","/result/screen/components/0"),

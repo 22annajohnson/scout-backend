@@ -9,7 +9,7 @@ import com.scout.backend.presentation.composition.*;
 public final class OnboardingContract {
     private final ObjectMapper mapper=new ObjectMapper().enable(com.fasterxml.jackson.core.JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
     private final JsonSchema response,responseV2,action;
-    private final com.scout.backend.presentation.registry.PresentationRegistry registry=new com.scout.backend.presentation.registry.PresentationRegistry();
+    private final com.scout.backend.presentation.registry.PresentationRegistry registry=com.scout.backend.presentation.registry.PresentationRegistry.shared();
     public OnboardingContract() throws IOException {
         response=load("onboarding-v1","response");responseV2=load("onboarding-v2","response");action=load("onboarding-v1","action");
     }

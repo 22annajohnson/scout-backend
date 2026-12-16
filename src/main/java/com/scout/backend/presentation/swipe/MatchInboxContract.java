@@ -11,7 +11,7 @@ public final class MatchInboxContract {
     private final ObjectMapper mapper=new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     private final JsonSchema schema;
-    private final com.scout.backend.presentation.registry.PresentationRegistry registry=new com.scout.backend.presentation.registry.PresentationRegistry();
+    private final com.scout.backend.presentation.registry.PresentationRegistry registry=com.scout.backend.presentation.registry.PresentationRegistry.shared();
     public MatchInboxContract()throws IOException{
         try(var in=getClass().getResourceAsStream("/contracts/match-inbox-v1/response.schema.json")){
             if(in==null)throw new IOException("Missing inbox schema");

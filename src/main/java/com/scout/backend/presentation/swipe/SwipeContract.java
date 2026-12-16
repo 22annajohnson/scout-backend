@@ -11,7 +11,7 @@ import java.util.*;
 public final class SwipeContract {
     private final ObjectMapper mapper = new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
     private final JsonSchema response, action;
-    private final com.scout.backend.presentation.registry.PresentationRegistry registry = new com.scout.backend.presentation.registry.PresentationRegistry();
+    private final com.scout.backend.presentation.registry.PresentationRegistry registry = com.scout.backend.presentation.registry.PresentationRegistry.shared();
     private final boolean demoPreview;
     public SwipeContract() throws IOException { this(false); }
     public SwipeContract(boolean demoPreview) throws IOException {
