@@ -45,7 +45,7 @@ public final class ProfileDiscovery {
         if (miles < 0 || miles > 62) throw new SwipeFailure("invalid_input");
         var viewer=viewer(c,actor);if(viewer.location()==null)return List.of();var point=viewer.location();
         var now = clock.instant();
-        var windows = viewer.availability()==null ? List.<com.scout.backend.domain.availability.WeeklyAvailability.Interval>of() : viewer.availability().upcoming(now);
+        var windows = viewer.availability()==null ? List.<com.scout.backend.domain.availability.WeeklyAvailability.Interval>of() : viewer.availability().calendarWeek(now, viewer.availability().zone());
         var result=new ArrayList<Candidate>();
         try(var q=c.prepareStatement("""
             WITH nearby AS (
