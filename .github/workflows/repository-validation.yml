@@ -83,18 +83,6 @@ jobs:
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_DB: scout_test
-          POSTGRES_USER: scout_test
-          POSTGRES_PASSWORD: local-ci-only
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U scout_test -d scout_test"
-          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -104,6 +92,13 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Start PostgreSQL
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE scout_test LOGIN SUPERUSER PASSWORD 'local-ci-only';"
+          sudo -u postgres createdb -O scout_test scout_test
+          pg_isready -h localhost -p 5432
       - name: Build and test with isolated PostgreSQL
         env:
           TEST_POSTGRES: 'true'
