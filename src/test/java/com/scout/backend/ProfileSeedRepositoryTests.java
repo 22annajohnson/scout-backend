@@ -38,6 +38,7 @@ class ProfileSeedRepositoryTests {
                 var enabled=new JdbcSwipeRepository(restricted,SwipePhotoObjects.unavailable(),new ProfileDiscovery(Clock.systemUTC(),true));
                 var deck=enabled.candidates(actor);assertThat(deck).hasSize(10);assertThat(deck).allMatch(v->v.details()!=null&&v.details().profile().complete()&&v.details().distanceMiles()<=16);
                 assertThat(deck).extracting(Candidate::id).doesNotHaveDuplicates();
+                verifyRankingBeforePaging(c,actor,deck.getLast().id());
                 var stale = deck.stream().filter(v -> !v.incomingLike()).findFirst().orElseThrow();
                 for (String reason : List.of("block","unmatch")) for (boolean reverse : List.of(false,true)) {
                     String pair = reverse ? "user_id,?" : "?,user_id";
@@ -56,7 +57,7 @@ class ProfileSeedRepositoryTests {
                     c.createStatement().executeUpdate("DELETE FROM app.discovery_exclusion");
                 }
                 var contract=new com.scout.backend.presentation.swipe.SwipeContract();
-                assertThat(contract.response(contract.deck(actor,deck,"real-profile-deck"),true)).contains("Based on shared profile preferences").doesNotContain("96%");
+                assertThat(contract.response(contract.deck(actor,deck,"real-profile-deck"),true)).contains("YOUR MATCH VIBE","vibe.title").doesNotContain("96%","MatchVibe");
                 var liked=deck.stream().filter(Candidate::incomingLike).findFirst().orElseThrow();
                 var choice=new Command(UUID.randomUUID(),liked.id(),Decision.like);var receipt=enabled.submit(actor,choice);assertThat(receipt.matchStatus()).isEqualTo("matched");assertThat(enabled.submit(actor,choice)).isEqualTo(receipt);
                 assertThat(enabled.page(actor,0).offerExpansion()).isFalse();
@@ -105,6 +106,38 @@ class ProfileSeedRepositoryTests {
                 assertThat(new ProcessBuilder("python3","scripts/profile_seed.py","--development-project","lrcpifrphqymisfdltue","--reset-actor",actor.toString(),"--output",reset.toString()).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor()).isZero();
                 c.createStatement().execute(Files.readString(reset));assertThat(enabled.candidates(actor)).anyMatch(v->v.id().equals(liked.id())&&v.incomingLike());assertThat(profiles.read(actor).draft().firstName()).isEqualTo("Private name");
             }finally{c.createStatement().execute("ROLLBACK;DROP SCHEMA app CASCADE; DROP ROLE scout_app_runtime");Files.deleteIfExists(seed);Files.deleteIfExists(reset);}
+        }
+    }
+
+    private void verifyRankingBeforePaging(Connection c, UUID actor, UUID target) throws SQLException {
+        c.setAutoCommit(false);
+        try (var sql = c.createStatement()) {
+            // Nineteen closer players have no shared hours. Only the farthest has a shared window.
+            try (var update = c.prepareStatement("""
+                    UPDATE app.swipe_profile SET profile_data = CASE WHEN candidate_id = ?
+                        THEN jsonb_set(profile_data,'{location,latitude}','40.88')
+                        ELSE jsonb_set(profile_data,'{availability,timeZone}',to_jsonb('Asia/Tokyo'::text)) END
+                    WHERE candidate_id IN (SELECT candidate_id FROM app.development_seed_player WHERE scenario='nearby')
+                    """)) {
+                update.setObject(1,target);
+                assertThat(update.executeUpdate()).isEqualTo(20);
+            }
+            sql.execute("SET LOCAL ROLE scout_app_runtime");
+            try (var scope = c.prepareStatement("SELECT set_config('scout.actor', ?, true)")) {
+                scope.setString(1,actor.toString());
+                scope.execute();
+            }
+            var clock = Clock.fixed(Instant.parse("2026-12-16T12:00:00Z"), ZoneOffset.UTC);
+            var page = new ProfileDiscovery(clock,true).candidates(c,actor);
+            assertThat(page).hasSize(10);
+            assertThat(page.getFirst().id()).isEqualTo(target);
+            assertThat(page.getFirst().details().headline()).isEqualTo("Schedules line up");
+            assertThat(page.subList(1,10)).allMatch(card ->
+                card.details().distanceMiles() < page.getFirst().details().distanceMiles()
+                    && card.details().overlap().isEmpty());
+        } finally {
+            c.rollback();
+            c.setAutoCommit(true);
         }
     }
 }
