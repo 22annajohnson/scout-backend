@@ -20,7 +20,7 @@ class ProfileSeedRepositoryTests {
         try(var c=admin.getConnection()) {
             c.createStatement().execute(Files.readString(Path.of("db/migrations/V001__onboarding.sql")));
             try {
-                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql","V006__match_inbox.sql","V007__player_profiles.sql","V008__profile_radius.sql","V009__discovery_exclusions.sql"))c.createStatement().execute(Files.readString(Path.of("db/migrations/"+migration)));
+                for(String migration:List.of("V002__onboarding_optional_data.sql","V003__swipe.sql","V004__swipe_matches.sql","V005__swipe_photo_storage.sql","V006__match_inbox.sql","V007__player_profiles.sql","V008__profile_radius.sql","V009__discovery_exclusions.sql","V010__published_week.sql"))c.createStatement().execute(Files.readString(Path.of("db/migrations/"+migration)));
                 assertThat(new ProcessBuilder("python3","scripts/profile_seed.py","--development-project","lrcpifrphqymisfdltue","--output",seed.toString()).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor()).isZero();
                 String sql=Files.readString(seed);c.createStatement().execute(sql);c.createStatement().execute(sql);
                 try(var r=c.createStatement().executeQuery("SELECT count(*) FROM app.development_seed_player")){r.next();assertThat(r.getInt(1)).isEqualTo(30);}

@@ -30,7 +30,9 @@ public final class ProfileController {
         com.fasterxml.jackson.databind.JsonNode command;
         try {command=contract.command(new String(request.getInputStream().readNBytes(32769),StandardCharsets.UTF_8));}
         catch(IOException|IllegalArgumentException invalid){throw new ProfileFailure("invalid_input");}
-        return state(repository.submit(actor,command));
+        boolean publishWeek = "publish".equals(command.path("operation").asText())
+            && Collections.list(request.getHeaders("X-Scout-Availability")).equals(List.of("week-v2"));
+        return state(repository.submit(actor,command,publishWeek));
     }
     @PostMapping(value="/v1/profile/radius",consumes=MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<String> radius(@AuthenticationPrincipal Jwt jwt,HttpServletRequest request) {

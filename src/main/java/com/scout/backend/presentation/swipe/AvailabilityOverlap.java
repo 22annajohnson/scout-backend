@@ -36,7 +36,7 @@ public record AvailabilityOverlap(String id, Parameters parameters) implements S
     }
 
     static AvailabilityOverlap compose(ProfileDetails details, Mode mode) {
-        boolean published = mode == Mode.PUBLISHED;
+        boolean published = mode == Mode.PUBLISHED && (details == null || details.weekVisible());
         ZoneId zone = details != null && details.viewerZone() != null ? details.viewerZone() : ZoneId.of("UTC");
         var player = published && details != null && details.profile().availability() != null
             ? details.profile().availability().upcoming(details.asOf(),zone) : List.<Interval>of();

@@ -29,14 +29,19 @@ class SwipeContractTests {
         var profile = new com.scout.backend.domain.profile.ProfileDraft("Alex",28,"pickleball",List.of(base.photos().getFirst().id()),
             "Test","confident","challenge",Set.of("pickupGames"),null,peer);
         var card = new Candidate(base.id(),base.name(),28,"Test","Pickleball",false,base.photos(),false,
-            new ProfileDetails(profile,2,mine.overlap(peer,now),zone,mine.upcoming(now),now));
+            new ProfileDetails(profile,2,mine.overlap(peer,now),zone,mine.upcoming(now),now,true));
         var mode = AvailabilityOverlap.Mode.from(List.of("week-v2"));
         assertThat(mode).isEqualTo(AvailabilityOverlap.Mode.PUBLISHED);
         assertThat(AvailabilityOverlap.Mode.from(List.of("week-v2","week-v1"))).isEqualTo(AvailabilityOverlap.Mode.NONE);
         var separate = new Candidate(base.id(),base.name(),28,"Test","Pickleball",false,base.photos(),false,
-            new ProfileDetails(profile,2,List.of(),zone,List.of(),now));
+            new ProfileDetails(profile,2,List.of(),zone,List.of(),now,true));
         var path = "/result/candidates/0/screen/components/0/components/1/components/1/parameters";
         for(boolean shared:List.of(false,true)) {
+            var legacy = new Candidate(base.id(),base.name(),28,"Test","Pickleball",false,base.photos(),false,
+                new ProfileDetails(profile,2,mine.overlap(peer,now),zone,mine.upcoming(now),now,false));
+            var limited = mapper.readTree(contract.response(contract.deck(actor,List.of(legacy),"old-publish",mode),shared,mode)).at(path);
+            assertThat(limited.at("/days/1/player")).isEqualTo(limited.at("/days/1/both"));
+            assertThat(limited.toString()).doesNotContain("5–9 PM");
             var full = mapper.readTree(contract.response(contract.deck(actor,List.of(card),"full",mode),shared,mode));
             var hours = full.at(path);
             assertThat(hours.at("/days/1/summary").asText()).isEqualTo("Tue · 5–9 PM");

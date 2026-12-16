@@ -87,9 +87,10 @@ public final class JdbcProfileRepository implements ProfileRepository {
             AND NOT EXISTS(SELECT 1 FROM app.player_profile_publication b WHERE b.user_id=p.user_id AND jsonb_exists(b.snapshot->'photoIds',p.photo_id::text))
             """)) {q.setObject(1,actor);q.executeUpdate();}
     }
-    public State submit(UUID actor,JsonNode command) {
+    public State submit(UUID actor,JsonNode command,boolean publishWeek) {
         return transaction(actor,c->{
-            lock(c,actor);UUID key=UUID.fromString(command.path("idempotencyKey").asText());String hash=hash(json.writeValueAsBytes(canonical(command)));
+            lock(c,actor);UUID key=UUID.fromString(command.path("idempotencyKey").asText());String hash=hash(json.writeValueAsBytes(
+                publishWeek ? List.of("week-v2",canonical(command)) : canonical(command)));
             State replay=replay(c,actor,key,hash);if(replay!=null)return replay;
             State state=load(c,actor);check(state,command.path("expectedRevision").asLong());
             String op=command.path("operation").asText(),resume=state.nextSection();ObjectNode next=ProfileValues.wire(state.draft());
@@ -110,7 +111,10 @@ public final class JdbcProfileRepository implements ProfileRepository {
             if(op.equals("saveResume"))resume=command.path("section").asText();
             if(op.equals("publish")){if(!draft.complete())throw new ProfileFailure("profile_required",draft.missingRequirements());resume="overview";}
             save(c,actor,state.revision()+1,draft,resume);
-            if(op.equals("publish"))c.createStatement().execute("SELECT app.publish_player_profile()");
+            if(op.equals("publish")) {
+                if (publishWeek) c.createStatement().execute("SET LOCAL scout.publish_week = 'week-v2'");
+                c.createStatement().execute("SELECT app.publish_player_profile()");
+            }
             prune(c,actor);State result=load(c,actor);receipt(c,actor,key,hash,result);return result;
         });
     }
