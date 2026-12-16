@@ -75,7 +75,7 @@ public final class ProfileDiscovery {
                 if(!profile.complete())continue;
                 var photos=new ArrayList<Photo>();try(var f=c.prepareStatement("SELECT photo_id,accessibility_label FROM app.swipe_photo WHERE candidate_id=? ORDER BY position")){f.setObject(1,id);try(var p=f.executeQuery()){while(p.next())photos.add(new Photo(p.getObject(1,UUID.class),p.getString(2)));}}
                 var overlap=viewer.availability()==null?List.<com.scout.backend.domain.availability.WeeklyAvailability.Interval>of():viewer.availability().overlap(profile.availability(),now);
-                result.add(new Candidate(id,r.getString(2),r.getInt(3),r.getString(4),"Pickleball",r.getBoolean(5),photos,r.getBoolean(8),new ProfileDetails(profile,r.getDouble(7),overlap,viewer.availability()==null?null:viewer.availability().zone(),windows)));
+                result.add(new Candidate(id,r.getString(2),r.getInt(3),r.getString(4),"Pickleball",r.getBoolean(5),photos,r.getBoolean(8),new ProfileDetails(profile,r.getDouble(7),overlap,viewer.availability()==null?null:viewer.availability().zone(),windows,now)));
             }}
         }return List.copyOf(result);
     }

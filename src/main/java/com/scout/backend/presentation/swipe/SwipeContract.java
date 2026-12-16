@@ -36,6 +36,9 @@ public final class SwipeContract {
         return deck(actor,candidates,requestId,false);
     }
     public Object deck(UUID actor, List<Candidate> candidates, String requestId, boolean week) {
+        return deck(actor,candidates,requestId,week ? AvailabilityOverlap.Mode.SHARED : AvailabilityOverlap.Mode.NONE);
+    }
+    public Object deck(UUID actor,List<Candidate> candidates,String requestId,AvailabilityOverlap.Mode week) {
         var composer = new SwipeComposer(demoPreview);
         return envelope(requestId, Map.of("userId", actor, "messages", composer.messages(), "candidates", candidates.stream()
             .map(candidate -> Map.of("candidateId", candidate.id(), "incomingLike", candidate.incomingLike(), "screen", composer.compose(candidate, requestId, week), "matchPresentation", composer.matchPresentation(candidate, requestId))).toList()));
@@ -43,7 +46,10 @@ public final class SwipeContract {
     public Object envelope(String requestId, Object result) { return Map.of("version", 1, "requestId", requestId, "result", result); }
     public String response(Object value) { return response(value,false); }
     public String response(Object value,boolean shared) {
-        var tree = mapper.valueToTree(value); validateResponse(tree,shared);
+        return response(value,shared,AvailabilityOverlap.Mode.SHARED);
+    }
+    public String response(Object value,boolean shared,AvailabilityOverlap.Mode week) {
+        var tree = mapper.valueToTree(value); validateResponse(tree,shared,week);
         try {
             String json = mapper.writeValueAsString(tree);
             if (json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 524288) throw new IllegalArgumentException("Swipe response too large");
@@ -52,6 +58,9 @@ public final class SwipeContract {
     }
     public void validateResponse(JsonNode tree) {validateResponse(tree,false);}
     public void validateResponse(JsonNode tree,boolean shared) {
+        validateResponse(tree,shared,AvailabilityOverlap.Mode.SHARED);
+    }
+    public void validateResponse(JsonNode tree,boolean shared,AvailabilityOverlap.Mode week) {
         if(shared)registry.validate("swipe-v1",tree);
         if (!shared && !response.validate(tree).isEmpty()) throw new IllegalArgumentException("Invalid swipe response");
         var candidates = new HashSet<String>();
@@ -61,14 +70,14 @@ public final class SwipeContract {
             if (!candidates.add(id) || !id.equals(root.path("parameters").path("candidateId").asText()))
                 throw new IllegalArgumentException("Invalid candidate identity");
             var counts = new HashMap<String,Integer>();
-            walk(root, 1, new HashSet<>(), counts);
+            walk(root, 1, new HashSet<>(), counts,week);
             for (String item : (shared?List.of("PhotoGallery"):List.of("PhotoGallery", "ProfileIdentity", "MatchVibe")))
                 if (counts.getOrDefault(item, 0) > 1) throw new IllegalArgumentException("Duplicate swipe singleton");
             var match = candidate.path("matchPresentation").path("components").get(0);
             if (!id.equals(match.path("parameters").path("candidateId").asText()))
                 throw new IllegalArgumentException("Invalid match identity");
             var matchCounts = new HashMap<String,Integer>();
-            walk(match,1,new HashSet<>(),matchCounts);
+            walk(match,1,new HashSet<>(),matchCounts,AvailabilityOverlap.Mode.NONE);
             for (String item : List.of("MatchHeader","MatchPortraits","MatchActions"))
                 if (matchCounts.getOrDefault(item,0)>1) throw new IllegalArgumentException("Duplicate match singleton");
             if (matchCounts.getOrDefault("MatchHeader",0)+matchCounts.getOrDefault("MatchActions",0)==0)
@@ -89,8 +98,8 @@ public final class SwipeContract {
             throw new IllegalArgumentException("Invalid match photo");
         for (var child : node.path("components")) validatePortraitPhotos(child,photos);
     }
-    private void walk(JsonNode node, int depth, Set<String> ids, Map<String,Integer> counts) {
-        if ("AvailabilityOverlap".equals(node.path("item").asText())) AvailabilityOverlap.validate(node.path("parameters"));
+    private void walk(JsonNode node, int depth, Set<String> ids, Map<String,Integer> counts,AvailabilityOverlap.Mode week) {
+        if ("AvailabilityOverlap".equals(node.path("item").asText())) AvailabilityOverlap.validate(node.path("parameters"),week);
         if (depth > 6 || !ids.add(node.path("id").asText()) || ids.size() > 100)
             throw new IllegalArgumentException("Invalid swipe tree");
         String item = node.path("item").asText(); counts.merge(item, 1, Integer::sum);
@@ -99,6 +108,6 @@ public final class SwipeContract {
         var unique = new HashSet<String>();
         for (var entry : node.path("parameters").path(collection))
             if (!unique.add(entry.path(key).asText())) throw new IllegalArgumentException("Duplicate swipe entry");
-        for (var child : node.path("components")) walk(child, depth + 1, ids, counts);
+        for (var child : node.path("components")) walk(child, depth + 1, ids, counts,week);
     }
 }
