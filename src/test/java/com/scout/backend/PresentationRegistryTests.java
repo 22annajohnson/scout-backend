@@ -14,7 +14,6 @@ class PresentationRegistryTests {
         var cases = Map.of(
             "auth-recovery-v1", "fixtures/new-password.json",
             "onboarding-v2", "fixtures/basics.json",
-            "match-inbox-v1", "examples/inbox.json",
             "profile-builder-v1", "examples/profile.json");
         var start = new java.util.concurrent.CountDownLatch(1);
         try (var pool = java.util.concurrent.Executors.newFixedThreadPool(5)) {
@@ -67,7 +66,7 @@ class PresentationRegistryTests {
                 case "auth-recovery-v1" -> new com.scout.backend.presentation.ScreenContract().validateRecovery(document,true);
                 case "onboarding-v2" -> new com.scout.backend.presentation.onboarding.OnboardingContract().validateResponse(document,"onboarding-v2",true);
                 case "swipe-v1" -> new CheckedSwipeContract().validateResponse(document,true);
-                case "match-inbox-v1" -> new com.scout.backend.presentation.swipe.MatchInboxContract().validate(document,true);
+                case "match-inbox-v1" -> new CheckedInboxContract().validate(document,true);
                 default -> throw new AssertionError();
             }
             ((ObjectNode)stack.at("/components/0")).put("item","UnknownComponent");
@@ -79,7 +78,7 @@ class PresentationRegistryTests {
     }
     @Test void typedJavaComposerMovesExistingComponentsAboveInboxWithoutLegacyChange()throws Exception {
         var composer=new com.scout.backend.presentation.swipe.MatchInboxComposer();
-        var contract=new com.scout.backend.presentation.swipe.MatchInboxContract();
+        var contract=new CheckedInboxContract();
         var actor=UUID.fromString("10000000-0000-4000-8000-000000000001");
         var page=new com.scout.backend.presentation.swipe.MatchInboxController.PageView(actor,List.of(),List.of(),null,
             composer.compose(List.of(),"registry-example",true),composer.messages());
@@ -105,6 +104,7 @@ class PresentationRegistryTests {
 
     private void validateBody(PresentationRegistry registry,String capability,JsonNode document) throws Exception {
         if ("swipe-v1".equals(capability)) new CheckedSwipeContract().validateResponse(document,true);
+        else if ("match-inbox-v1".equals(capability)) new CheckedInboxContract().validate(document,true);
         else registry.validate(capability,document);
     }
 }

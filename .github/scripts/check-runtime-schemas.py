@@ -10,7 +10,8 @@ with ZipFile(jar) as archive:
 
 required = {"onboarding-v1/action.schema.json", "profile-builder-v1/action.schema.json",
             "swipe-v1/action.schema.json", "presentation-tree-v1/contexts/profile-builder-v1/response.schema.json"}
-excluded = {"messages-v1/response.schema.json", "swipe-v1/response.schema.json",
+excluded = {"match-inbox-v1/response.schema.json", "presentation-tree-v1/contexts/match-inbox-v1/response.schema.json",
+            "messages-v1/response.schema.json", "swipe-v1/response.schema.json",
             "presentation-tree-v1/contexts/swipe-v1/response.schema.json",
             "presentation-tree-v1/registry.schema.json", "profile-builder-v1/response.schema.json",
             "v1/session.schema.json", "v1/account.schema.json", "v1/error.schema.json"}
