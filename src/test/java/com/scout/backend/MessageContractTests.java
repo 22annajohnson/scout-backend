@@ -29,6 +29,19 @@ class MessageContractTests {
             if (count > 0) assertThat(tree.at("/result/messages/0/text").asText()).isEqualTo("🏓".repeat(2000));
             assertThat(tree.at("/result/header/parameters/name").asText()).isEqualTo("Demo");
             assertThat(tree.at("/result/emptyState/components").size()).isEqualTo(3);
+            assertThat(tree.at("/result/copy/backLabel")).isEqualTo(tree.at("/result/header/parameters/backLabel"));
+            var copy = (com.fasterxml.jackson.databind.node.ObjectNode) tree.at("/result/copy");
+            assertThat(copy.size()).isEqualTo(10);
+            for (String key : List.of("earlierMessages","today","sendFailedRetry","placeholder","sendLabel",
+                    "tooLong","photosDisabled","loadFailedRetry","unavailable","backLabel")) {
+                var original = copy.remove(key);
+                assertThat(schema.validate(tree)).isNotEmpty();
+                copy.put(key,"x".repeat(241));
+                assertThat(schema.validate(tree)).isNotEmpty();
+                copy.set(key,original);
+            }
+            copy.put("unknown","unexpected");
+            assertThat(schema.validate(tree)).isNotEmpty();
             result.remove("header");
             assertThat(schema.validate(mapper.readTree(api.response(envelope)))).isNotEmpty();
         }

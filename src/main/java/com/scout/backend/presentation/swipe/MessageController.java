@@ -93,7 +93,7 @@ public final class MessageController {
             default -> 503;
         };
         String copy = switch(status) {
-            case 404 -> "This conversation is no longer available.";
+            case 404 -> MessageContract.COPY.get("unavailable");
             case 503 -> "Messages are temporarily unavailable. Please try again.";
             case 401,403 -> "Sign in with a confirmed account to continue.";
             case 426 -> "Update Scout to use Messages.";

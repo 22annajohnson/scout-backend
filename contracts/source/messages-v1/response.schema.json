@@ -55,6 +55,9 @@
     },
     "threadMessage": {
       "$ref": "../shared/definitions.schema.json#/$defs/threadMessage"
+    },
+    "conversationCopy": {
+      "$ref": "../shared/definitions.schema.json#/$defs/conversationCopy"
     }
   },
   "oneOf": [
@@ -167,6 +170,9 @@
                   "type": "null"
                 }
               ]
+            },
+            "copy": {
+              "$ref": "#/$defs/conversationCopy"
             }
           },
           "required": [
@@ -176,7 +182,8 @@
             "emptyState",
             "messages",
             "readThrough",
-            "nextBefore"
+            "nextBefore",
+            "copy"
           ]
         }
       },

@@ -71,17 +71,30 @@ public final class MessageContract {
             "presentation",Map.of("foreground",color));
     }
 
+    static final Map<String,String> COPY = Map.of(
+        "earlierMessages","Earlier messages",
+        "today","Today",
+        "sendFailedRetry","Message failed to send. Tap to retry.",
+        "placeholder","Write a message…",
+        "sendLabel","Send message",
+        "tooLong","Keep your message to 2,000 characters or fewer.",
+        "photosDisabled","Photo sharing is unavailable.",
+        "loadFailedRetry","Messages couldn’t load. Tap to retry.",
+        "unavailable","This conversation is no longer available.",
+        "backLabel","Back to Messages");
+
     public Map<String,Object> history(History page) {
         require(page.messages().size() <= 30 && page.peerName().codePointCount(0,page.peerName().length()) <= 80
             && !page.peerName().isEmpty() && (page.readThrough() == 0 || sequenceValid(page.readThrough())));
         require(page.nextBefore() == null || (page.messages().size() == 30
             && page.nextBefore() == page.messages().getFirst().sequence()));
         var result = new LinkedHashMap<String,Object>();
+        result.put("copy",COPY);
         result.put("messages",page.messages().stream().map(this::message).toList());
         result.put("nextBefore",page.nextBefore());
         result.put("readThrough",page.readThrough());
         result.put("header",Map.of("item","ConversationHeader","id","thread.header","version",1,
-            "parameters",Map.of("name",page.peerName(),"subtitle","Pickleball match","backLabel","Back to Messages",
+            "parameters",Map.of("name",page.peerName(),"subtitle","Pickleball match","backLabel",COPY.get("backLabel"),
                 "showAvatar",true,"showSafety",false)));
         result.put("emptyState",Map.of("item","Stack","id","thread.empty","version",1,
             "parameters",Map.of("spacing","regular"),"components",List.of(
