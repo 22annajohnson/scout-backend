@@ -124,6 +124,16 @@ class ScoutBackendApplicationTests {
             assertThat(client.send(post.build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(422);
         }
     }
+    @Test void messagingInboxReachesStorageInsteadOfRequiringUpgrade() throws Exception {
+        var request=HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/v1/matches"))
+            .header("Authorization","Bearer "+validToken())
+            .header("X-Scout-Components","presentation-tree-v1")
+            .header("X-Scout-Capabilities","messages-v1").GET().build();
+        // This test server has no database. Reaching storage proves negotiation succeeded.
+        var result=client.send(request,HttpResponse.BodyHandlers.ofString());
+        assertThat(result.statusCode()).isEqualTo(503);
+        assertThat(result.body()).contains("storage_unavailable");
+    }
     @Test void inboxRequiresVerifiedIdentityAndExactCapability() throws Exception {
         for(String path:java.util.List.of("/v1/matches","/v1/matches/20000000-0000-4000-8000-000000000001","/v1/matches/20000000-0000-4000-8000-000000000001/photos/30000000-0000-4000-8000-000000000001")){
             assertThat(get(path,null).statusCode()).isEqualTo(401);

@@ -48,8 +48,15 @@ class ConversationRepositoryTests {
                     assertThat(m.fromMe()).isFalse();
                     assertThat(m.text()).isEqualTo("Thursday?");
                 });
+                var inbox=new com.scout.backend.infrastructure.swipe.JdbcMatchInboxRepository(admin,null);
+                var preview=inbox.messages(b,null,null).previews().get(match);
+                assertThat(preview.text()).isEqualTo("Thursday?");
+                assertThat(preview.unread()).isTrue();
+                assertThat(inbox.messages(a,null,null).previews().get(match).unread()).isFalse();
+                assertThat(inbox.messages(other,null,null).previews()).isEmpty();
                 assertThat(chat.send(b,match,key,"After 6 works").sequence()).isEqualTo(2);
                 assertThat(chat.read(a,match,2)).isEqualTo(2);
+                assertThat(inbox.messages(a,null,null).previews().get(match).unread()).isFalse();
                 assertThat(chat.read(a,match,1)).isEqualTo(2);
                 assertThat(chat.history(b,match,null).readThrough()).isZero();
                 assertThatThrownBy(() -> chat.read(b,match,3)).hasMessage("invalid_input");

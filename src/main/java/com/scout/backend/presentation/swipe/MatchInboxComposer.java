@@ -35,13 +35,23 @@ public final class MatchInboxComposer {
     public record Document(int version,String requestId,Template template,List<Node> components){}
     public record Banner(String category,String title,String detail,String openLabel,String dismissLabel){}
     public record EventView(UUID eventId,UUID matchId,UUID peerCandidateId,String createdAt,boolean unread,
-        boolean bannerPending,boolean celebrationPending,UUID photoId,boolean available,Banner banner){}
-    public EventView event(Event event){
+        boolean bannerPending,boolean celebrationPending,UUID photoId,boolean available,Banner banner,@JsonIgnore Map<String,Object> extras){
+        @JsonAnyGetter public Map<String,Object> fields(){return extras;}
+    }
+    public EventView event(Event event){return event(event,null);}
+    public EventView event(Event event,Map<UUID,Preview> previews){
+        var extras=new LinkedHashMap<String,Object>();
+        if(previews!=null){
+            Preview p=event.available()?previews.get(event.matchId()):null;
+            extras.put("latestMessage",p==null?null:Map.of("clientMessageId",p.clientMessageId(),
+                "sequence",p.sequence(),"fromMe",p.fromMe(),"text",p.text(),"sentAt",p.sentAt()));
+            extras.put("unreadMessages",p!=null&&p.unread());
+        }
         String name=event.available()?event.name():"Player unavailable";
         Banner banner=event.bannerPending()?new Banner("NEW MATCH",event.available()?"You matched with "+name:"New match",
             event.available()?"You both liked each other.":"A match is now available in Messages.","View matches","Dismiss notification"):null;
         return new EventView(event.eventId(),event.matchId(),event.peerCandidateId(),event.createdAt(),event.unread(),
-            event.bannerPending(),event.celebrationPending()&&event.available(),event.photoId(),event.available(),banner);
+            event.bannerPending(),event.celebrationPending()&&event.available(),event.photoId(),event.available(),banner,extras);
     }
     public Map<String,String> messages(){return Map.of("loading","Loading your matches…","loadFailed","Your matches could not be loaded. Please try again.",
         "retry","Try again","loadMore","Load more","emptyTitle","Your next connection starts here.",

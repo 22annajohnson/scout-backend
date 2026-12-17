@@ -16,6 +16,20 @@ class MatchInboxContractTests {
     private Event event(int n,boolean available,boolean earlier){return new Event(id(n),id(100+n),id(200+n),"2026-12-12T12:00:00Z",true,earlier,!earlier,available?id(300+n):null,available?"Demo match "+n:null,available);}
     private Object page(List<Event> events){return Map.of("version",1,"requestId","inbox-example","result",
         new MatchInboxController.PageView(id(999),events.stream().map(composer::event).toList(),events.stream().filter(Event::bannerPending).map(composer::event).limit(5).toList(),null,composer.compose(events,"inbox-example"),composer.messages()));}
+    @Test void messagingPreviewIncludesExplicitEmptyState() throws Exception {
+        var event=event(1,true,true);
+        var preview=new Preview(id(500),1,false,"Thursday?","2026-12-12T12:01:00Z",true);
+        var summaries=Map.of(event.matchId(),preview);
+        var value=mapper.readTree(mapper.writeValueAsBytes(composer.event(event,summaries)));
+        assertThat(value.at("/latestMessage/text").asText()).isEqualTo("Thursday?");
+        assertThat(value.path("unreadMessages").asBoolean()).isTrue();
+        assertThat(value.has("extras")).isFalse();
+        for(var empty:List.of(composer.event(event,Map.of()),composer.event(event(1,false,true),summaries))){
+            var tree=mapper.readTree(mapper.writeValueAsBytes(empty));
+            assertThat(tree.path("latestMessage").isNull()).isTrue();
+            assertThat(tree.path("unreadMessages").asBoolean(true)).isFalse();
+        }
+    }
     @Test void representativeGoldenAndStateCombinations()throws Exception{
         var contract=new CheckedInboxContract();String json=contract.response(page(List.of(event(1,true,true),event(2,true,false))));
         Path fixture=Path.of("contracts/match-inbox-v1/examples/inbox.json");

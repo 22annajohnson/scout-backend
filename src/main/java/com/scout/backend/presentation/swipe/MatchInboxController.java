@@ -24,11 +24,15 @@ public final class MatchInboxController {
     @GetMapping("/v1/matches")
     ResponseEntity<byte[]> page(@AuthenticationPrincipal Jwt jwt,
         @RequestHeader(value="X-Scout-Capabilities",required=false)String capability,@RequestHeader(value="X-Scout-Components",required=false)String components,@RequestParam(required=false)String cursor,@RequestParam(required=false)String focus){
-        UUID actor=actor(jwt,capability);
+        boolean messaging="messages-v1".equals(capability);
+        UUID actor=messaging ? verified(jwt) : actor(jwt,capability);
         if(cursor!=null&&focus!=null)throw new SwipeFailure("invalid_input");
-        var page=repository.page(actor,cursor==null?null:id(cursor),focus==null?null:id(focus),false);String request=UUID.randomUUID().toString();
+        UUID after=cursor==null?null:id(cursor), target=focus==null?null:id(focus);
+        var page=messaging?repository.messages(actor,after,target):repository.page(actor,after,target,false);
+        var previews=messaging?page.previews():null;
+        String request=UUID.randomUUID().toString();
         return json(200,Map.of("version",1,"requestId",request,"result",new PageView(actor,
-            page.events().stream().map(composer::event).toList(),page.notifications().stream().map(composer::event).toList(),
+            page.events().stream().map(e->composer.event(e,previews)).toList(),page.notifications().stream().map(e->composer.event(e,previews)).toList(),
             page.nextCursor(),composer.compose(page.events(),request,components!=null&&registryDemo),composer.messages())),components!=null);
     }
     @GetMapping("/v1/matches/{matchId}")
@@ -52,6 +56,9 @@ public final class MatchInboxController {
     }
     private UUID actor(Jwt jwt,String capability){
         if(!"match-inbox-v1".equals(capability))throw new SwipeFailure("unsupported_capability");
+        return verified(jwt);
+    }
+    private UUID verified(Jwt jwt){
         return accounts.requireVerifiedAccount(UUID.fromString(jwt.getSubject()),jwt.getTokenValue());
     }
     private UUID id(String value){
