@@ -1,0 +1,96 @@
+package com.scout.backend.infrastructure.swipe;
+
+import com.scout.backend.domain.swipe.SwipeFailure;
+import java.sql.*;
+import java.time.Instant;
+import java.util.*;
+import javax.sql.DataSource;
+
+public final class JdbcGameRepository {
+    private final JdbcConversationRepository threads;
+    public JdbcGameRepository(DataSource source) { threads = new JdbcConversationRepository(source); }
+    public record Game(UUID gameId, Instant startsAt, int durationMinutes, String court, boolean fromMe, String status) {}
+    public record Schedule(List<Game> games, Boolean free) {}
+
+    private static final String SELECT = """
+        SELECT game_id,starts_at,duration_minutes,court,proposer=current_setting('scout.actor')::uuid,status
+        FROM app.singles_game WHERE match_id=?
+        """;
+
+    private Game game(ResultSet r) throws SQLException {
+        return new Game(r.getObject(1,UUID.class),r.getTimestamp(2).toInstant(),r.getInt(3),
+            r.getString(4),r.getBoolean(5),r.getString(6));
+    }
+
+    private Game find(Connection c, UUID match, UUID id) throws SQLException {
+        try(var q=c.prepareStatement(SELECT+" AND game_id=?")){
+            q.setObject(1,match); q.setObject(2,id);
+            try(var r=q.executeQuery()){return r.next()?game(r):null;}
+        }
+    }
+
+    private boolean free(Connection c, UUID match, Instant start, int duration) throws SQLException {
+        if(start==null || start.getNano()!=0 || start.getEpochSecond()%60!=0 || duration<30 || duration>180)
+            throw new SwipeFailure("invalid_input");
+        try(var q=c.prepareStatement("SELECT app.game_free(?,?,?)")){
+            q.setObject(1,match); q.setTimestamp(2,Timestamp.from(start)); q.setInt(3,duration);
+            try(var r=q.executeQuery()){
+                r.next();
+                boolean value=r.getBoolean(1);
+                if(r.wasNull()) throw new SwipeFailure("invalid_input");
+                return value;
+            }
+        }
+    }
+
+    public Schedule schedule(UUID actor, UUID match, Instant start, Integer duration){
+        if((start==null)!=(duration==null)) throw new SwipeFailure("invalid_input");
+        return threads.transaction(actor,match,false,c->{
+            var games=new ArrayList<Game>();
+            try(var q=c.prepareStatement(SELECT+" ORDER BY created_at DESC,game_id LIMIT 30")){
+                q.setObject(1,match);
+                try(var r=q.executeQuery()){while(r.next())games.add(game(r));}
+            }
+            return new Schedule(List.copyOf(games),start==null?null:free(c,match,start,duration));
+        });
+    }
+
+    public Game propose(UUID actor, UUID match, UUID id, Instant start, int minutes, String court){
+        if(id==null || court==null || court.isBlank() || court.indexOf(0)>=0 || court.codePointCount(0,court.length())>120)
+            throw new SwipeFailure("invalid_input");
+        return threads.transaction(actor,match,true,c->{
+            var existing=find(c,match,id);
+            if(existing!=null){
+                if(!existing.fromMe() || !existing.startsAt().equals(start) || existing.durationMinutes()!=minutes
+                    || !existing.court().equals(court))throw new SwipeFailure("idempotency_conflict");
+                return existing;
+            }
+            if(!free(c,match,start,minutes))throw new SwipeFailure("game_busy");
+            try(var q=c.prepareStatement("""
+                    INSERT INTO app.singles_game(match_id,game_id,starts_at,duration_minutes,court) VALUES(?,?,?,?,?)
+                    """)){
+                q.setObject(1,match); q.setObject(2,id); q.setTimestamp(3,Timestamp.from(start));
+                q.setInt(4,minutes); q.setString(5,court);
+                q.executeUpdate();
+            }
+            return find(c,match,id);
+        });
+    }
+
+    public Game respond(UUID actor, UUID match, UUID id, boolean accept){
+        return threads.transaction(actor,match,true,c->{
+            var existing=find(c,match,id);
+            if(existing==null || existing.fromMe())throw new SwipeFailure("match_not_found");
+            String status=accept?"confirmed":"declined";
+            if(status.equals(existing.status()))return existing;
+            try(var q=c.prepareStatement("UPDATE app.singles_game SET status=? WHERE match_id=? AND game_id=?")){
+                q.setString(1,status);q.setObject(2,match);q.setObject(3,id);
+                if(q.executeUpdate()!=1)throw new SwipeFailure("game_closed");
+            }catch(SQLException failure){
+                if("23505".equals(failure.getSQLState()))throw new SwipeFailure("game_busy");
+                throw failure;
+            }
+            return find(c,match,id);
+        });
+    }
+}

@@ -22,9 +22,9 @@ public final class JdbcConversationRepository {
             row.getString(4),row.getTimestamp(5).toInstant());
     }
 
-    @FunctionalInterface private interface Work<T> { T run(Connection c) throws SQLException; }
+    @FunctionalInterface interface Work<T> { T run(Connection c) throws SQLException; }
 
-    private <T> T transaction(UUID actor, UUID match, boolean writing, Work<T> work) {
+    <T> T transaction(UUID actor, UUID match, boolean writing, Work<T> work) {
         try (var c = source.getConnection()) {
             c.setTransactionIsolation(writing ? Connection.TRANSACTION_READ_COMMITTED : Connection.TRANSACTION_REPEATABLE_READ);
             c.setAutoCommit(false);

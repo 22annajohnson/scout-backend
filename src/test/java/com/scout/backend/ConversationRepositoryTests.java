@@ -22,7 +22,7 @@ class ConversationRepositoryTests {
             var paths = Path.of("db/migrations");
             sql.execute(Files.readString(paths.resolve("V001__onboarding.sql")));
             try (var files = Files.list(paths)) {
-                for (var file : files.sorted().filter(f -> f.getFileName().toString().matches("V0(0[2-9]|1[01])__.*sql")).toList())
+                for (var file : files.sorted().filter(f -> f.getFileName().toString().matches("V0(0[2-9]|1[012])__.*sql")).toList())
                     sql.execute(Files.readString(file));
                 UUID a = UUID.randomUUID(), b = UUID.randomUUID(), other = UUID.randomUUID();
                 for (var user : List.of(a,b,other)) publish(sql,user);
@@ -85,10 +85,51 @@ class ConversationRepositoryTests {
                     assertThatThrownBy(() -> direct.execute("UPDATE app.match_message SET body='Changed'"))
                         .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
                 }
+                var games=new com.scout.backend.infrastructure.swipe.JdbcGameRepository(admin);
+                var start=java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MINUTES).plusSeconds(86400);
+                var proposal=games.propose(a,match,key,start,60,"Court 1");
+                assertThat(games.propose(a,match,key,start,60,"Court 1")).isEqualTo(proposal);
+                assertThatThrownBy(()->games.propose(a,match,key,start,60,"Court 2")).hasMessage("idempotency_conflict");
+                assertThatThrownBy(()->games.respond(a,match,key,true)).hasMessage("match_not_found");
+                assertThatThrownBy(()->games.schedule(other,match,start,60)).hasMessage("match_not_found");
+                assertThat(games.schedule(b,match,start,60).free()).isTrue();
+                UUID second=UUID.randomUUID(), another=UUID.randomUUID();
+                sql.execute("SELECT set_config('scout.actor','"+a+"',false)");
+                sql.execute("INSERT INTO app.swipe_match(match_id,user_low,user_high) VALUES ('"+second+
+                    "',least('"+a+"'::uuid,'"+other+"'::uuid),greatest('"+a+"'::uuid,'"+other+"'::uuid))");
+                games.propose(other,second,another,start.plusSeconds(1800),30,"Court 2");
+                assertThat(games.respond(b,match,key,true).status()).isEqualTo("confirmed");
+                assertThat(games.respond(b,match,key,true).status()).isEqualTo("confirmed");
+                assertThatThrownBy(()->games.respond(b,match,key,false)).hasMessage("game_closed");
+                assertThat(games.schedule(a,match,null,null).games()).singleElement().satisfies(
+                    game->assertThat(game.status()).isEqualTo("confirmed"));
+                assertThat(games.schedule(other,second,start,60).free()).isFalse();
+                assertThat(games.schedule(other,second,start.plusSeconds(3600),60).free()).isTrue();
+                assertThatThrownBy(()->games.respond(a,second,another,true)).hasMessage("game_busy");
+                assertThat(games.respond(a,second,another,false).status()).isEqualTo("declined");
+                try(var runtime=admin.getConnection();var direct=runtime.createStatement()){
+                    direct.execute("SET ROLE scout_app_runtime");
+                    direct.execute("SELECT set_config('scout.actor','"+other+"',false)");
+                    assertThatThrownBy(()->direct.execute("SELECT * FROM app.game_slot")).hasMessageContaining("permission denied");
+                    try(var rows=direct.executeQuery("SELECT court FROM app.singles_game WHERE match_id='"+match+"'")){
+                        assertThat(rows.next()).isFalse();
+                    }
+                }
+                var tomorrow=start.plusSeconds(86400);
+                var x=UUID.randomUUID(); var y=UUID.randomUUID();
+                games.propose(a,match,x,tomorrow,60,"North");
+                games.propose(a,second,y,tomorrow,60,"South");
+                try(var executor=Executors.newVirtualThreadPerTaskExecutor()){
+                    var barrier=new CyclicBarrier(2);
+                    var one=executor.submit(()->accept(games,b,match,x,barrier));
+                    var two=executor.submit(()->accept(games,other,second,y,barrier));
+                    assertThat(List.of(one.get(),two.get())).containsExactlyInAnyOrder("confirmed","game_busy");
+                }
                 for (String reason : List.of("block","unmatch")) {
                     sql.execute("INSERT INTO app.discovery_exclusion VALUES ('"+a+"','"+b+"','"+reason+"')");
                     denied(chat,a,match,key);
                     denied(chat,b,match,key);
+                    assertThatThrownBy(()->games.schedule(b,match,start,60)).hasMessage("match_not_found");
                     sql.execute("DELETE FROM app.discovery_exclusion");
                 }
                 sql.execute("UPDATE app.swipe_profile SET active=false WHERE user_id='"+a+"'");
@@ -98,6 +139,13 @@ class ConversationRepositoryTests {
                 sql.execute("ROLLBACK; DROP SCHEMA app CASCADE; DROP ROLE scout_app_runtime");
             }
         }
+    }
+
+    private String accept(com.scout.backend.infrastructure.swipe.JdbcGameRepository games,
+                          UUID actor,UUID match,UUID game,CyclicBarrier barrier)throws Exception{
+        barrier.await(5,TimeUnit.SECONDS);
+        try{return games.respond(actor,match,game,true).status();}
+        catch(com.scout.backend.domain.swipe.SwipeFailure failure){return failure.code();}
     }
 
     private void denied(JdbcConversationRepository chat, UUID user, UUID match, UUID key) {
