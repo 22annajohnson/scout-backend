@@ -31,7 +31,10 @@ class ContractGenerationTests(unittest.TestCase):
 
     def test_registry_context_reuses_vocabulary_without_opening_protected_slots(self):
         outputs = contracts.generate()
-        registry = contracts.decode(outputs["contracts/presentation-tree-v1/registry.schema.json"])
+        source = contracts.ROOT / "contracts/source"
+        registry = contracts.bundle(
+            contracts.decode((source / "presentation-tree-v1/registry.schema.json").read_bytes()),
+            contracts.decode((source / "shared/definitions.schema.json").read_bytes()))
         base = contracts.decode(outputs["contracts/auth-recovery-v1/screen.schema.json"])
         expanded = contracts.registry_context(base, registry, [{"root": "screen", "stack": "stack"}])
         self.assertEqual(expanded["$defs"]["form"], base["$defs"]["form"])
@@ -92,10 +95,16 @@ class ContractGenerationTests(unittest.TestCase):
             self.assertEqual(set(archive.namelist()), {f["source"] for f in index["files"]} | {"index.json"})
             for item in index["files"]:
                 self.assertEqual(item["sha256"], hashlib.sha256(archive.read(item["source"])).hexdigest())
-                if item["kind"] == "schema" or item["source"].endswith("/session.json"):
-                    self.assertFalse(item["mobileBundle"])
-                else:
-                    self.assertTrue(item["mobileBundle"])
+                self.assertEqual(item["kind"], "fixture")
+                self.assertTrue(item["mobileBundle"])
+                self.assertFalse(item["source"].endswith(".schema.json"))
+
+    def test_no_standalone_outputs_for_source_only_contracts(self):
+        outputs = contracts.generate()
+        for path in ("v1/account", "v1/session", "v1/error", "presentation-tree-v1/registry",
+                     "profile-builder-v1/response"):
+            self.assertNotIn("contracts/" + path + ".schema.json", outputs)
+        self.assertIn("contracts/presentation-tree-v1/contexts/profile-builder-v1/response.schema.json", outputs)
 
 
 if __name__ == "__main__":
