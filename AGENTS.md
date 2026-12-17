@@ -11,3 +11,12 @@
 ## Contract tests
 
 Each new committed fixture must protect a distinct documented behavior or exact serialization requirement. Put business-state combinations primarily in Java composer tests; use baseline-validated mutations for repetitive invalid cases. Keep a small independent shared compatibility suite and document consumers before any separately reviewed version retirement. Follow [contracts/TESTING.md](contracts/TESTING.md); there is no arbitrary fixture-count target.
+
+## Stacked pull requests
+
+- Start independent work from fresh `origin/develop` and target `develop`.
+- When work needs an unmerged PR in this repo, branch from its latest head and target that branch. Keep each layer focused and buildable.
+- Open dependent layers as **drafts**. Start each description with **⛔ Waiting for #N** and list the actual base, parent link and merge order. Only the first unblocked layer targeting `develop` may be ready for merge.
+- After each merge, the author must fetch and check GitHub's actual base and head for the next layer. Retarget to `develop` if necessary. If commits reappear after a squash or rebase, back up affected branches and replay only the outstanding changes. Preserve PR threads and check downstream bases.
+- Verify commits, changed files, tests and CI against the new base. Update the description and request fresh review before recommending a merge. If the parent closes unmerged or the base is unclear, keep the child draft and flag it.
+- Cross-repo dependencies use separate PRs against each repo's `develop`. Link them and state merge and deployment order. Keep blocked work draft.
