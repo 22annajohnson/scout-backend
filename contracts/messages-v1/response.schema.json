@@ -997,6 +997,74 @@
         "text",
         "sentAt"
       ]
+    },
+    "conversationCopy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "earlierMessages": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "today": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "sendFailedRetry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "placeholder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "sendLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "tooLong": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "photosDisabled": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "loadFailedRetry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "unavailable": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "backLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      },
+      "required": [
+        "earlierMessages",
+        "today",
+        "sendFailedRetry",
+        "placeholder",
+        "sendLabel",
+        "tooLong",
+        "photosDisabled",
+        "loadFailedRetry",
+        "unavailable",
+        "backLabel"
+      ]
     }
   },
   "oneOf": [
@@ -1109,6 +1177,9 @@
                   "type": "null"
                 }
               ]
+            },
+            "copy": {
+              "$ref": "#/$defs/conversationCopy"
             }
           },
           "required": [
@@ -1118,7 +1189,8 @@
             "emptyState",
             "messages",
             "readThrough",
-            "nextBefore"
+            "nextBefore",
+            "copy"
           ]
         }
       },
