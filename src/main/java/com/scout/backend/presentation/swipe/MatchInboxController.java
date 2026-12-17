@@ -19,11 +19,9 @@ public final class MatchInboxController {
     public MatchInboxController(VerifiedAccountService accounts,MatchInboxRepository repository,@org.springframework.beans.factory.annotation.Value("${scout.presentation.registry-demo:false}")boolean registryDemo)throws IOException{
         this.accounts=accounts;this.repository=repository;this.registryDemo=registryDemo;this.contract=new MatchInboxContract();
     }
-    public record Overview(String all,String newMatches,String startChat,String conversations,String updates,String emptyNew){}
-    private static final Overview OVERVIEW=new Overview("All","New","Start a chat","Conversations","Updates","No new matches yet.");
     public record PageView(UUID userId,List<MatchInboxComposer.EventView> events,List<MatchInboxComposer.EventView> notifications,
         UUID nextCursor,MatchInboxComposer.Document screen,Map<String,String> messages,
-        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) Overview overview){
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) InboxOverview overview){
         public PageView(UUID userId,List<MatchInboxComposer.EventView> events,List<MatchInboxComposer.EventView> notifications,
                         UUID nextCursor,MatchInboxComposer.Document screen,Map<String,String> messages){
             this(userId,events,notifications,nextCursor,screen,messages,null);
@@ -43,7 +41,7 @@ public final class MatchInboxController {
         return json(200,Map.of("version",1,"requestId",request,"result",new PageView(actor,
             page.events().stream().map(e->composer.event(e,previews)).toList(),page.notifications().stream().map(e->composer.event(e,previews)).toList(),
             page.nextCursor(),composer.compose(page.events(),request,components!=null&&registryDemo),composer.messages(),
-            messaging && "overview-v1".equals(inbox) ? OVERVIEW : null)),components!=null);
+            messaging ? InboxOverview.forHeader(inbox) : null)),components!=null);
     }
     @GetMapping("/v1/matches/{matchId}")
     ResponseEntity<byte[]> detail(@AuthenticationPrincipal Jwt jwt,
