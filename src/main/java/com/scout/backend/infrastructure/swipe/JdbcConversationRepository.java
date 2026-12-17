@@ -1,5 +1,6 @@
 package com.scout.backend.infrastructure.swipe;
 
+import com.scout.backend.domain.swipe.MessageText;
 import com.scout.backend.domain.swipe.SwipeFailure;
 import java.sql.*;
 import java.time.Instant;
@@ -58,8 +59,7 @@ public final class JdbcConversationRepository {
     }
 
     public Message send(UUID actor, UUID match, UUID key, String text) {
-        if (key == null || text == null || text.isBlank() || text.indexOf(0) >= 0
-                || text.codePointCount(0,text.length()) > 2000) throw new SwipeFailure("invalid_input");
+        if (key == null || !MessageText.valid(text)) throw new SwipeFailure("invalid_input");
         return transaction(actor,match,true,c -> {
             try (var q = c.prepareStatement("SELECT " + COLUMNS + """
                     FROM app.match_message WHERE match_id=? AND sender_id=current_setting('scout.actor')::uuid
