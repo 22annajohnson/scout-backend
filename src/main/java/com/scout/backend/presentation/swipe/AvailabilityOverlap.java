@@ -129,15 +129,18 @@ public record AvailabilityOverlap(String id, Parameters parameters) implements S
 
     static void validate(JsonNode parameters, Mode mode) {
         if (mode == Mode.NONE) throw new IllegalArgumentException("Unexpected availability");
+        if (parameters.path("days").size()!=7 || parameters.path("selectedDay").asInt()<1
+                || parameters.path("selectedDay").asInt()>7) throw new IllegalArgumentException("Invalid availability week");
         int weekday = 1;
         for (var day : parameters.path("days")) {
             if (day.path("day").asInt()!=weekday++ || (mode == Mode.SHARED && !day.path("player").equals(day.path("both"))))
                 throw new IllegalArgumentException("Invalid shared day");
             for (String key : List.of("viewer","player","both")) {
+                if (day.path(key).size()>16) throw new IllegalArgumentException("Too many windows");
                 int previous = -1;
                 for (var segment : day.path(key)) {
                     int start = segment.path("start").asInt(), end = segment.path("end").asInt();
-                    if (start <= previous || start >= end) throw new IllegalArgumentException("Invalid availability interval");
+                    if (start <= previous || start >= end || end > 1000) throw new IllegalArgumentException("Invalid availability interval");
                     if ("both".equals(key)) for (String owner : List.of("viewer","player")) {
                         boolean contained = false;
                         for (var own : day.path(owner))

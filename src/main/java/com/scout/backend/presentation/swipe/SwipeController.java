@@ -29,7 +29,7 @@ public final class SwipeController {
         return Integer.parseInt(limit);
     }
     @GetMapping("/v1/swipe/candidates")
-    ResponseEntity<String> candidates(@AuthenticationPrincipal Jwt jwt,
+    ResponseEntity<byte[]> candidates(@AuthenticationPrincipal Jwt jwt,
             @RequestHeader(value="X-Scout-Capabilities",required=false) String capability,@RequestHeader(value="X-Scout-Components",required=false)String components, jakarta.servlet.http.HttpServletRequest request) {
         var actor = actor(jwt, capability);
         var week = AvailabilityOverlap.Mode.from(Collections.list(request.getHeaders("X-Scout-Availability")));
@@ -37,10 +37,10 @@ public final class SwipeController {
         var response = ResponseEntity.ok().header("Cache-Control","no-store");
         if (page.radiusMiles() != null) response.header("X-Scout-Radius-Miles", page.radiusMiles().toString());
         if (page.offerExpansion()) response.header("X-Scout-Expansion-Miles", "62");
-        return response.contentType(MediaType.APPLICATION_JSON).body(contract.response(contract.deck(actor, page.candidates(), UUID.randomUUID().toString(),week),components!=null,week));
+        return response.contentType(MediaType.APPLICATION_JSON).body(contract.encode(contract.deck(actor, page.candidates(), UUID.randomUUID().toString(),week),components!=null,week));
     }
     @PostMapping(value="/v1/swipe/actions", consumes=MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<String> submit(@AuthenticationPrincipal Jwt jwt,
+    ResponseEntity<byte[]> submit(@AuthenticationPrincipal Jwt jwt,
             @RequestHeader(value="X-Scout-Capabilities",required=false) String capability, @RequestBody String body, jakarta.servlet.http.HttpServletRequest request) {
         var actor = actor(jwt, capability);
         return json(200, contract.envelope(UUID.randomUUID().toString(), repository.submit(actor, contract.command(body), expansion(request))));
@@ -61,7 +61,7 @@ public final class SwipeController {
         return accounts.requireVerifiedAccount(UUID.fromString(jwt.getSubject()), jwt.getTokenValue());
     }
     @ExceptionHandler(SwipeFailure.class)
-    ResponseEntity<String> failure(SwipeFailure failure) {
+    ResponseEntity<byte[]> failure(SwipeFailure failure) {
         int status = switch (failure.code()) {
             case "storage_unavailable" -> 503;
             case "unsupported_capability" -> 426;
@@ -83,16 +83,16 @@ public final class SwipeController {
         return error(status, failure.code(), message);
     }
     @ExceptionHandler(AccountAccessException.class)
-    ResponseEntity<String> accountFailure(AccountAccessException failure) {
+    ResponseEntity<byte[]> accountFailure(AccountAccessException failure) {
         int status = switch (failure.reason()) { case UNAUTHENTICATED -> 401; case FORBIDDEN -> 403; case PROVIDER_UNAVAILABLE -> 503; };
         return error(status, failure.reason().name().toLowerCase(Locale.ROOT), status == 503
             ? "Account verification is temporarily unavailable." : "Sign in with a confirmed account to continue.");
     }
-    private ResponseEntity<String> error(int status, String code, String message) {
+    private ResponseEntity<byte[]> error(int status, String code, String message) {
         return json(status, Map.of("version", 1, "requestId", UUID.randomUUID().toString(),
             "error", Map.of("code", code, "message", message, "retryable", status == 503)));
     }
-    private ResponseEntity<String> json(int status, Object body) {
-        return ResponseEntity.status(status).header("Cache-Control", "no-store").contentType(MediaType.APPLICATION_JSON).body(contract.response(body));
+    private ResponseEntity<byte[]> json(int status, Object body) {
+        return ResponseEntity.status(status).header("Cache-Control", "no-store").contentType(MediaType.APPLICATION_JSON).body(contract.encode(body,false,AvailabilityOverlap.Mode.NONE));
     }
 }

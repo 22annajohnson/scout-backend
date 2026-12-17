@@ -56,7 +56,7 @@ class ProfileSeedRepositoryTests {
                         .hasMessage("photo_not_found");
                     c.createStatement().executeUpdate("DELETE FROM app.discovery_exclusion");
                 }
-                var contract=new com.scout.backend.presentation.swipe.SwipeContract();
+                var contract=new CheckedSwipeContract();
                 assertThat(contract.response(contract.deck(actor,deck,"real-profile-deck"),true)).contains("YOUR MATCH VIBE","vibe.title").doesNotContain("96%","MatchVibe");
                 var liked=deck.stream().filter(Candidate::incomingLike).findFirst().orElseThrow();
                 var choice=new Command(UUID.randomUUID(),liked.id(),Decision.like);var receipt=enabled.submit(actor,choice);assertThat(receipt.matchStatus()).isEqualTo("matched");assertThat(enabled.submit(actor,choice)).isEqualTo(receipt);

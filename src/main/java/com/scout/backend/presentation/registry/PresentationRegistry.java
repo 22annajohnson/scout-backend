@@ -22,6 +22,7 @@ public final class PresentationRegistry {
     private PresentationRegistry() throws IOException {
         var loaded=new HashMap<String,JsonSchema>();
         for(var entry:FILES.entrySet()) {
+            if (entry.getKey().equals("swipe-v1")) continue; // Output schema is tested outside the service.
             String path="/contracts/presentation-tree-v1/contexts/"+entry.getKey()+"/"+entry.getValue()+".schema.json";
             try(var input=getClass().getResourceAsStream(path)) {
                 if(input==null)throw new IOException("Missing generated presentation context");
