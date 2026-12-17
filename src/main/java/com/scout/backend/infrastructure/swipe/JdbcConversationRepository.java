@@ -12,7 +12,7 @@ public final class JdbcConversationRepository {
     public JdbcConversationRepository(DataSource source) { this.source = source; }
 
     public record Message(UUID clientMessageId, long sequence, boolean fromMe, String text, Instant sentAt) {}
-    public record History(List<Message> messages, Long nextBefore, long readThrough) {}
+    public record History(List<Message> messages, Long nextBefore, long readThrough, String peerName) {}
     private static final String COLUMNS = """
         client_message_id, position, sender_id=current_setting('scout.actor')::uuid, body, sent_at
         """;
@@ -106,11 +106,17 @@ public final class JdbcConversationRepository {
             boolean more = items.size() > 30;
             if (more) items.removeLast();
             Collections.reverse(items);
-            try (var q = c.prepareStatement("SELECT position FROM app.message_read_position WHERE match_id=?")) {
+            try (var q = c.prepareStatement("""
+                    SELECT coalesce(r.position,0),p.name
+                    FROM app.match_event e JOIN app.swipe_profile p ON p.candidate_id=e.peer_candidate_id
+                    LEFT JOIN app.message_read_position r ON r.match_id=e.match_id
+                    WHERE e.match_id=?
+                    """)) {
                 q.setObject(1,match);
                 try (var rows = q.executeQuery()) {
+                    if (!rows.next()) throw new SwipeFailure("match_not_found");
                     return new History(List.copyOf(items),more ? items.getFirst().sequence() : null,
-                        rows.next() ? rows.getLong(1) : 0);
+                        rows.getLong(1), rows.getString(2));
                 }
             }
         });

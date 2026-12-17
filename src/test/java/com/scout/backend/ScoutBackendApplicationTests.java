@@ -104,6 +104,26 @@ class ScoutBackendApplicationTests {
             .POST(HttpRequest.BodyPublishers.ofString("{}"));
         assertThat(client.send(invalid.build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(422);
     }
+    @Test void messageRoutesRequireSessionAndCapabilityBeforeStorage() throws Exception {
+        String path = "/v1/matches/20000000-0000-4000-8000-000000000001/messages";
+        assertThat(get(path,null).statusCode()).isEqualTo(401);
+        assertThat(get(path,validToken()).statusCode()).isEqualTo(426);
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:"+port+path))
+            .header("Authorization","Bearer "+validToken()).header("X-Scout-Capabilities","messages-v1");
+        assertThat(client.send(request.GET().build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(426);
+        request.header("X-Scout-Components","presentation-tree-v1");
+        var response = client.send(request.GET().build(),HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(503);
+        assertThat(response.body()).contains("storage_unavailable");
+        for(String suffix : java.util.List.of("","/read")) {
+            var post = HttpRequest.newBuilder(URI.create("http://localhost:"+port+path+suffix))
+                .header("Content-Type","application/json").header("X-Scout-Capabilities","messages-v1")
+                .POST(HttpRequest.BodyPublishers.ofString("{}"));
+            assertThat(client.send(post.build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(401);
+            post.header("Authorization","Bearer "+validToken());
+            assertThat(client.send(post.build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(422);
+        }
+    }
     @Test void inboxRequiresVerifiedIdentityAndExactCapability() throws Exception {
         for(String path:java.util.List.of("/v1/matches","/v1/matches/20000000-0000-4000-8000-000000000001","/v1/matches/20000000-0000-4000-8000-000000000001/photos/30000000-0000-4000-8000-000000000001")){
             assertThat(get(path,null).statusCode()).isEqualTo(401);
