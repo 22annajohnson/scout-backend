@@ -19,6 +19,46 @@ class SwipeContractTests {
         return new Candidate(UUID.fromString("20000000-0000-4000-8000-000000000001"), "Alex", 28, introduction,
             "Pickleball", development, List.of(new Photo(UUID.fromString("30000000-0000-4000-8000-000000000001"), "Alex’s first profile photo")));
     }
+    @Test void runtimeGuardsDoNotDependOnOutputSchemas() throws Exception {
+        var api = new SwipeContract();
+        var card = candidate(false,null);
+        var mode = AvailabilityOverlap.Mode.NONE;
+        var valid = mapper.readTree(api.encode(api.deck(actor,List.of(card),"test"),true,mode));
+        String root = "/result/candidates/0/screen/components/0";
+        for (String path : List.of(root+"/parameters/passAction",
+                "/result/candidates/0/matchPresentation/components/0/components/0/parameters/close/action")) {
+            var bad = valid.deepCopy();
+            ((ObjectNode) bad.at(path)).put("operation","unsafe");
+            assertThatThrownBy(() -> api.validateResponse(bad,true,mode)).hasMessage("Invalid swipe action");
+        }
+        assertThatThrownBy(() -> api.deck(actor,Collections.nCopies(11,card),"test")).hasMessage("Too many candidates");
+        assertThatThrownBy(() -> api.deck(actor,List.of(candidate(false,"x".repeat(241))),"test"))
+            .hasMessage("Invalid swipe text");
+        assertThatThrownBy(() -> api.encode(api.deck(actor,List.of(card,card),"test"),true,mode))
+            .hasMessage("Invalid candidate identity");
+        assertThatThrownBy(() -> api.encode(Map.of("text","🏓".repeat(140000)),true,mode))
+            .hasMessage("Swipe response too large");
+    }
+
+    @Test void tenCardAllocationBudget() throws Exception {
+        var bean = java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean instanceof com.sun.management.ThreadMXBean);
+        var memory = (com.sun.management.ThreadMXBean)bean;
+        org.junit.jupiter.api.Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported()
+            && memory.isThreadAllocatedMemoryEnabled());
+        var api = new SwipeContract();
+        var cards = new ArrayList<Candidate>();
+        for (int i=0;i<10;i++) cards.add(new Candidate(UUID.randomUUID(),"Alex",28,"Test",
+            "Pickleball",false,candidate(false,null).photos()));
+        var mode = AvailabilityOverlap.Mode.PUBLISHED;
+        Runnable encode = () -> api.encode(api.deck(actor,cards,"test",mode),true,mode);
+        for (int i=0;i<10;i++) encode.run();
+        long thread = Thread.currentThread().threadId();
+        long start = memory.getThreadAllocatedBytes(thread);
+        for (int i=0;i<10;i++) encode.run();
+        assertThat((memory.getThreadAllocatedBytes(thread)-start)/10).isLessThan(4L*1024*1024);
+    }
+
     @Test void wednesdayAfternoonShowsMorningHoursButSuggestsOnlyRemainingTime() throws Exception {
         var zone = java.time.ZoneId.of("America/New_York");
         var peer = new WeeklyAvailability(java.time.ZoneId.of("UTC"), List.of(
@@ -28,7 +68,7 @@ class SwipeContractTests {
         var base = candidate(false,"Test");
         var profile = new com.scout.backend.domain.profile.ProfileDraft("Alex",28,"pickleball",
             List.of(base.photos().getFirst().id()),"Test","confident","challenge",Set.of("pickupGames"),null,peer);
-        var contract = new SwipeContract();
+        var contract = new CheckedSwipeContract();
         for (int hour : List.of(15,19)) {
             var now = java.time.ZonedDateTime.of(2026,12,16,hour,0,0,0,zone).toInstant();
             var upcoming = mine.overlap(peer,now);
@@ -52,7 +92,7 @@ class SwipeContractTests {
     }
 
     @Test void weeklyOfferIsOptInAndOnlyRevealsSharedPeerMinutes() throws Exception {
-        var contract = new SwipeContract();
+        var contract = new CheckedSwipeContract();
         var base = candidate(false,"Test");
         var zone = java.time.ZoneId.of("America/New_York");
         var now = java.time.Instant.parse("2026-12-14T12:00:00Z");
@@ -104,7 +144,7 @@ class SwipeContractTests {
     }
     @Test void sampleDetailsRequireBothExplicitOptInAndFictionalProfile() throws Exception {
         for (boolean enabled : List.of(false, true)) for (boolean fictional : List.of(false, true)) {
-            var contract = new SwipeContract(enabled);
+            var contract = new CheckedSwipeContract(enabled);
             var result = mapper.readTree(contract.response(contract.deck(actor,
                 List.of(candidate(fictional, "Persisted introduction")), "demo")));
             assertThat(mapper.readTree(contract.response(contract.deck(actor,
@@ -121,11 +161,11 @@ class SwipeContractTests {
             }
         }
         var ordinary = candidate(false, null);
-        assertThat(mapper.<JsonNode>valueToTree(new SwipeContract(true).deck(actor, List.of(ordinary), "same")))
-            .isEqualTo(mapper.valueToTree(new SwipeContract().deck(actor, List.of(ordinary), "same")));
+        assertThat(mapper.<JsonNode>valueToTree(new CheckedSwipeContract(true).deck(actor, List.of(ordinary), "same")))
+            .isEqualTo(mapper.valueToTree(new CheckedSwipeContract().deck(actor, List.of(ordinary), "same")));
     }
     @Test void representativeGoldenAndRealStateComposition() throws Exception {
-        var contract = new SwipeContract();
+        var contract = new CheckedSwipeContract();
         String json = contract.response(contract.deck(actor, List.of(candidate(true, "Looking for friendly games.")), "swipe-example"));
         var fixture = Path.of("contracts/swipe-v1/examples/deck.json");
         if (Boolean.getBoolean("updateSwipeGolden")) { Files.createDirectories(fixture.getParent()); Files.writeString(fixture, mapper.writerWithDefaultPrettyPrinter().writeValueAsString(mapper.readTree(json)) + "\n"); }
@@ -144,7 +184,7 @@ class SwipeContractTests {
         contract.response(contract.deck(actor, List.of(), "empty"));
     }
     @Test void detailLeavesAreClosedReusableAndHaveUniqueEntryIds() throws Exception {
-        var contract=new SwipeContract();
+        var contract=new CheckedSwipeContract();
         var baseline=mapper.readTree(contract.response(contract.deck(actor,List.of(candidate(false,null)),"details")));
         String body="/result/candidates/0/screen/components/0/components/1/components";
         contract.validateResponse(baseline);
@@ -169,7 +209,7 @@ class SwipeContractTests {
         contract.validateResponse(nested);
     }
     @Test void closedActionsAndRetryReceipt() throws Exception {
-        var contract = new SwipeContract();
+        var contract = new CheckedSwipeContract();
         var command = new Command(UUID.randomUUID(), candidate(false,null).id(), Decision.like);
         String valid = mapper.writeValueAsString(command);
         assertThat(contract.command(valid)).isEqualTo(command);
@@ -198,7 +238,7 @@ class SwipeContractTests {
         assertThatThrownBy(() -> contract.command("null")).hasMessage("invalid_input");
     }
     @Test void semanticBoundariesRejectInvalidIndependentMutations() throws Exception {
-        var contract = new SwipeContract();
+        var contract = new CheckedSwipeContract();
         var baseline = mapper.readTree(contract.response(contract.deck(actor,List.of(candidate(false,null)),"test")));
         contract.validateResponse(baseline);
         var wrongId=baseline.deepCopy();((ObjectNode)wrongId.at("/result/candidates/0")).put("candidateId",UUID.randomUUID().toString());
@@ -209,7 +249,7 @@ class SwipeContractTests {
         assertThatThrownBy(()->contract.validateResponse(unknown)).hasMessage("Invalid swipe response");
     }
     @Test void matchPresentationIsComposableButCannotAuthorizeOrReferenceAnotherCandidate() throws Exception {
-        var contract = new SwipeContract();
+        var contract = new CheckedSwipeContract();
         var baseline = mapper.readTree(contract.response(contract.deck(actor,List.of(candidate(false,null)),"match")));
         contract.validateResponse(baseline);
         String path="/result/candidates/0/matchPresentation/components/0";

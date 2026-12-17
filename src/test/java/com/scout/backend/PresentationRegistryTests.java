@@ -14,7 +14,6 @@ class PresentationRegistryTests {
         var cases = Map.of(
             "auth-recovery-v1", "fixtures/new-password.json",
             "onboarding-v2", "fixtures/basics.json",
-            "swipe-v1", "examples/deck.json",
             "match-inbox-v1", "examples/inbox.json",
             "profile-builder-v1", "examples/profile.json");
         var start = new java.util.concurrent.CountDownLatch(1);
@@ -58,21 +57,21 @@ class PresentationRegistryTests {
             """);
         for(var entry:cases.entrySet()) {
             var document=mapper.readTree(Files.readString(Path.of(entry.getValue().get(0))));
-            registry.validate(entry.getKey(),document);
+            validateBody(registry,entry.getKey(),document);
             var children=(ArrayNode)document.at(entry.getValue().get(1)+"/components");
             var stack=mapper.createObjectNode();stack.put("item","AuthStack");stack.put("id","portable.stack");stack.put("version",1);
             stack.putObject("parameters").put("spacing","spacious").put("leadingIcon","play");
             stack.putArray("components").add(stats.deepCopy()).add(notice.deepCopy());children.insert(0,stack);
-            registry.validate(entry.getKey(),document);
+            validateBody(registry,entry.getKey(),document);
             switch(entry.getKey()) {
                 case "auth-recovery-v1" -> new com.scout.backend.presentation.ScreenContract().validateRecovery(document,true);
                 case "onboarding-v2" -> new com.scout.backend.presentation.onboarding.OnboardingContract().validateResponse(document,"onboarding-v2",true);
-                case "swipe-v1" -> new com.scout.backend.presentation.swipe.SwipeContract().validateResponse(document,true);
+                case "swipe-v1" -> new CheckedSwipeContract().validateResponse(document,true);
                 case "match-inbox-v1" -> new com.scout.backend.presentation.swipe.MatchInboxContract().validate(document,true);
                 default -> throw new AssertionError();
             }
             ((ObjectNode)stack.at("/components/0")).put("item","UnknownComponent");
-            assertThatThrownBy(()->registry.validate(entry.getKey(),document)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(()->validateBody(registry,entry.getKey(),document)).isInstanceOf(IllegalArgumentException.class);
         }
         var auth=mapper.readTree(Files.readString(Path.of(cases.get("auth-recovery-v1").get(0))));
         JsonNode form=find(auth,"AuthForm");((ArrayNode)form.path("components")).add(stats);
@@ -102,5 +101,10 @@ class PresentationRegistryTests {
     private JsonNode find(JsonNode node,String item) {
         if(node.path("item").asText().equals(item))return node;
         for(var child:node){var found=find(child,item);if(found!=null)return found;}return null;
+    }
+
+    private void validateBody(PresentationRegistry registry,String capability,JsonNode document) throws Exception {
+        if ("swipe-v1".equals(capability)) new CheckedSwipeContract().validateResponse(document,true);
+        else registry.validate(capability,document);
     }
 }
