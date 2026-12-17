@@ -25,6 +25,7 @@ sudo -u postgres psql -Xq -v ON_ERROR_STOP=1 -c "ALTER ROLE postgres PASSWORD 'r
 export PGHOST=127.0.0.1 PGPORT=5432 PGUSER=postgres PGPASSWORD=runner-only
 run_test() { java -cp '.github/database/flyway/target/dependency/*' .github/database/flyway/Migrate.java test; }
 local_sql < .github/database/mock-persona.sql
+local_sql < .github/database/mock-realtime.sql
 run_test
 run_test | grep -Fx 'Applied migrations: 0'
 local_sql < .github/database/check-demo.sql
