@@ -166,7 +166,8 @@ jobs:
   migrate-development:
     name: Apply pending migrations to Scout Sports V3
     needs: required
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    # Optional checks may skip. Use the aggregate verdict instead of implicit success().
+    if: "!cancelled() && needs.required.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/develop'"
     environment: development
     runs-on: ubuntu-24.04
     timeout-minutes: 10

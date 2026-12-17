@@ -21,3 +21,9 @@ class DatabaseAuditTests(unittest.TestCase):
                        {**self.base, "policy:extra": "open"}):
             with self.assertRaises(SystemExit):
                 compare(self.base, self.seed, actual)
+
+    def test_deployment_uses_explicit_aggregate_success_even_when_optional_jobs_skip(self):
+        workflow = Path(__file__).parents[1] / "workflows/repository-validation.yml"
+        job = workflow.read_text().split("  migrate-development:", 1)[1]
+        self.assertIn("needs: required", job)
+        self.assertIn("""if: "!cancelled() && needs.required.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/develop'" """.strip(), job)
