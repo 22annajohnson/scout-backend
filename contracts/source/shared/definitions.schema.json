@@ -9488,6 +9488,41 @@
         "version",
         "parameters"
       ]
+    },
+    "threadMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "clientMessageId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "fromMe": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "sentAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "clientMessageId",
+        "sequence",
+        "fromMe",
+        "text",
+        "sentAt"
+      ]
     }
   }
 }
