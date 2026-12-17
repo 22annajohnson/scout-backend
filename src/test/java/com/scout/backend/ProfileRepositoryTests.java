@@ -80,6 +80,15 @@ class ProfileRepositoryTests {
                 assertThat(swipe.candidates(alice).getFirst().details().weekVisible()).isTrue();
                 repo.submit(bob,command(4,"publish","{}"));
                 assertThat(swipe.candidates(alice).getFirst().details().weekVisible()).isFalse();
+                // A move takes effect in discovery only after explicit publication.
+                repo.submit(bob,command(5,"saveLocation","{\"location\":{\"latitude\":43.54,\"longitude\":-70.85,\"radiusMiles\":20}}"));
+                assertThat(swipe.candidates(alice)).hasSize(1);
+                repo.submit(bob,command(6,"publish","{}"));
+                assertThat(swipe.candidates(alice)).isEmpty();
+                assertThat(swipe.candidates(bob)).isEmpty();
+                repo.submit(bob,command(7,"saveLocation","{\"location\":{\"latitude\":40.79,\"longitude\":-73.97,\"radiusMiles\":20}}"));
+                repo.submit(bob,command(8,"publish","{}"));
+                assertThat(swipe.candidates(alice)).hasSize(1);
                 UUID peer=candidates.getFirst().id();var choice=new com.scout.backend.domain.swipe.SwipeRepository.Command(UUID.randomUUID(),peer,com.scout.backend.domain.swipe.SwipeRepository.Decision.like);
                 var receipt=swipe.submit(alice,choice);assertThat(swipe.submit(alice,choice)).isEqualTo(receipt);assertThat(swipe.candidates(alice)).isEmpty();
                 UUID aliceCandidate;try(var q=c.prepareStatement("SELECT candidate_id FROM app.player_profile_publication WHERE user_id=?")){q.setObject(1,alice);try(var r=q.executeQuery()){r.next();aliceCandidate=r.getObject(1,UUID.class);}}
