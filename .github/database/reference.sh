@@ -2,7 +2,14 @@
 # Disposable GitHub runner only. Never use hosted credentials here.
 set -euo pipefail
 python3 .github/database/check.py
-./mvnw -q -f .github/database/flyway/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies
+# Use the runner's Maven for the isolated Flyway POM. Retry downloads only.
+for attempt in 1 2 3; do
+  if mvn -B -ntp -f .github/database/flyway/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies; then
+    break
+  fi
+  if [[ "$attempt" == 3 ]]; then exit 1; fi
+  sleep "$((attempt * 5))"
+done
 sudo systemctl start postgresql
 sudo -u postgres createdb scout_audit
 local_sql() { sudo -u postgres psql -XqAt -v ON_ERROR_STOP=1 -d scout_audit; }
