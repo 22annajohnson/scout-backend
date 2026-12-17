@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate self-contained schemas and a deterministic, commit-pinnable mobile export.
 
-Only contracts/source and fixtures/mobile-export.json are authored. Runtime validators
+The authored inputs are contracts/source, fixtures and mobile-export.json. Runtime validators
 keep their existing self-contained bundle paths; no network schema resolution occurs.
 """
 import argparse
@@ -178,20 +178,37 @@ def generate(root=ROOT):
     contracts = root / "contracts"
     shared = decode((contracts / "source/shared/definitions.schema.json").read_bytes())
     check_refs(shared)
+    # Only materialize grammars with a Java validator. The registry and profile
+    # base are inputs to the contextual grammar, never separate artifacts.
     outputs = {}
+    validators = {
+        "screen": ("v1", "composition-v1", "composition-v2", "auth-flow-v1", "auth-flow-v2", "auth-recovery-v1"),
+        "action": ("onboarding-v1", "profile-builder-v1", "swipe-v1"),
+        "response": ("onboarding-v1", "onboarding-v2", "swipe-v1", "match-inbox-v1", "messages-v1"),
+    }
+    sources = {}
     for path in sorted((contracts / "source").glob("*/*.schema.json")):
         if path.parent.name == "shared":
             continue
         relative = str(path.relative_to(contracts / "source"))
-        outputs["contracts/" + relative] = encoded(bundle(decode(path.read_bytes()), shared))
-    registry_path = "contracts/presentation-tree-v1/registry.schema.json"
-    if registry_path in outputs:
-        registry = decode(outputs[registry_path])
-        contexts = decode((contracts / "source/presentation-tree-v1/contexts.json").read_bytes())
-        for context in contexts["contexts"]:
-            base = decode(outputs["contracts/" + context["source"]])
-            target = "contracts/presentation-tree-v1/contexts/" + context["source"]
-            outputs[target] = encoded(registry_context(base, registry, context["slots"]))
+        source = decode(path.read_bytes())
+        if source.get("$schema") != SCHEMA:
+            raise ValueError("Expected JSON Schema 2020-12")
+        if "$defs" in source:
+            source = bundle(source, shared)
+        else:
+            check_refs(source)
+        sources[relative] = source
+    for kind, capabilities in validators.items():
+        for capability in capabilities:
+            relative = f"{capability}/{kind}.schema.json"
+            outputs["contracts/" + relative] = encoded(sources[relative])
+    registry = sources["presentation-tree-v1/registry.schema.json"]
+    contexts = decode((contracts / "source/presentation-tree-v1/contexts.json").read_bytes())
+    for context in contexts["contexts"]:
+        base = sources[context["source"]]
+        target = "contracts/presentation-tree-v1/contexts/" + context["source"]
+        outputs[target] = encoded(registry_context(base, registry, context["slots"]))
     config = decode((contracts / "mobile-export.json").read_bytes())
     if set(config) != {"version", "files"} or config["version"] != 1:
         raise ValueError("Invalid mobile export version")
@@ -204,14 +221,12 @@ def generate(root=ROOT):
             raise ValueError("Export paths must stay in contracts and Resources")
         if source in entries or local in locals_seen:
             raise ValueError("Duplicate export source or destination")
-        if item["kind"] not in ("schema", "fixture") or type(item["mobileBundle"]) is not bool:
-            raise ValueError("Invalid export kind or mobileBundle")
-        if item["kind"] == "schema" and (item["mobileBundle"] or source not in outputs):
-            raise ValueError("Schemas must be generated and never mobile-bundled")
+        if item["kind"] != "fixture" or item["mobileBundle"] is not True or source.endswith(".schema.json"):
+            raise ValueError("Export only consumed mobile fixtures")
         path = (root / source).resolve()
         if not path.is_relative_to(contracts.resolve()):
             raise ValueError("Export escapes contract directory")
-        data = outputs[source] if source in outputs else path.read_bytes()
+        data = path.read_bytes()
         decode(data)
         entries[source] = data
         locals_seen.add(local)
