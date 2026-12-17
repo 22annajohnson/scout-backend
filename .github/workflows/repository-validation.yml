@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: repository-validation-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/develop' }}
 
 jobs:
   changes:
@@ -115,15 +115,30 @@ jobs:
             --build-arg RUNTIME_IMAGE=mirror.gcr.io/library/eclipse-temurin:21-jre-jammy@sha256:c49679030e6d840bd2ec87f6f0fe4bef44f788db4b80128c2b09f71563aa1a7f .
           python3 scripts/smoke-container.py scout-backend:ci
 
+  migration-test:
+    name: Test migrations on disposable PostgreSQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: bash .github/database/reference.sh
+
   required:
     name: Repository validation
     if: always()
-    needs: [changes, docs, config, backend, contracts]
+    needs: [changes, docs, config, backend, contracts, migration-test]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check results
         env:
+          MIGRATION_RESULT: ${{ needs.migration-test.result }}
           CONTRACTS_RESULT: ${{ needs.contracts.result }}
           BACKEND_REQUIRED: ${{ needs.changes.outputs.backend }}
           BACKEND_RESULT: ${{ needs.backend.result }}
@@ -133,6 +148,7 @@ jobs:
           CONFIG_REQUIRED: ${{ needs.changes.outputs.config }}
           CONFIG_RESULT: ${{ needs.config.result }}
         run: |
+          test "$MIGRATION_RESULT" = success
           test "$DETECTION" = success
           test "$CONTRACTS_RESULT" = success
           check_result() {
@@ -146,3 +162,27 @@ jobs:
           check_result "$DOCS_REQUIRED" "$DOCS_RESULT"
           check_result "$CONFIG_REQUIRED" "$CONFIG_RESULT"
           check_result "$BACKEND_REQUIRED" "$BACKEND_RESULT"
+
+  migrate-development:
+    name: Apply pending migrations to Scout Sports V3
+    needs: required
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    environment: development
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: bash .github/database/reference.sh
+      - name: Verify target and migrate
+        env:
+          PGHOST: ${{ secrets.SCOUT_DB_HOST }}
+          PGUSER: ${{ secrets.SCOUT_DB_USER }}
+          PGPASSWORD: ${{ secrets.SCOUT_DB_PASSWORD }}
+          CA_CERT: ${{ secrets.SCOUT_DB_CA_CERT }}
+        run: bash .github/database/deploy.sh
