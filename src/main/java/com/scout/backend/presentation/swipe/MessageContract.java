@@ -3,11 +3,11 @@ package com.scout.backend.presentation.swipe;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.json.JsonWriteFeature;
 import com.fasterxml.jackson.databind.*;
+import com.scout.backend.domain.swipe.MessageText;
 import com.scout.backend.domain.swipe.SwipeFailure;
 import com.scout.backend.infrastructure.swipe.JdbcConversationRepository.*;
 import com.scout.backend.presentation.registry.PresentationRegistry;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public final class MessageContract {
@@ -52,8 +52,7 @@ public final class MessageContract {
                 if (value.size()!=2 || !value.path("text").isTextual()) throw invalid();
                 id(value.path("clientMessageId").asText());
                 String text = value.get("text").textValue();
-                if (text.isBlank() || text.indexOf(0)>=0 || text.codePointCount(0,text.length())>2000
-                        || !StandardCharsets.UTF_8.newEncoder().canEncode(text)) throw invalid();
+                if (!MessageText.valid(text)) throw invalid();
             }
             return value;
         } catch (IOException failure) { throw invalid(); }

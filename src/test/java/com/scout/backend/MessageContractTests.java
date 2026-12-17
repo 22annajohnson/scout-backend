@@ -94,6 +94,18 @@ class MessageContractTests {
         assertThat((memory.getThreadAllocatedBytes(thread)-start)/20).isLessThan(1024L*1024);
     }
 
+    @Test void rejectMessagesThatAreBlankOnIOSWithoutChangingRealText() throws Exception {
+        var api = new MessageContract();
+        var mapper = new ObjectMapper();
+        for (String blank : List.of("\u00a0", "\u202f", "\u2007", "\u0085", "\u200b", " \u200b\n\u00a0")) {
+            var body = mapper.createObjectNode().put("clientMessageId", UUID.randomUUID().toString());
+            body.put("text", blank);
+            assertThatThrownBy(() -> api.request(body.toString(), false)).hasMessage("invalid_input");
+            body.put("text", blank + "Hi");
+            assertThat(api.request(body.toString(), false).get("text").asText()).isEqualTo(blank + "Hi");
+        }
+    }
+
     @Test void inputIsClosedAndCannotChooseSender() throws Exception {
         var api = new MessageContract();
         String good = "{\"clientMessageId\":\""+UUID.randomUUID()+"\",\"text\":\"Hi\"}";
