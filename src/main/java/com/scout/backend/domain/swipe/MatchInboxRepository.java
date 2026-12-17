@@ -7,7 +7,15 @@ public interface MatchInboxRepository {
     record Event(UUID eventId,UUID matchId,UUID peerCandidateId,String createdAt,
                  boolean unread,boolean bannerPending,boolean celebrationPending,
                  UUID photoId,String name,boolean available) {}
-    record Page(List<Event> events,List<Event> notifications,UUID nextCursor) {}
+    record Preview(UUID clientMessageId,long sequence,boolean fromMe,String text,String sentAt,boolean unread) {}
+    record Page(List<Event> events,List<Event> notifications,UUID nextCursor,Map<UUID,Preview> previews) {
+        public Page(List<Event> events,List<Event> notifications,UUID nextCursor) {
+            this(events,notifications,nextCursor,Map.of());
+        }
+    }
+    default Page messages(UUID actor,UUID cursor,UUID focus) {
+        return page(actor,cursor,focus,false);
+    }
     Page page(UUID actor,UUID cursor,UUID focus,boolean onlyNew);
     default Page page(UUID actor,UUID cursor,boolean onlyNew){return page(actor,cursor,null,onlyNew);}
     Event detail(UUID actor,UUID match);

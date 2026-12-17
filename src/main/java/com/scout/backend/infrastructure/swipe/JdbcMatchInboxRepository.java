@@ -34,7 +34,13 @@ public final class JdbcMatchInboxRepository implements MatchInboxRepository {
             r.getTimestamp(4).toInstant().toString(),r.getBoolean(5),r.getBoolean(6),r.getBoolean(7),
             r.getObject(8,UUID.class),r.getString(9),r.getBoolean(10));
     }
-    @Override public Page page(UUID actor,UUID cursor,UUID focus,boolean onlyNew){return transaction(actor,c->{
+    @Override public Page page(UUID actor,UUID cursor,UUID focus,boolean onlyNew){
+        return load(actor,cursor,focus,onlyNew,false);
+    }
+    @Override public Page messages(UUID actor,UUID cursor,UUID focus){
+        return load(actor,cursor,focus,false,true);
+    }
+    private Page load(UUID actor,UUID cursor,UUID focus,boolean onlyNew,boolean messages){return transaction(actor,c->{
         if(cursor!=null&&focus!=null)throw new SwipeFailure("invalid_input");
         UUID anchor=focus!=null?focus:cursor;
         if(anchor!=null)try(var q=c.prepareStatement("SELECT 1 FROM app.match_event WHERE event_id=?")){
@@ -52,7 +58,28 @@ public final class JdbcMatchInboxRepository implements MatchInboxRepository {
         try(var q=c.prepareStatement(SELECT+" WHERE e.delivery='earlier' AND e.banner_seen_at IS NULL ORDER BY e.created_at,e.event_id LIMIT 5")){
             try(var r=q.executeQuery()){while(r.next())notifications.add(row(r));}
         }
-        return new Page(List.copyOf(events),List.copyOf(notifications),next);
+        var previews=new HashMap<UUID,Preview>();
+        if(messages){
+            var ids=java.util.stream.Stream.concat(events.stream(),notifications.stream())
+                .filter(Event::available).map(Event::matchId).distinct().toArray(UUID[]::new);
+            if(ids.length>0)try(var q=c.prepareStatement("""
+                SELECT t.id,m.client_message_id,m.position,m.sender_id=t.actor,m.body,m.sent_at,
+                    EXISTS(SELECT FROM app.match_message incoming
+                        WHERE incoming.match_id=t.id AND incoming.sender_id<>t.actor
+                        AND incoming.position>coalesce(r.position,0))
+                FROM (SELECT unnest(?::uuid[]) id, ?::uuid actor) t
+                CROSS JOIN LATERAL (SELECT * FROM app.match_message
+                    WHERE match_id=t.id ORDER BY position DESC LIMIT 1) m
+                LEFT JOIN app.message_read_position r ON r.match_id=t.id AND r.reader_id=t.actor
+                """)){
+                q.setArray(1,c.createArrayOf("uuid",ids));q.setObject(2,actor);
+                try(var r=q.executeQuery()){
+                    while(r.next())previews.put(r.getObject(1,UUID.class),new Preview(r.getObject(2,UUID.class),
+                        r.getLong(3),r.getBoolean(4),r.getString(5),r.getTimestamp(6).toInstant().toString(),r.getBoolean(7)));
+                }
+            }
+        }
+        return new Page(List.copyOf(events),List.copyOf(notifications),next,Map.copyOf(previews));
     });}
     @Override public Event detail(UUID actor,UUID match){return transaction(actor,c->{
         try(var q=c.prepareStatement(SELECT+" WHERE e.match_id=?")){
