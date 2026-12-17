@@ -507,7 +507,7 @@
             "parameters" : {
               "binding" : "location",
               "title" : "Find players nearby",
-              "helper" : "Only an approximate location is saved. Your exact position is never shown.",
+              "helper" : "Tap Use my location to update your area. Tap Save changes, then Save my profile to refresh your deck. Only your approximate location is saved.",
               "radiusLabel" : "Search radius",
               "minimumMiles" : 1,
               "maximumMiles" : 62,
