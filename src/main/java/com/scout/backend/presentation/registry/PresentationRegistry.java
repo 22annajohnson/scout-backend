@@ -34,7 +34,7 @@ public final class PresentationRegistry {
     }
     public static boolean negotiated(String header,String capability) {
         if(header==null)return false;
-        if(!VERSION.equals(header)||capability==null||!FILES.containsKey(capability))throw new IllegalArgumentException("Unsupported component registry");
+        if(!VERSION.equals(header)||capability==null||(!FILES.containsKey(capability) && !"messages-v1".equals(capability)))throw new IllegalArgumentException("Unsupported component registry");
         return true;
     }
     public JsonSchema schema(String capability) {
@@ -52,6 +52,12 @@ public final class PresentationRegistry {
         }
         for(var child:value)documents(child);
     }
+    public void validateNodes(JsonNode header, JsonNode empty) {
+        var ids = new HashSet<String>();
+        walk(header,1,ids);
+        walk(empty,1,ids);
+    }
+
     private void walk(JsonNode node,int depth,Set<String> ids) {
         if(depth>6||!ids.add(node.path("id").asText())||ids.size()>100)throw new IllegalArgumentException("Invalid shared tree bounds");
         var parameters=node.path("parameters");

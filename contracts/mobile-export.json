@@ -252,6 +252,12 @@
       "local": "Resources/profile-builder.json",
       "kind": "fixture",
       "mobileBundle": true
+    },
+    {
+      "source": "contracts/messages-v1/response.schema.json",
+      "local": "Resources/messages-v1-response.schema.json",
+      "kind": "schema",
+      "mobileBundle": false
     }
   ]
 }
