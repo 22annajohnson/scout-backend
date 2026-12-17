@@ -1,4 +1,16 @@
-# Explicit database changes
+# Development migrations
+
+After validation, pushes to develop run Flyway against Scout Sports V3 only.
+The first run compares the catalog to V011, allowing the exact development seed
+extension. It records version 11 in scout_migrations without replaying old SQL.
+A mismatch stops the job. Check the migration job before a manual Render deploy.
+
+Add the next numbered file under db/migrations, starting with V012__description.sql.
+Qualify app objects explicitly. Use transactional SQL without BEGIN or COMMIT.
+Never edit applied files. Test failures on disposable PostgreSQL and inspect
+history before retrying. No automatic repair, clean or production deployment.
+
+## Original manual provisioning notes (historical)
 
 Damon owns migrations. V001 is proposed for peer/human review, not applied to Supabase. It creates an unexposed `app` schema and a NOLOGIN runtime privilege group. It does not change Supabase-managed auth/storage schemas or expose tables through the Data API. Do not enable automatic schema initialization.
 
