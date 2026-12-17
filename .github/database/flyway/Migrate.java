@@ -14,7 +14,7 @@ class Migrate {
         String password = System.getenv("PGPASSWORD");
         var flyway = Flyway.configure().dataSource(url,user,password)
             .schemas("scout_migrations").createSchemas(true).cleanDisabled(true)
-            .locations("filesystem:db/migrations").validateMigrationNaming(true)
+            .locations("filesystem:db/migrations", "filesystem:db/development/persona").validateMigrationNaming(true)
             .baselineOnMigrate(false).baselineVersion("11").placeholderReplacement(false)
             .ignoreMigrationPatterns(new String[0]).load();
         try (var connection = DriverManager.getConnection(url,user,password);
