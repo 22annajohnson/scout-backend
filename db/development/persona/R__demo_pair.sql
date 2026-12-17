@@ -32,8 +32,8 @@ begin
    if not finish or pair.match_id is not null then continue; end if;
    if uid is null then raise exception 'Both demo identities required'; end if;
    ids[i] := uid;
-   insert into app.onboarding_draft(user_id,revision,current_step,reached_step,first_name,age,sport_id,completed_at)
-     values(uid,1,5,5,label,27+i,'pickleball',now());
+   insert into app.onboarding_draft(user_id,revision,current_step,reached_step,first_name,age,sport_id,completed_at,location_status,photo_status)
+     values(uid,1,5,5,label,27+i,'pickleball',now(),'skipped','skipped');
    insert into app.starter_profile(user_id,first_name,age,sport_id,latitude,longitude)
      values(uid,label,27+i,'pickleball',43.54,-70.85);
    insert into app.player_profile_photo(photo_id,user_id,jpeg)
@@ -66,3 +66,17 @@ begin
 end $$;
 revoke all on function public.scout_demo_pair(uuid,boolean) from public,anon,authenticated;
 grant execute on function public.scout_demo_pair(uuid,boolean) to service_role;
+
+-- Demo profiles supply photos and coordinates separately from onboarding.
+-- Repair only the original completed drafts for verified members of a demo pair.
+update app.onboarding_draft d
+set location_status='skipped', photo_status='skipped'
+from scout_helpers.demo_pairs p
+join app.swipe_match m on m.match_id=p.match_id
+join auth.users u on u.id in (m.user_low,m.user_high)
+where d.user_id=u.id and u.deleted_at is null
+  and u.raw_app_meta_data->>'scout_demo'=p.pair_id::text
+  and u.email in ('scout-'||p.pair_id||'-1@example.com','scout-'||p.pair_id||'-2@example.com')
+  and d.revision=1 and d.completed_at is not null and d.current_step=5 and d.reached_step=5
+  and d.location_status='unset' and d.photo_status='unset'
+  and d.latitude is null and d.longitude is null and d.photo_id is null;
