@@ -19,6 +19,10 @@ begin
  end loop;
  perform public.scout_demo_pair(op,true);
  r:=public.scout_demo_pair(op,true);
+ if (select count(*) from app.onboarding_draft d join auth.users u on u.id=d.user_id
+     where u.raw_app_meta_data->>'scout_demo'=r->>'pair' and d.completed_at is not null
+       and d.location_status='skipped' and d.photo_status='skipped')<>2
+ then raise exception 'Incomplete demo onboarding'; end if;
  if r->>'ready' is distinct from 'true' or (select count(*) from app.match_event)<>2
    or (select count(*) from app.player_profile_publication)<>2
    or (select count(*) from app.swipe_like)<>2 then raise exception 'Invalid pair'; end if;
