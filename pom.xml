@@ -84,6 +84,12 @@
                 <includes><include>**/*.schema.json</include></includes>
                 <excludes>
                     <exclude>source/**</exclude>
+                    <!-- CI validates these standalone definitions. The service reads contextual bundles. -->
+                    <exclude>presentation-tree-v1/registry.schema.json</exclude>
+                    <exclude>profile-builder-v1/response.schema.json</exclude>
+                    <exclude>v1/account.schema.json</exclude>
+                    <exclude>v1/session.schema.json</exclude>
+                    <exclude>v1/error.schema.json</exclude>
                     <exclude>messages-v1/response.schema.json</exclude>
                     <exclude>swipe-v1/response.schema.json</exclude>
                     <exclude>presentation-tree-v1/contexts/swipe-v1/response.schema.json</exclude>
