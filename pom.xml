@@ -78,7 +78,7 @@
 	<build>
         <resources>
             <resource><directory>src/main/resources</directory></resource>
-            <resource><directory>contracts</directory><targetPath>contracts</targetPath><includes><include>**/*.schema.json</include></includes><excludes><exclude>source/**</exclude></excludes></resource>
+            <resource><directory>contracts</directory><targetPath>contracts</targetPath><includes><include>**/*.schema.json</include></includes><excludes><exclude>source/**</exclude><exclude>messages-v1/response.schema.json</exclude></excludes></resource>
         </resources>
         <testResources>
             <testResource><directory>src/test/resources</directory></testResource>

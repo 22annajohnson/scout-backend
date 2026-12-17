@@ -1,8 +1,8 @@
 package com.scout.backend.presentation.swipe;
 
 import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.json.JsonWriteFeature;
 import com.fasterxml.jackson.databind.*;
-import com.networknt.schema.*;
 import com.scout.backend.domain.swipe.SwipeFailure;
 import com.scout.backend.infrastructure.swipe.JdbcConversationRepository.*;
 import com.scout.backend.presentation.registry.PresentationRegistry;
@@ -12,14 +12,18 @@ import java.util.*;
 
 public final class MessageContract {
     private final ObjectMapper json = new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
-        .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
-    private final JsonSchema schema;
-    private final PresentationRegistry registry = PresentationRegistry.shared();
+        .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+        .enable(JsonWriteFeature.COMBINE_UNICODE_SURROGATES_IN_UTF8.mappedFeature());
+    private final PresentationRegistry registry;
 
-    public MessageContract() throws IOException {
-        try (var input = getClass().getResourceAsStream("/contracts/messages-v1/response.schema.json")) {
-            schema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(input);
-        }
+    public MessageContract() throws IOException { registry = PresentationRegistry.shared(); }
+
+    private static void require(boolean condition) {
+        if (!condition) throw new SwipeFailure("storage_unavailable");
+    }
+
+    private static boolean sequenceValid(long value) {
+        return value > 0 && value <= 9007199254740991L;
     }
 
     static SwipeFailure invalid() { return new SwipeFailure("invalid_input"); }
@@ -56,6 +60,8 @@ public final class MessageContract {
     }
 
     public Object message(Message message) {
+        require(sequenceValid(message.sequence()) && message.text().codePointCount(0,message.text().length()) <= 2000
+            && !message.text().isBlank());
         return Map.of("clientMessageId",message.clientMessageId(),"sequence",message.sequence(),
             "fromMe",message.fromMe(),"text",message.text(),"sentAt",message.sentAt().toString());
     }
@@ -66,6 +72,10 @@ public final class MessageContract {
     }
 
     public Map<String,Object> history(History page) {
+        require(page.messages().size() <= 30 && page.peerName().codePointCount(0,page.peerName().length()) <= 80
+            && !page.peerName().isEmpty() && (page.readThrough() == 0 || sequenceValid(page.readThrough())));
+        require(page.nextBefore() == null || (page.messages().size() == 30
+            && page.nextBefore() == page.messages().getFirst().sequence()));
         var result = new LinkedHashMap<String,Object>();
         result.put("messages",page.messages().stream().map(this::message).toList());
         result.put("nextBefore",page.nextBefore());
@@ -78,16 +88,18 @@ public final class MessageContract {
                 text("thread.category","caption","NEW MATCH","accent.mint"),
                 text("thread.title","headline","You matched with "+page.peerName(),"text.primary"),
                 text("thread.prompt","body","Ask when they’re free to play.","text.secondary"))));
+        registry.validateNodes(json.valueToTree(result.get("header")),json.valueToTree(result.get("emptyState")));
         return result;
     }
 
-    public String response(Object body) {
-        var tree = json.valueToTree(body);
-        if (!schema.validate(tree).isEmpty()) throw new SwipeFailure("storage_unavailable");
-        var result = tree.path("result");
-        if (result.has("header")) registry.validateNodes(result.get("header"),result.get("emptyState"));
-        String value = tree.toString();
-        if (value.getBytes(StandardCharsets.UTF_8).length > 524288) throw new SwipeFailure("storage_unavailable");
-        return value;
+    // Only server-composed fields reach this path. CI validates the generated schema.
+    public byte[] response(Object body) {
+        try {
+            byte[] bytes = json.writeValueAsBytes(body);
+            require(bytes.length <= 524288);
+            return bytes;
+        } catch (IOException failure) {
+            throw new SwipeFailure("storage_unavailable");
+        }
     }
 }

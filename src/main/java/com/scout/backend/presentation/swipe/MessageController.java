@@ -37,7 +37,7 @@ public final class MessageController {
     }
 
     @GetMapping
-    ResponseEntity<String> history(@AuthenticationPrincipal Jwt jwt, @PathVariable String matchId,
+    ResponseEntity<byte[]> history(@AuthenticationPrincipal Jwt jwt, @PathVariable String matchId,
             @RequestHeader(value="X-Scout-Capabilities",required=false) String capability,
             @RequestHeader(value="X-Scout-Components",required=false) String components,
             @RequestParam(required=false) String before) {
@@ -48,7 +48,7 @@ public final class MessageController {
     }
 
     @PostMapping(consumes=MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<String> send(@AuthenticationPrincipal Jwt jwt, @PathVariable String matchId,
+    ResponseEntity<byte[]> send(@AuthenticationPrincipal Jwt jwt, @PathVariable String matchId,
             @RequestHeader(value="X-Scout-Capabilities",required=false) String capability, @RequestBody String body) {
         UUID actor = actor(jwt,capability), match = contract.id(matchId);
         var input = contract.request(body,false);
@@ -57,32 +57,32 @@ public final class MessageController {
     }
 
     @PostMapping(value="/read",consumes=MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<String> read(@AuthenticationPrincipal Jwt jwt, @PathVariable String matchId,
+    ResponseEntity<byte[]> read(@AuthenticationPrincipal Jwt jwt, @PathVariable String matchId,
             @RequestHeader(value="X-Scout-Capabilities",required=false) String capability, @RequestBody String body) {
         UUID actor = actor(jwt,capability), match = contract.id(matchId);
         long through = contract.request(body,true).get("throughSequence").longValue();
         return result(actor,match,Map.of("readThrough",store().read(actor,match,through)));
     }
 
-    private ResponseEntity<String> result(UUID user, UUID match, Map<String,Object> fields) {
+    private ResponseEntity<byte[]> result(UUID user, UUID match, Map<String,Object> fields) {
         var result = new LinkedHashMap<>(fields);
         result.put("userId",user);
         result.put("matchId",match);
         return json(200,"result",result);
     }
 
-    private ResponseEntity<String> json(int status, String key, Object body) {
+    private ResponseEntity<byte[]> json(int status, String key, Object body) {
         return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_JSON)
             .body(contract.response(Map.of("version",1,"requestId",UUID.randomUUID().toString(),key,body)));
     }
 
     @ExceptionHandler(AccountAccessException.class)
-    ResponseEntity<String> account(AccountAccessException failure) {
+    ResponseEntity<byte[]> account(AccountAccessException failure) {
         return error(new SwipeFailure(failure.reason().name().toLowerCase(Locale.ROOT)));
     }
 
     @ExceptionHandler(SwipeFailure.class)
-    ResponseEntity<String> error(SwipeFailure failure) {
+    ResponseEntity<byte[]> error(SwipeFailure failure) {
         int status = switch(failure.code()) {
             case "unauthenticated" -> 401;
             case "forbidden" -> 403;
