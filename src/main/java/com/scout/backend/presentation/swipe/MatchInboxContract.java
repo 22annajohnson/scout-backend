@@ -2,22 +2,18 @@ package com.scout.backend.presentation.swipe;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.*;
-import com.networknt.schema.*;
+import com.scout.backend.presentation.swipe.MatchInboxComposer.*;
+import com.scout.backend.presentation.registry.PresentationNode;
+import com.scout.backend.presentation.composition.Components.Notice;
+import com.fasterxml.jackson.core.json.JsonWriteFeature;
 import com.scout.backend.domain.swipe.*;
 import java.io.IOException;
 import java.util.*;
 
 public final class MatchInboxContract {
     private final ObjectMapper mapper=new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+        .enable(JsonWriteFeature.COMBINE_UNICODE_SURROGATES_IN_UTF8.mappedFeature())
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
-    private final JsonSchema schema;
-    private final com.scout.backend.presentation.registry.PresentationRegistry registry=com.scout.backend.presentation.registry.PresentationRegistry.shared();
-    public MatchInboxContract()throws IOException{
-        try(var in=getClass().getResourceAsStream("/contracts/match-inbox-v1/response.schema.json")){
-            if(in==null)throw new IOException("Missing inbox schema");
-            schema=JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(in);
-        }
-    }
     public MatchInboxRepository.Ack ack(String body){
         try{
             if(body.length()>128)throw new IllegalArgumentException();
@@ -26,56 +22,111 @@ public final class MatchInboxContract {
             return MatchInboxRepository.Ack.valueOf(value.path("kind").asText());
         }catch(IOException|IllegalArgumentException failure){throw new SwipeFailure("invalid_input");}
     }
-    public String response(Object body){return response(body,false);}
-    public String response(Object body,boolean shared){
-        var tree=mapper.valueToTree(body);validate(tree,shared);
+
+    // Full wire grammars run against the encoded bytes in CheckedInboxContract.
+    public byte[] encode(Object body,boolean shared){
+        if (!(body instanceof Map<?,?> envelope)) throw new IllegalArgumentException("Invalid inbox envelope");
+        require(envelope.size()==3 && Integer.valueOf(1).equals(envelope.get("version")));
+        require(envelope.get("requestId") instanceof String);
+        text((String)envelope.get("requestId"),80);
+        if (envelope.get("result") instanceof MatchInboxController.PageView page) {
+            require(page.userId()!=null && page.events().size()<=20 && page.notifications().size()<=5);
+            var events=new HashMap<UUID,EventView>();
+            for(var event:page.events()){
+                checkEvent(event);
+                require(events.put(event.eventId(),event)==null);
+            }
+            var notifications=new HashSet<UUID>();
+            for(var event:page.notifications()){
+                checkEvent(event);
+                require(event.bannerPending() && notifications.add(event.eventId()));
+                require(!events.containsKey(event.eventId()) || events.get(event.eventId()).equals(event));
+            }
+            require(page.nextCursor()==null || page.events().size()==20 &&
+                page.nextCursor().equals(page.events().getLast().eventId()));
+            var screen=page.screen();
+            require(screen.components().size()==1 && screen.requestId().equals(envelope.get("requestId")));
+            new Bounds(events.keySet(),shared).visit(screen.components().getFirst(),1);
+        } else if (envelope.get("result") instanceof Map<?,?> result) {
+            require(result.get("userId") instanceof UUID);
+            if(result.get("event") instanceof EventView event){require(result.size()==2);checkEvent(event);}
+            else require(result.size()==3 && result.get("eventId") instanceof UUID && result.get("kind") instanceof MatchInboxRepository.Ack);
+        } else if(envelope.get("error") instanceof Map<?,?> error){
+            require(error.size()==3 && error.get("retryable") instanceof Boolean && error.get("message") instanceof String);
+            text((String)error.get("message"),240);
+            require(Set.of("invalid_input","unsupported_capability","match_not_found","photo_not_found",
+                "storage_unavailable","unauthenticated","forbidden","provider_unavailable").contains(error.get("code")));
+        } else throw new IllegalArgumentException("Invalid inbox envelope");
         try{
-            String json=mapper.writeValueAsString(tree);
-            if(json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>262144)throw new IllegalArgumentException("Inbox response too large");
-            return json;
+            byte[] bytes=mapper.writeValueAsBytes(body);
+            require(bytes.length<=262144);
+            return bytes;
         }catch(IOException failure){throw new IllegalStateException(failure);}
     }
-    public void validate(JsonNode tree){validate(tree,false);}
-    public void validate(JsonNode tree,boolean shared){
-        if(shared)registry.validate("match-inbox-v1",tree);
-        if(!shared&&!schema.validate(tree).isEmpty())throw new IllegalArgumentException("Invalid match inbox response");
-        var result=tree.path("result");var events=new HashMap<String,JsonNode>();
-        for(String group:List.of("events","notifications")){
-            var groupIds=new HashSet<String>();
-            for(var event:result.path(group)){
-                validateEvent(event);
-                String id=event.path("eventId").asText();
-                if(!groupIds.add(id)||events.containsKey(id)&&!events.get(id).equals(event))throw new IllegalArgumentException("Inconsistent match events");
-                if(group.equals("notifications")&&!event.path("bannerPending").asBoolean())throw new IllegalArgumentException("Notification is not pending");
-                events.put(id,event);
-            }
-        }
-        if(result.has("event"))validateEvent(result.path("event"));
-        if(result.has("screen")){
-            if(!result.path("nextCursor").isNull()&&(result.path("events").size()!=20
-                    ||!result.path("nextCursor").equals(result.path("events").get(19).path("eventId"))))
-                throw new IllegalArgumentException("Invalid inbox cursor");
-            var rowEvents=new HashSet<String>();for(var event:result.path("events"))rowEvents.add(event.path("eventId").asText());
-            var rows=new HashSet<String>();var ids=new HashSet<String>();var counts=new HashMap<String,Integer>();
-            walk(result.path("screen").path("components").get(0),1,ids,counts,rowEvents,rows);
-            if(counts.getOrDefault("MatchInboxHeader",0)>1)throw new IllegalArgumentException("Duplicate inbox header");
+    private static void require(boolean valid){
+        if(!valid)throw new IllegalArgumentException("Invalid match inbox response");
+    }
+    private static void text(String value,int limit){
+        require(value!=null && !value.isEmpty() && value.codePointCount(0,value.length())<=limit);
+    }
+    private static void checkEvent(EventView e){
+        require(e.eventId()!=null && e.matchId()!=null && e.peerCandidateId()!=null);
+        require(e.bannerPending()==(e.banner()!=null) && !(e.bannerPending() && e.celebrationPending()));
+        require(e.available() || e.photoId()==null && !e.celebrationPending());
+        text(e.createdAt(),40);
+        java.time.Instant.parse(e.createdAt());
+        var b=e.banner();
+        if(b!=null){
+            text(b.category(),80);text(b.title(),240);text(b.detail(),240);
+            text(b.openLabel(),240);text(b.dismissLabel(),240);
         }
     }
-    private void validateEvent(JsonNode event){
-        if(event.path("bannerPending").asBoolean()==event.path("banner").isNull()
-                ||event.path("bannerPending").asBoolean()&&event.path("celebrationPending").asBoolean()
-                ||!event.path("available").asBoolean()&&(!event.path("photoId").isNull()||event.path("celebrationPending").asBoolean()))
-            throw new IllegalArgumentException("Invalid event state");
-        try{java.time.Instant.parse(event.path("createdAt").asText());}catch(Exception failure){throw new IllegalArgumentException("Invalid event date");}
-    }
-    private void walk(JsonNode node,int depth,Set<String> ids,Map<String,Integer> counts,Set<String> events,Set<String> rows){
-        if(depth>6||!ids.add(node.path("id").asText())||ids.size()>100)throw new IllegalArgumentException("Invalid inbox tree");
-        String item=node.path("item").asText();counts.merge(item,1,Integer::sum);
-        if(item.equals("MatchRow")){
-            String event=node.path("parameters").path("eventId").asText();
-            if(!events.contains(event)||!rows.add(event)||!event.equals(node.path("parameters").path("action").path("eventId").asText()))
-                throw new IllegalArgumentException("Invalid inbox row binding");
+
+    private static final class Bounds {
+        private final Set<UUID> events;
+        private final boolean shared;
+        private final Set<String> ids=new HashSet<>();
+        private final Set<UUID> rows=new HashSet<>();
+        private boolean header;
+        Bounds(Set<UUID> events,boolean shared){this.events=events;this.shared=shared;}
+
+        void visit(PresentationNode node,int depth){
+            require(depth<=6 && ids.add(node.id()) && ids.size()<=100);
+            require(node.id().matches("[a-z][a-zA-Z0-9_.-]{0,79}"));
+            require((depth==1)==(node instanceof Root));
+            if(node instanceof Root root){
+                require("sessionVerified".equals(root.parameters().requiredNativeState()));
+                children(root.components(),16,depth);
+            }else if(node instanceof Header h){
+                require(depth==2 && !header);
+                header=true;
+                text(h.parameters().title(),80);text(h.parameters().unreadLabel(),80);
+            }else if(node instanceof Row row){
+                var p=row.parameters();
+                require(events.contains(p.eventId()) && rows.add(p.eventId()));
+                require("native".equals(p.action().kind()) && "matches.open".equals(p.action().operation())
+                    && p.eventId().equals(p.action().eventId()));
+                text(p.name(),80);text(p.preview(),240);text(p.context(),80);
+                text(p.timeLabel(),80);text(p.accessibilityLabel(),240);
+            }else if(node instanceof MatchInboxComposer.Stack stack){
+                children(stack.components(),12,depth);
+            }else if(node instanceof Text t){
+                text(t.parameters().text(),240);
+            }else if(shared && node instanceof Notice notice){
+                text(notice.parameters().title(),80);text(notice.parameters().detail(),240);
+            }else if(shared && node instanceof SwipeComponents.StatGrid grid){
+                var items=grid.parameters().items();
+                require(grid.parameters().columns()==3 && !items.isEmpty() && items.size()<=3);
+                var keys=new HashSet<String>();
+                for(var item:items){
+                    require(keys.add(item.id()) && item.id().matches("[a-z][a-zA-Z0-9_.-]{0,79}"));
+                    text(item.label(),80);text(item.value(),80);
+                }
+            }else throw new IllegalArgumentException("Unsupported inbox component");
         }
-        for(var child:node.path("components"))walk(child,depth+1,ids,counts,events,rows);
+        private void children(List<? extends PresentationNode> nodes,int limit,int depth){
+            require(!nodes.isEmpty() && nodes.size()<=limit);
+            for(var child:nodes)visit(child,depth+1);
+        }
     }
 }

@@ -17,7 +17,7 @@ class MatchInboxContractTests {
     private Object page(List<Event> events){return Map.of("version",1,"requestId","inbox-example","result",
         new MatchInboxController.PageView(id(999),events.stream().map(composer::event).toList(),events.stream().filter(Event::bannerPending).map(composer::event).limit(5).toList(),null,composer.compose(events,"inbox-example"),composer.messages()));}
     @Test void representativeGoldenAndStateCombinations()throws Exception{
-        var contract=new MatchInboxContract();String json=contract.response(page(List.of(event(1,true,true),event(2,true,false))));
+        var contract=new CheckedInboxContract();String json=contract.response(page(List.of(event(1,true,true),event(2,true,false))));
         Path fixture=Path.of("contracts/match-inbox-v1/examples/inbox.json");
         if(Boolean.getBoolean("updateInboxGolden")){Files.createDirectories(fixture.getParent());Files.writeString(fixture,mapper.writerWithDefaultPrettyPrinter().writeValueAsString(mapper.readTree(json))+"\n");}
         assertThat(mapper.readTree(json)).isEqualTo(mapper.readTree(Files.readString(fixture)));
@@ -39,7 +39,7 @@ class MatchInboxContractTests {
         assertThat(readTree.at("/result/screen/components/0/components/0/parameters/unreadLabel").asText()).isEqualTo("No unread matches on this page");
     }
     @Test void parameterizedMalformedResponsesFailForTheirIntendedBoundary()throws Exception{
-        var contract=new MatchInboxContract();var baseline=mapper.readTree(contract.response(page(List.of(event(1,true,true),event(2,true,false)))));
+        var contract=new CheckedInboxContract();var baseline=mapper.readTree(contract.response(page(List.of(event(1,true,true),event(2,true,false)))));
         for(String kind:List.of("action","event","state","unavailable","duplicate","cursor","gate","extra","unknown")){
             var tree=baseline.deepCopy();var row=(ObjectNode)tree.at("/result/screen/components/0/components/1/components/0/parameters");
             String expected="Invalid match inbox response";
@@ -81,5 +81,34 @@ class MatchInboxContractTests {
         for(Ack kind:Ack.values())assertThat(contract.ack("{\"kind\":\""+kind+"\"}")).isEqualTo(kind);
         for(String body:List.of("{}","{\"kind\":\"banner\",\"userId\":\"other\"}","{\"kind\":\"delete\"}","{\"kind\":\"banner\",\"kind\":\"inbox\"}","{\"kind\":\"banner\"}{}"))
             assertThatThrownBy(()->contract.ack(body)).hasMessage("invalid_input");
+    }
+    @Test void runtimeRejectsUnsafeDataWithoutSchemaValidation(){
+        var runtime=new MatchInboxContract();
+        var first=event(1,true,true);
+        assertThatThrownBy(()->runtime.encode(page(List.of(first,first)),false)).isInstanceOf(IllegalArgumentException.class);
+        var unavailable=new Event(id(1),id(2),id(3),first.createdAt(),true,false,false,id(4),null,false);
+        assertThatThrownBy(()->runtime.encode(page(List.of(unavailable)),false)).isInstanceOf(IllegalArgumentException.class);
+        var longName=new Event(id(1),id(2),id(3),first.createdAt(),true,false,false,id(4),"a".repeat(81),true);
+        assertThatThrownBy(()->runtime.encode(page(List.of(longName)),false)).isInstanceOf(IllegalArgumentException.class);
+        for(String operation:List.of("remote.open","matches.open")){
+            var action=new MatchInboxComposer.Action("native",operation,operation.equals("matches.open")?id(9):id(1));
+            var row=new MatchInboxComposer.Row("row",new MatchInboxComposer.RowParameters(id(1),"Name","Hi","Match","Today","Open",action),null);
+            var root=new MatchInboxComposer.Root("root",new MatchInboxComposer.Gate("sessionVerified"),List.of(row),null);
+            var doc=new MatchInboxComposer.Document(1,"test",composer.compose(List.of(),"test").template(),List.of(root));
+            var page=new MatchInboxController.PageView(id(999),List.of(composer.event(first)),List.of(),null,doc,composer.messages());
+            assertThatThrownBy(()->runtime.encode(Map.of("version",1,"requestId","test","result",page),true))
+                .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+    @Test void detailAcknowledgmentsAndErrorsMeetBothWireGrammars()throws Exception{
+        var checked=new CheckedInboxContract();
+        for(boolean shared:List.of(false,true)){
+            checked.response(Map.of("version",1,"requestId","test","result",
+                Map.of("userId",id(999),"event",composer.event(event(1,true,true)))),shared);
+            for(Ack kind:Ack.values())checked.response(Map.of("version",1,"requestId","test","result",
+                Map.of("userId",id(999),"eventId",id(1),"kind",kind)),shared);
+            checked.response(Map.of("version",1,"requestId","test","error",
+                Map.of("code","match_not_found","message","Unavailable","retryable",false)),shared);
+        }
     }
 }

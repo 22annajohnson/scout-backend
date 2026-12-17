@@ -81,6 +81,8 @@
                     <exclude>v1/account.schema.json</exclude>
                     <exclude>v1/session.schema.json</exclude>
                     <exclude>v1/error.schema.json</exclude>
+                    <exclude>match-inbox-v1/response.schema.json</exclude>
+                    <exclude>presentation-tree-v1/contexts/match-inbox-v1/response.schema.json</exclude>
                     <exclude>messages-v1/response.schema.json</exclude>
                     <exclude>swipe-v1/response.schema.json</exclude>
                     <exclude>presentation-tree-v1/contexts/swipe-v1/response.schema.json</exclude>
