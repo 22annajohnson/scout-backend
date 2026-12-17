@@ -104,6 +104,19 @@ class ScoutBackendApplicationTests {
             .POST(HttpRequest.BodyPublishers.ofString("{}"));
         assertThat(client.send(invalid.build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(422);
     }
+    @Test void gameRoutesRequireVerifiedSessionAndCapability()throws Exception{
+        String path="/v1/matches/20000000-0000-4000-8000-000000000001/games";
+        assertThat(get(path,null).statusCode()).isEqualTo(401);
+        assertThat(get(path,validToken()).statusCode()).isEqualTo(426);
+        for(String suffix:java.util.List.of("","/id/accept","/id/decline")){
+            var post=HttpRequest.newBuilder(URI.create("http://localhost:"+port+path+suffix))
+                .header("Content-Type","application/json").header("X-Scout-Capabilities","games-v1")
+                .POST(HttpRequest.BodyPublishers.ofString("{}"));
+            assertThat(client.send(post.build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(401);
+            post.header("Authorization","Bearer "+validToken());
+            assertThat(client.send(post.build(),HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(503);
+        }
+    }
     @Test void messageRoutesRequireSessionAndCapabilityBeforeStorage() throws Exception {
         String path = "/v1/matches/20000000-0000-4000-8000-000000000001/messages";
         assertThat(get(path,null).statusCode()).isEqualTo(401);
