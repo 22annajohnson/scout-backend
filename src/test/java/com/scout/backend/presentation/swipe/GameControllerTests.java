@@ -40,4 +40,29 @@ class GameControllerTests {
             assertThat(fields).containsExactlyInAnyOrder("gameId","startsAt","durationMinutes","court","fromMe","status","actions","remindAt");
         }
     }
+    @Test void changesKeepOnlyOriginalReminderUntilAccepted()throws Exception{
+        var original=UUID.randomUUID();
+        var start=Instant.now().plusSeconds(86400);
+        var confirmed=new Game(original,start,60,"A",true,"confirmed");
+        var change=new Game(UUID.randomUUID(),start.plusSeconds(900),60,"B",false,"pending",Instant.now(),null,original);
+        var schedule=new Schedule(List.of(change,confirmed),null);
+        var mapper=new ObjectMapper();
+        for(String version:List.of("games-v1","games-v2","games-v3")){
+            var result=mapper.readTree(GameController.page(UUID.randomUUID(),UUID.randomUUID(),schedule,version).getBody()).path("result");
+            var rows=result.path("games");
+            if(!version.equals("games-v3")){
+                assertThat(rows.size()).isOne();
+                assertThat(rows.get(0).has("replacesGameId")).isFalse();
+                continue;
+            }
+            assertThat(result.path("copy").size()).isEqualTo(27);
+            assertThat(rows.at("/0/replacesGameId").asText()).isEqualTo(original.toString());
+            assertThat(rows.at("/0/remindAt").isNull()).isTrue();
+            assertThat(rows.at("/0/actions/0").asText()).isEqualTo("accept");
+            assertThat(rows.at("/1/actions").size()).isOne();
+            assertThat(rows.at("/1/actions/0").asText()).isEqualTo("cancel");
+            assertThat(rows.at("/1/replacesGameId").isNull()).isTrue();
+            assertThat(rows.at("/1/remindAt").asText()).isEqualTo(start.minusSeconds(3600).toString());
+        }
+    }
 }
