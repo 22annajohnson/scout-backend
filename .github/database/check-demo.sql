@@ -37,4 +37,52 @@ insert into app.match_message(match_id,position,client_message_id,body)
 do $$begin
  if (select count(distinct sender_id) from app.match_message)<>2 then raise exception 'Missing conversation'; end if;
 end$$;
+insert into app.message_read_position(match_id,position) select match_id,1 from app.swipe_match;
+update app.message_read_position set position=2;
+update app.message_read_position set position=2;
+reset role;
+do $$begin
+ if (select count(*) from realtime.messages)<>6 or exists (
+   select from realtime.messages where private is not true or event is distinct from 'messages_changed'
+   or payload is distinct from '{"version":1}'::jsonb
+ ) then raise exception 'Unexpected broadcast shape or retry'; end if;
+end$$;
+select set_config('test.uid', :'first_actor',true) as uid,set_config('test.topic','scout:messages:'||:'first_actor',true) \gset auth_
+set local role authenticated;
+do $$begin
+ if (select count(*) from realtime.messages)<>2 then raise exception 'Wrong sender notifications'; end if;
+end$$;
+reset role;
+-- Deliberately add a permissive policy to catch authorization regressions.
+create policy broad_test on realtime.messages for all to authenticated,anon using(true) with check(true);
+select set_config('test.topic','scout:messages:'||:'second_actor',true) as topic \gset
+set local role authenticated;
+do $$begin
+ if exists(select from realtime.messages) then raise exception 'Foreign channel visible'; end if;
+ begin
+   insert into realtime.messages(topic,extension) values(realtime.topic(),'broadcast');
+   raise exception 'Client publish succeeded';
+ exception when insufficient_privilege then null; end;
+end$$;
+select set_config('test.uid', :'second_actor',true) as uid \gset
+do $$begin
+ if (select count(*) from realtime.messages)<>4 then raise exception 'Reader notifications incorrect'; end if;
+ update realtime.messages set event='spoof';
+ if found then raise exception 'Client edit succeeded'; end if;
+ delete from realtime.messages;
+ if found then raise exception 'Client deletion succeeded'; end if;
+ begin
+   insert into realtime.messages(topic,extension) values(realtime.topic(),'broadcast');
+   raise exception 'Own channel publish succeeded';
+ exception when insufficient_privilege then null; end;
+end$$;
+set local role anon;
+do $$begin
+ if exists(select from realtime.messages) then raise exception 'Anonymous read'; end if;
+end$$;
+reset role;
 rollback;
+do $$begin
+ if exists(select from realtime.messages) or exists(select from app.match_message)
+ then raise exception 'Rolled back event persisted'; end if;
+end$$;
