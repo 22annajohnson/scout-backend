@@ -121,6 +121,14 @@ class ConversationRepositoryTests {
                 assertThatThrownBy(()->games.respond(b,match,key,false)).hasMessage("game_closed");
                 assertThat(games.schedule(a,match,null,null).games()).singleElement().satisfies(
                     game->assertThat(game.status()).isEqualTo("confirmed"));
+                var ordered=inbox.messages(a,null,null).events();
+                assertThat(ordered).extracting(e->e.matchId()).containsExactly(match,second);
+                assertThat(inbox.messages(a,ordered.getFirst().eventId(),null).events()).containsExactly(ordered.getLast());
+                assertThat(inbox.messages(a,null,ordered.getLast().eventId()).events()).containsExactly(ordered.getLast());
+                chat.send(other,second,UUID.randomUUID(),"Later message");
+                assertThat(inbox.messages(a,null,null).events()).extracting(e->e.matchId()).containsExactly(second,match);
+                chat.send(a,match,UUID.randomUUID(),"Reply");
+                assertThat(inbox.messages(a,null,null).events()).extracting(e->e.matchId()).containsExactly(match,second);
                 assertThat(games.respond(b,match,key,true).respondedAt()).isAfterOrEqualTo(proposal.createdAt());
                 assertThat(inbox.messages(b,null,null).invites()).isEmpty();
                 assertThat(games.schedule(other,second,start,60,true).busy())
