@@ -53,7 +53,7 @@ public final class GameController {
     }
 
     private UUID actor(Jwt jwt,String capability){
-        if(!"games-v1".equals(capability)) throw new SwipeFailure("unsupported_capability");
+        if(!"games-v1".equals(capability) && !"games-v2".equals(capability)) throw new SwipeFailure("unsupported_capability");
         UUID actor=accounts.requireVerifiedAccount(UUID.fromString(jwt.getSubject()),jwt.getTokenValue());
         if(games==null)throw new SwipeFailure("storage_unavailable");
         return actor;
@@ -96,7 +96,7 @@ public final class GameController {
         UUID me=actor(jwt,capability), match=id(matchId);
         if(durationMinutes!=null && !durationMinutes.matches("[0-9]{2,3}"))throw new SwipeFailure("invalid_input");
         return page(me,match,games.schedule(me,match,startsAt==null?null:time(startsAt),
-            durationMinutes==null?null:Integer.valueOf(durationMinutes)));
+            durationMinutes==null?null:Integer.valueOf(durationMinutes),"games-v2".equals(capability)),capability);
     }
 
     @PostMapping(consumes=MediaType.APPLICATION_JSON_VALUE)
@@ -105,7 +105,7 @@ public final class GameController {
         UUID me=actor(jwt,capability), match=id(matchId);
         var p=parse(body);
         games.propose(me,match,p.gameId(),p.startsAt(),p.durationMinutes(),p.court());
-        return page(me,match,games.schedule(me,match,null,null));
+        return page(me,match,games.schedule(me,match,null,null),capability);
     }
 
     @PostMapping("/{gameId}/{decision:accept|decline}")
@@ -114,24 +114,35 @@ public final class GameController {
             @PathVariable String gameId,@PathVariable String decision){
         UUID me=actor(jwt,capability), match=id(matchId);
         games.respond(me,match,id(gameId),"accept".equals(decision));
-        return page(me,match,games.schedule(me,match,null,null));
+        return page(me,match,games.schedule(me,match,null,null),capability);
     }
 
     record View(UUID gameId,String startsAt,int durationMinutes,String court,boolean fromMe,String status,
-                List<String> actions,String remindAt){}
+                List<String> actions,String remindAt,
+                @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) String createdAt,
+                @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) String respondedAt){}
     static View view(Game game,Instant now){
+        return view(game,now,false);
+    }
+    static View view(Game game,Instant now,boolean activity){
         boolean future=game.startsAt().isAfter(now);
         boolean respond=future && !game.fromMe() && game.status().equals("pending");
         boolean scheduled=future && game.status().equals("confirmed");
         return new View(game.gameId(),game.startsAt().toString(),game.durationMinutes(),game.court(),game.fromMe(),
             game.status(),respond?List.of("accept","decline"):List.of(),
-            scheduled?game.startsAt().minusSeconds(3600).toString():null);
+            scheduled?game.startsAt().minusSeconds(3600).toString():null,
+            activity && game.createdAt()!=null?game.createdAt().toString():null,
+            activity && game.respondedAt()!=null?game.respondedAt().toString():null);
     }
-    record Page(UUID userId,UUID matchId,Boolean free,List<View> games,Map<String,String> copy){}
+    record Page(UUID userId,UUID matchId,Boolean free,List<View> games,Map<String,String> copy,
+                @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) List<String> busy){}
     static ResponseEntity<byte[]> page(UUID actor,UUID match,Schedule schedule){
+        return page(actor,match,schedule,"games-v1");
+    }
+    static ResponseEntity<byte[]> page(UUID actor,UUID match,Schedule schedule,String capability){
         var now=Instant.now();
         return json(200,"result",new Page(actor,match,schedule.free(),
-            schedule.games().stream().map(g->view(g,now)).toList(),COPY));
+            schedule.games().stream().map(g->view(g,now,"games-v2".equals(capability))).toList(),COPY,schedule.busy()));
     }
     private static ResponseEntity<byte[]> json(int status,String key,Object payload){
         try{

@@ -21,7 +21,11 @@ public final class MatchInboxController {
     }
     public record PageView(UUID userId,List<MatchInboxComposer.EventView> events,List<MatchInboxComposer.EventView> notifications,
         UUID nextCursor,MatchInboxComposer.Document screen,Map<String,String> messages,
-        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) InboxOverview overview){
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) InboxOverview overview,
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) List<MatchInboxRepository.Invite> invites){
+        public PageView(UUID userId,List<MatchInboxComposer.EventView> events,List<MatchInboxComposer.EventView> notifications, UUID nextCursor,MatchInboxComposer.Document screen,Map<String,String> messages,InboxOverview overview){
+            this(userId,events,notifications,nextCursor,screen,messages,overview,null);
+        }
         public PageView(UUID userId,List<MatchInboxComposer.EventView> events,List<MatchInboxComposer.EventView> notifications,
                         UUID nextCursor,MatchInboxComposer.Document screen,Map<String,String> messages){
             this(userId,events,notifications,nextCursor,screen,messages,null);
@@ -41,7 +45,8 @@ public final class MatchInboxController {
         return json(200,Map.of("version",1,"requestId",request,"result",new PageView(actor,
             page.events().stream().map(e->composer.event(e,previews)).toList(),page.notifications().stream().map(e->composer.event(e,previews)).toList(),
             page.nextCursor(),composer.compose(page.events(),request,components!=null&&registryDemo),composer.messages(),
-            messaging ? InboxOverview.forHeader(inbox) : null)),components!=null);
+            messaging ? InboxOverview.forHeader("overview-v3".equals(inbox)?"overview-v2":inbox) : null,
+            messaging && "overview-v3".equals(inbox)?page.invites():null)),components!=null);
     }
     @GetMapping("/v1/matches/{matchId}")
     ResponseEntity<byte[]> detail(@AuthenticationPrincipal Jwt jwt,

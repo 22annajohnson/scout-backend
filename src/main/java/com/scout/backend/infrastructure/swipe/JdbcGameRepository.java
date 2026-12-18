@@ -9,17 +9,25 @@ import javax.sql.DataSource;
 public final class JdbcGameRepository {
     private final JdbcConversationRepository threads;
     public JdbcGameRepository(DataSource source) { threads = new JdbcConversationRepository(source); }
-    public record Game(UUID gameId, Instant startsAt, int durationMinutes, String court, boolean fromMe, String status) {}
-    public record Schedule(List<Game> games, Boolean free) {}
+    public record Game(UUID gameId, Instant startsAt, int durationMinutes, String court, boolean fromMe, String status,
+                       Instant createdAt, Instant respondedAt) {
+        public Game(UUID id, Instant start, int minutes, String court, boolean mine, String status) {
+            this(id,start,minutes,court,mine,status,null,null);
+        }
+    }
+    public record Schedule(List<Game> games, Boolean free,List<String> busy) {
+        public Schedule(List<Game> games, Boolean free) { this(games,free,null); }
+    }
 
     private static final String SELECT = """
-        SELECT game_id,starts_at,duration_minutes,court,proposer=current_setting('scout.actor')::uuid,status
+        SELECT game_id,starts_at,duration_minutes,court,proposer=current_setting('scout.actor')::uuid,status,created_at,responded_at
         FROM app.singles_game WHERE match_id=?
         """;
 
     private Game game(ResultSet r) throws SQLException {
         return new Game(r.getObject(1,UUID.class),r.getTimestamp(2).toInstant(),r.getInt(3),
-            r.getString(4),r.getBoolean(5),r.getString(6));
+            r.getString(4),r.getBoolean(5),r.getString(6),r.getTimestamp(7).toInstant(),
+            r.getTimestamp(8)==null?null:r.getTimestamp(8).toInstant());
     }
 
     private Game find(Connection c, UUID match, UUID id) throws SQLException {
@@ -44,6 +52,10 @@ public final class JdbcGameRepository {
     }
 
     public Schedule schedule(UUID actor, UUID match, Instant start, Integer duration){
+        return schedule(actor,match,start,duration,false);
+    }
+
+    public Schedule schedule(UUID actor, UUID match, Instant start, Integer duration, boolean grid){
         if((start==null)!=(duration==null)) throw new SwipeFailure("invalid_input");
         return threads.transaction(actor,match,false,c->{
             var games=new ArrayList<Game>();
@@ -51,7 +63,21 @@ public final class JdbcGameRepository {
                 q.setObject(1,match);
                 try(var r=q.executeQuery()){while(r.next())games.add(game(r));}
             }
-            return new Schedule(List.copyOf(games),start==null?null:free(c,match,start,duration));
+            if(start==null)return new Schedule(List.copyOf(games),null);
+            boolean available=free(c,match,start,duration);
+            if(!grid)return new Schedule(List.copyOf(games),available);
+            // Cover a full local day on either side of the selected quarter hour, including DST.
+            var busy=new ArrayList<String>();
+            try(var q=c.prepareStatement("""
+                SELECT t FROM generate_series(?::timestamptz,?::timestamptz,interval '15 minutes') t
+                WHERE app.game_free(?,t,?) IS NOT TRUE
+                """)){
+                q.setTimestamp(1,Timestamp.from(start.minusSeconds(90000)));
+                q.setTimestamp(2,Timestamp.from(start.plusSeconds(90000)));
+                q.setObject(3,match); q.setInt(4,duration);
+                try(var r=q.executeQuery()){while(r.next())busy.add(r.getTimestamp(1).toInstant().toString());}
+            }
+            return new Schedule(List.copyOf(games),available,List.copyOf(busy));
         });
     }
 

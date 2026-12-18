@@ -8,7 +8,11 @@ public interface MatchInboxRepository {
                  boolean unread,boolean bannerPending,boolean celebrationPending,
                  UUID photoId,String name,boolean available) {}
     record Preview(UUID clientMessageId,long sequence,boolean fromMe,String text,String sentAt,boolean unread) {}
-    record Page(List<Event> events,List<Event> notifications,UUID nextCursor,Map<UUID,Preview> previews) {
+    record Invite(UUID gameId, UUID matchId, String startsAt) {}
+    record Page(List<Event> events,List<Event> notifications,UUID nextCursor,Map<UUID,Preview> previews,List<Invite> invites) {
+        public Page(List<Event> events,List<Event> notifications,UUID nextCursor,Map<UUID,Preview> previews) {
+            this(events,notifications,nextCursor,previews,List.of());
+        }
         public Page(List<Event> events,List<Event> notifications,UUID nextCursor) {
             this(events,notifications,nextCursor,Map.of());
         }

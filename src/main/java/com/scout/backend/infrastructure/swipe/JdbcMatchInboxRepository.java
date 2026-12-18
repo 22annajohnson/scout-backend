@@ -58,10 +58,22 @@ public final class JdbcMatchInboxRepository implements MatchInboxRepository {
         try(var q=c.prepareStatement(SELECT+" WHERE e.delivery='earlier' AND e.banner_seen_at IS NULL ORDER BY e.created_at,e.event_id LIMIT 5")){
             try(var r=q.executeQuery()){while(r.next())notifications.add(row(r));}
         }
+        var invites=new ArrayList<Invite>();
         var previews=new HashMap<UUID,Preview>();
         if(messages){
             var ids=java.util.stream.Stream.concat(events.stream(),notifications.stream())
                 .filter(Event::available).map(Event::matchId).distinct().toArray(UUID[]::new);
+            if(ids.length>0)try(var q=c.prepareStatement("""
+                SELECT game_id, match_id, starts_at FROM app.singles_game
+                WHERE match_id=ANY(?) AND proposer<>? AND status='pending' AND starts_at>now()
+                ORDER BY created_at DESC,game_id LIMIT 30
+                """)){
+                q.setArray(1,c.createArrayOf("uuid",ids)); q.setObject(2,actor);
+                try(var r=q.executeQuery()){
+                    while(r.next())invites.add(new Invite(r.getObject(1,UUID.class),r.getObject(2,UUID.class),
+                        r.getTimestamp(3).toInstant().toString()));
+                }
+            }
             if(ids.length>0)try(var q=c.prepareStatement("""
                 SELECT t.id,m.client_message_id,m.position,m.sender_id=t.actor,m.body,m.sent_at,
                     EXISTS(SELECT FROM app.match_message incoming
@@ -79,7 +91,7 @@ public final class JdbcMatchInboxRepository implements MatchInboxRepository {
                 }
             }
         }
-        return new Page(List.copyOf(events),List.copyOf(notifications),next,Map.copyOf(previews));
+        return new Page(List.copyOf(events),List.copyOf(notifications),next,Map.copyOf(previews),List.copyOf(invites));
     });}
     @Override public Event detail(UUID actor,UUID match){return transaction(actor,c->{
         try(var q=c.prepareStatement(SELECT+" WHERE e.match_id=?")){

@@ -19,10 +19,11 @@ class ConversationRepositoryTests {
         var admin = new DriverManagerDataSource(url,System.getenv("DATABASE_USERNAME"),System.getenv("DATABASE_PASSWORD"));
         var chat = new JdbcConversationRepository(admin);
         try (var c = admin.getConnection(); var sql = c.createStatement()) {
+            sql.execute("CREATE SCHEMA realtime");
             var paths = Path.of("db/migrations");
             sql.execute(Files.readString(paths.resolve("V001__onboarding.sql")));
             try (var files = Files.list(paths)) {
-                for (var file : files.sorted().filter(f -> f.getFileName().toString().matches("V0(0[2-9]|1[012])__.*sql")).toList())
+                for (var file : files.sorted().filter(f -> f.getFileName().toString().matches("V0(0[2-9]|1[0124])__.*sql")).toList())
                     sql.execute(Files.readString(file));
                 UUID a = UUID.randomUUID(), b = UUID.randomUUID(), other = UUID.randomUUID();
                 for (var user : List.of(a,b,other)) publish(sql,user);
@@ -85,14 +86,31 @@ class ConversationRepositoryTests {
                     assertThatThrownBy(() -> direct.execute("UPDATE app.match_message SET body='Changed'"))
                         .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
                 }
+                sql.execute("""
+                    CREATE TABLE realtime.sent(payload jsonb,event text,topic text,private boolean);
+                    CREATE FUNCTION realtime.send(jsonb,text,text,boolean) RETURNS void LANGUAGE sql AS $$
+                        INSERT INTO realtime.sent VALUES ($1,$2,$3,$4)
+                    $$;
+                    """);
                 var games=new com.scout.backend.infrastructure.swipe.JdbcGameRepository(admin);
                 var start=java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MINUTES).plusSeconds(86400);
                 var proposal=games.propose(a,match,key,start,60,"Court 1");
+                try(var signals=sql.executeQuery("""
+                    SELECT topic FROM realtime.sent WHERE private AND event='messages_changed' AND payload='{"version":1}'::jsonb
+                    """)){
+                    var topics=new ArrayList<String>();
+                    while(signals.next())topics.add(signals.getString(1));
+                    assertThat(topics).containsExactlyInAnyOrder("scout:messages:"+a,"scout:messages:"+b);
+                }
                 assertThat(games.propose(a,match,key,start,60,"Court 1")).isEqualTo(proposal);
                 assertThatThrownBy(()->games.propose(a,match,key,start,60,"Court 2")).hasMessage("idempotency_conflict");
                 assertThatThrownBy(()->games.respond(a,match,key,true)).hasMessage("match_not_found");
                 assertThatThrownBy(()->games.schedule(other,match,start,60)).hasMessage("match_not_found");
                 assertThat(games.schedule(b,match,start,60).free()).isTrue();
+                assertThat(inbox.messages(b,null,null).invites()).singleElement().satisfies(
+                    invite->assertThat(invite.gameId()).isEqualTo(key));
+                assertThat(inbox.messages(a,null,null).invites()).isEmpty();
+                assertThat(inbox.messages(other,null,null).invites()).isEmpty();
                 UUID second=UUID.randomUUID(), another=UUID.randomUUID();
                 sql.execute("SELECT set_config('scout.actor','"+a+"',false)");
                 sql.execute("INSERT INTO app.swipe_match(match_id,user_low,user_high) VALUES ('"+second+
@@ -103,6 +121,11 @@ class ConversationRepositoryTests {
                 assertThatThrownBy(()->games.respond(b,match,key,false)).hasMessage("game_closed");
                 assertThat(games.schedule(a,match,null,null).games()).singleElement().satisfies(
                     game->assertThat(game.status()).isEqualTo("confirmed"));
+                assertThat(games.respond(b,match,key,true).respondedAt()).isAfterOrEqualTo(proposal.createdAt());
+                assertThat(inbox.messages(b,null,null).invites()).isEmpty();
+                assertThat(games.schedule(other,second,start,60,true).busy())
+                    .contains(start.toString(),start.plusSeconds(2700).toString())
+                    .doesNotContain(start.plusSeconds(3600).toString());
                 assertThat(games.schedule(other,second,start,60).free()).isFalse();
                 assertThat(games.schedule(other,second,start.plusSeconds(3600),60).free()).isTrue();
                 assertThatThrownBy(()->games.respond(a,second,another,true)).hasMessage("game_busy");
@@ -136,7 +159,7 @@ class ConversationRepositoryTests {
                 denied(chat,a,match,key);
                 denied(chat,b,match,key);
             } finally {
-                sql.execute("ROLLBACK; DROP SCHEMA app CASCADE; DROP ROLE scout_app_runtime");
+                sql.execute("ROLLBACK; DROP SCHEMA IF EXISTS realtime CASCADE; DROP SCHEMA app CASCADE; DROP ROLE scout_app_runtime");
             }
         }
     }

@@ -77,7 +77,8 @@ public final class MessageContract {
         "placeholder","Write a message…",
         "sendLabel","Send message",
         "tooLong","Keep your message to 2,000 characters or fewer.",
-        "photosDisabled","Photo sharing is unavailable.",
+        // Required by older messages-v1 decoders. Current composers omit the footer.
+        "photosDisabled","Messages",
         "loadFailedRetry","Messages couldn’t load. Tap to retry.",
         "unavailable","This conversation is no longer available.",
         "backLabel","Back to Messages");
