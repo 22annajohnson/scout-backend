@@ -23,7 +23,7 @@ class ConversationRepositoryTests {
             var paths = Path.of("db/migrations");
             sql.execute(Files.readString(paths.resolve("V001__onboarding.sql")));
             try (var files = Files.list(paths)) {
-                for (var file : files.sorted().filter(f -> f.getFileName().toString().matches("V0(0[2-9]|1[0124])__.*sql")).toList())
+                for (var file : files.sorted().filter(f -> f.getFileName().toString().matches("V0(0[2-9]|1[01245])__.*sql")).toList())
                     sql.execute(Files.readString(file));
                 UUID a = UUID.randomUUID(), b = UUID.randomUUID(), other = UUID.randomUUID();
                 for (var user : List.of(a,b,other)) publish(sql,user);
@@ -156,6 +156,36 @@ class ConversationRepositoryTests {
                     var two=executor.submit(()->accept(games,other,second,y,barrier));
                     assertThat(List.of(one.get(),two.get())).containsExactlyInAnyOrder("confirmed","game_busy");
                 }
+                var conflict=UUID.randomUUID();
+                var later=start.plusSeconds(7200);
+                games.propose(a,match,conflict,later,60,"East",key);
+                var occupied=UUID.randomUUID();
+                games.propose(other,second,occupied,later,60,"North");
+                games.respond(a,second,occupied,true);
+                assertThatThrownBy(()->games.respond(b,match,conflict,true)).hasMessage("game_busy");
+                assertThat(games.schedule(b,match,start,60).free()).isFalse();
+                games.respond(b,match,conflict,false);
+                var replacement=UUID.randomUUID();
+                var shifted=start.plusSeconds(900);
+                assertThat(games.schedule(a,match,shifted,60,true,key).free()).isTrue();
+                games.propose(a,match,replacement,shifted,60,"West",key);
+                assertThat(games.schedule(b,match,start,30).free()).isFalse();
+                assertThatThrownBy(()->games.cancel(other,match,key)).hasMessage("match_not_found");
+                assertThatThrownBy(()->games.respond(a,match,replacement,true)).hasMessage("match_not_found");
+                games.respond(b,match,replacement,false);
+                assertThat(games.schedule(b,match,start,30).free()).isFalse();
+                var redo=UUID.randomUUID();
+                games.propose(b,match,redo,shifted,60,"West",key);
+                assertThatThrownBy(()->games.propose(a,match,UUID.randomUUID(),shifted,60,"East",key)).hasMessage("game_closed");
+                assertThat(games.respond(a,match,redo,true).status()).isEqualTo("confirmed");
+                assertThat(games.respond(a,match,redo,true).replacesGameId()).isEqualTo(key);
+                assertThat(games.schedule(a,match,start.minusSeconds(900),30).free()).isTrue();
+                var change=UUID.randomUUID();
+                games.propose(a,match,change,start,60,"West",redo);
+                assertThat(games.cancel(b,match,redo).status()).isEqualTo("cancelled");
+                assertThat(games.cancel(b,match,redo).status()).isEqualTo("cancelled");
+                assertThatThrownBy(()->games.respond(b,match,change,true)).hasMessage("game_closed");
+                assertThat(games.schedule(a,match,start,90).free()).isTrue();
                 for (String reason : List.of("block","unmatch")) {
                     sql.execute("INSERT INTO app.discovery_exclusion VALUES ('"+a+"','"+b+"','"+reason+"')");
                     denied(chat,a,match,key);
