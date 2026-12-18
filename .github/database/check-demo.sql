@@ -27,6 +27,48 @@ begin
    or (select count(*) from app.player_profile_publication)<>2
    or (select count(*) from app.swipe_like)<>2 then raise exception 'Invalid pair'; end if;
 end$$;
+-- Isolate this scenario from the message tests below.
+savepoint incoming_likes;
+do $$
+declare seed uuid:=gen_random_uuid(); card uuid:=gen_random_uuid(); a uuid; b uuid;
+ cmd jsonb:='{"op":"publish","id":"seed"}';
+begin
+ select user_low,user_high into strict a,b from app.swipe_match;
+ insert into app.starter_profile(user_id,first_name,age,sport_id) values(seed,'Test',24,'pickleball');
+ insert into app.swipe_profile(candidate_id,user_id,name,age,sport_id,development_profile,published,profile_data)
+ select card,seed,'Seed',24,'pickleball',true,true,profile_data from app.swipe_profile where user_id=a;
+ insert into app.swipe_photo(candidate_id,photo_id,position,accessibility_label,jpeg)
+ values(card,gen_random_uuid(),0,'Test',decode('ffd8ffd9','hex'));
+ insert into app.development_seed_player values(seed,card,true,'nearby');
+ insert into scout_helpers.players(key,actor,candidate,profile) values('seed',seed,card,'{"scenario":"Incoming like"}');
+ perform scout_helpers.manage(cmd||'{"op":"save"}'::jsonb);
+ if exists(select from app.swipe_like where sender_user_id=seed) then raise exception 'Save sent likes'; end if;
+ begin
+   perform scout_helpers.manage(cmd||'{"likeTarget":null}'::jsonb);
+   raise exception 'Null target accepted';
+ exception when invalid_parameter_value then null; end;
+ perform scout_helpers.manage(cmd||jsonb_build_object('likeTarget',a));
+ if (select count(*) from app.swipe_like where sender_user_id=seed)<>1
+   or not exists(select from app.swipe_like where sender_user_id=seed and recipient_user_id=a)
+   or exists(select from app.development_seed_player where user_id=seed and incoming_like)
+ then raise exception 'Target not isolated'; end if;
+
+ insert into app.discovery_exclusion values(b,seed,'block');
+ perform scout_helpers.manage(cmd);
+ delete from app.discovery_exclusion where actor_id=b and peer_id=seed;
+ update app.swipe_profile set profile_data=jsonb_set(profile_data,'{location,latitude}','30') where user_id=seed;
+ perform scout_helpers.manage(cmd);
+ update app.swipe_profile set profile_data=(select profile_data from app.swipe_profile where user_id=a) where user_id=seed;
+ insert into app.swipe_action(user_id,candidate_id,decision) values(b,card,'pass');
+ perform scout_helpers.manage(cmd);
+ if exists(select from app.swipe_action where user_id=seed and candidate_id=(select candidate_id from app.swipe_profile where user_id=b))
+ then raise exception 'Excluded, far or passed player got a like'; end if;
+ delete from app.swipe_action where user_id=b and candidate_id=card;
+ perform scout_helpers.manage(cmd);
+ perform scout_helpers.manage(cmd);
+ if (select count(*) from app.swipe_like where sender_user_id=seed)<>2 then raise exception 'Expected one like per demo'; end if;
+end$$;
+rollback to incoming_likes;
 select set_config('scout.actor', user_low::text,true) as first_actor, user_high as second_actor from app.swipe_match \gset
 set local role scout_app_runtime;
 insert into app.match_message(match_id,position,client_message_id,body)
