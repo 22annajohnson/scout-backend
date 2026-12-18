@@ -14,3 +14,15 @@ create function scout_helpers.match_days(input jsonb) returns jsonb language sql
    from jsonb_array_elements(input->'windows') v where (v->>0)::int=i
  ),'[]'::jsonb)) order by i) from generate_series(1,7) i
 $$;
+
+create table scout_helpers.test_accounts(user_id uuid primary key);
+create table scout_helpers.players(key text primary key,actor uuid,candidate uuid,profile jsonb,live jsonb);
+-- Publication fixture for the development wrapper. Real Persona also writes the profile.
+create function scout_helpers.manage(payload jsonb) returns void language plpgsql as $$
+begin
+ if payload->>'op'='publish' then
+   update scout_helpers.players set live=profile where key=payload->>'id';
+   update app.development_seed_player set incoming_like=true
+     where user_id=(select actor from scout_helpers.players where key=payload->>'id');
+ end if;
+end$$;
