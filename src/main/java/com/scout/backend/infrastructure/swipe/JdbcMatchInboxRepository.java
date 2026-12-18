@@ -48,7 +48,27 @@ public final class JdbcMatchInboxRepository implements MatchInboxRepository {
         }
         var events=new ArrayList<Event>();
         String comparison=focus!=null?"<=":"<";
-        try(var q=c.prepareStatement(SELECT+" WHERE (?=false OR e.inbox_seen_at IS NULL) AND (?::uuid IS NULL OR (e.created_at,e.event_id)"+comparison+"(SELECT created_at,event_id FROM app.match_event WHERE event_id=?)) ORDER BY e.created_at DESC,e.event_id DESC LIMIT 21")){
+        // Use the same ordering key for the page and its anchor. Reading a thread
+        // must not move it, and scheduled start times are not conversation activity.
+        String activity = messages ? """
+            greatest(e.created_at,
+                (SELECT m.sent_at FROM app.match_message m WHERE m.match_id=e.match_id
+                    ORDER BY m.position DESC LIMIT 1),
+                (SELECT max(greatest(g.created_at,g.responded_at)) FROM app.singles_game g
+                    WHERE g.match_id=e.match_id))
+            """ : "e.created_at";
+        String query = """
+            WITH activity AS (
+                SELECT e.event_id, %s AS last_at FROM app.match_event e
+            )
+            %s
+            JOIN activity a ON a.event_id=e.event_id
+            WHERE (?=false OR e.inbox_seen_at IS NULL)
+                AND (?::uuid IS NULL OR (a.last_at,e.event_id) %s
+                    (SELECT last_at,event_id FROM activity WHERE event_id=?))
+            ORDER BY a.last_at DESC,e.event_id DESC LIMIT 21
+            """.formatted(activity,SELECT,comparison);
+        try(var q=c.prepareStatement(query)){
             q.setBoolean(1,onlyNew);q.setObject(2,anchor);q.setObject(3,anchor);
             try(var r=q.executeQuery()){while(r.next())events.add(row(r));}
         }
