@@ -53,7 +53,7 @@ public final class GameController {
     }
 
     private UUID actor(Jwt jwt,String capability){
-        if(!"games-v1".equals(capability) && !"games-v2".equals(capability)) throw new SwipeFailure("unsupported_capability");
+        if(!"games-v1".equals(capability) && !"games-v2".equals(capability) && !"games-v3".equals(capability)) throw new SwipeFailure("unsupported_capability");
         UUID actor=accounts.requireVerifiedAccount(UUID.fromString(jwt.getSubject()),jwt.getTokenValue());
         if(games==null)throw new SwipeFailure("storage_unavailable");
         return actor;
@@ -92,11 +92,14 @@ public final class GameController {
     @GetMapping
     ResponseEntity<byte[]> list(@AuthenticationPrincipal Jwt jwt,@PathVariable String matchId,
             @RequestHeader(value="X-Scout-Capabilities",required=false) String capability,
+            @RequestParam(required=false) String replacingGameId,
             @RequestParam(required=false) String startsAt,@RequestParam(required=false) String durationMinutes){
         UUID me=actor(jwt,capability), match=id(matchId);
+        if(replacingGameId!=null) requireChanges(capability);
         if(durationMinutes!=null && !durationMinutes.matches("[0-9]{2,3}"))throw new SwipeFailure("invalid_input");
         return page(me,match,games.schedule(me,match,startsAt==null?null:time(startsAt),
-            durationMinutes==null?null:Integer.valueOf(durationMinutes),"games-v2".equals(capability)),capability);
+            durationMinutes==null?null:Integer.valueOf(durationMinutes),!"games-v1".equals(capability),
+            replacingGameId==null?null:id(replacingGameId)),capability);
     }
 
     @PostMapping(consumes=MediaType.APPLICATION_JSON_VALUE)
@@ -117,6 +120,30 @@ public final class GameController {
         return page(me,match,games.schedule(me,match,null,null),capability);
     }
 
+    private static void requireChanges(String capability){
+        if(!"games-v3".equals(capability))throw new SwipeFailure("unsupported_capability");
+    }
+
+    @PostMapping(value="/{gameId}/reschedule",consumes=MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<byte[]> reschedule(@AuthenticationPrincipal Jwt jwt,@PathVariable String matchId,
+            @RequestHeader(value="X-Scout-Capabilities",required=false) String capability,
+            @PathVariable String gameId,@RequestBody String body){
+        requireChanges(capability);
+        UUID me=actor(jwt,capability), match=id(matchId);
+        var p=parse(body);
+        games.propose(me,match,p.gameId(),p.startsAt(),p.durationMinutes(),p.court(),id(gameId));
+        return page(me,match,games.schedule(me,match,null,null),capability);
+    }
+
+    @PostMapping("/{gameId}/cancel")
+    ResponseEntity<byte[]> cancel(@AuthenticationPrincipal Jwt jwt,@PathVariable String matchId,
+            @RequestHeader(value="X-Scout-Capabilities",required=false) String capability,@PathVariable String gameId){
+        requireChanges(capability);
+        UUID me=actor(jwt,capability), match=id(matchId);
+        games.cancel(me,match,id(gameId));
+        return page(me,match,games.schedule(me,match,null,null),capability);
+    }
+
     record View(UUID gameId,String startsAt,int durationMinutes,String court,boolean fromMe,String status,
                 List<String> actions,String remindAt,
                 @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) String createdAt,
@@ -134,15 +161,39 @@ public final class GameController {
             activity && game.createdAt()!=null?game.createdAt().toString():null,
             activity && game.respondedAt()!=null?game.respondedAt().toString():null);
     }
-    record Page(UUID userId,UUID matchId,Boolean free,List<View> games,Map<String,String> copy,
+    record Page(UUID userId,UUID matchId,Boolean free,List<?> games,Map<String,String> copy,
                 @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) List<String> busy){}
     static ResponseEntity<byte[]> page(UUID actor,UUID match,Schedule schedule){
         return page(actor,match,schedule,"games-v1");
     }
     static ResponseEntity<byte[]> page(UUID actor,UUID match,Schedule schedule,String capability){
         var now=Instant.now();
-        return json(200,"result",new Page(actor,match,schedule.free(),
-            schedule.games().stream().map(g->view(g,now,"games-v2".equals(capability))).toList(),COPY,schedule.busy()));
+        if("games-v3".equals(capability)){
+            var pending=new HashSet<UUID>();
+            for(var g:schedule.games())if(g.replacesGameId()!=null && g.status().equals("pending") && g.startsAt().isAfter(now))
+                pending.add(g.replacesGameId());
+            var copy=new HashMap<>(COPY);
+            copy.putAll(Map.of("reschedule","Reschedule","cancelGame","Cancel game","cancelled","Game cancelled",
+                "rescheduled","Game rescheduled","replacementPending","Original time stays booked until the change is accepted."));
+            var rows=schedule.games().stream().map(g->changeView(g,now,pending)).toList();
+            return json(200,"result",new Page(actor,match,schedule.free(),rows,copy,schedule.busy()));
+        }
+        // Older clients cannot distinguish replacement proposals or terminal change states.
+        return json(200,"result",new Page(actor,match,schedule.free(),schedule.games().stream()
+            .filter(g->!Set.of("cancelled","rescheduled").contains(g.status()))
+            .filter(g->g.replacesGameId()==null || g.status().equals("confirmed"))
+            .map(g->view(g,now,"games-v2".equals(capability))).toList(),COPY,schedule.busy()));
+    }
+
+    record ChangeView(@com.fasterxml.jackson.annotation.JsonUnwrapped View game,UUID replacesGameId){}
+    static ChangeView changeView(Game g,Instant now,Set<UUID> pending){
+        var base=view(g,now,true);
+        if(base.remindAt()!=null){
+            var actions=pending.contains(g.gameId())?List.of("cancel"):List.of("reschedule","cancel");
+            base=new View(base.gameId(),base.startsAt(),base.durationMinutes(),base.court(),base.fromMe(),
+                base.status(),actions,base.remindAt(),base.createdAt(),base.respondedAt());
+        }
+        return new ChangeView(base,g.replacesGameId());
     }
     private static ResponseEntity<byte[]> json(int status,String key,Object payload){
         try{
