@@ -20,3 +20,10 @@ Each new committed fixture must protect a distinct documented behavior or exact 
 - After each merge, the author must fetch and check GitHub's actual base and head for the next layer. Retarget to `develop` if necessary. If commits reappear after a squash or rebase, back up affected branches and replay only the outstanding changes. Preserve PR threads and check downstream bases.
 - Verify commits, changed files, tests and CI against the new base. Update the description and request fresh review before recommending a merge. If the parent closes unmerged or the base is unclear, keep the child draft and flag it.
 - Cross-repo dependencies use separate PRs against each repo's `develop`. Link them and state merge and deployment order. Keep blocked work draft.
+
+## Rendering and component reuse
+
+- The BFF chooses content, copy, component order, permitted actions and supported presentation. Keep business decisions on the server. Use existing typed contracts and validate at the boundary.
+- On iOS, factories route typed components to native views and forward actions. Put layout in dedicated views. Compose reusable atoms, molecules and organisms from the design system. Reuse a shared card header even when the card bodies differ.
+- View models own presentation state and user events. Repositories handle data access. Keep networking and session ownership out of rendering. Keep native gestures, accessibility and platform behavior local.
+- Start with messaging as affected components change. Preserve current behavior and test the touched flow. No wholesale rewrite, mandatory extra factory layers or new schemas for local view extraction.
