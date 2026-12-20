@@ -47,9 +47,30 @@ public final class BaselineRanking {
     }
 
     public record Entry(UUID id, double miles, Evidence evidence) {}
+    private static final Comparator<Entry> ORDER =
+        Comparator.comparingDouble((Entry e) -> e.evidence().score()).reversed()
+            .thenComparingDouble(Entry::miles).thenComparing(Entry::id);
+
+    /** The discovery query yields one row per candidate. Keep only the best page. */
+    public static final class TopPage<T> {
+        private final int limit;
+        private final NavigableMap<Entry,T> best = new TreeMap<>(ORDER);
+
+        public TopPage(int limit) {
+            if (limit < 1) throw new IllegalArgumentException("Invalid page size");
+            this.limit = limit;
+        }
+
+        public void offer(Entry entry, T value) {
+            if (best.size() == limit && ORDER.compare(entry, best.lastKey()) >= 0) return;
+            best.put(entry, value);
+            if (best.size() > limit) best.pollLastEntry();
+        }
+
+        public List<T> values() { return List.copyOf(best.values()); }
+    }
+
     public static List<UUID> page(Collection<Entry> pool, int limit) {
-        return pool.stream().sorted(Comparator.comparingDouble((Entry e) -> e.evidence().score()).reversed()
-            .thenComparingDouble(Entry::miles).thenComparing(Entry::id))
-            .map(Entry::id).distinct().limit(limit).toList();
+        return pool.stream().sorted(ORDER).map(Entry::id).distinct().limit(limit).toList();
     }
 }

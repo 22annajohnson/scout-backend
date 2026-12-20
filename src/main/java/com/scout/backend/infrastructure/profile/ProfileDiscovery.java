@@ -46,8 +46,7 @@ public final class ProfileDiscovery {
         var viewer=viewer(c,actor);if(viewer.location()==null)return List.of();var point=viewer.location();
         var now = clock.instant();
         var windows = viewer.availability()==null ? List.<com.scout.backend.domain.availability.WeeklyAvailability.Interval>of() : viewer.availability().calendarWeek(now, viewer.availability().zone());
-        var pool = new ArrayList<BaselineRanking.Entry>();
-        var cards = new HashMap<UUID,Candidate>();
+        var cards = new BaselineRanking.TopPage<Candidate>(miles == 0 ? 10 : 5);
         try(var q=c.prepareStatement("""
             WITH nearby AS (
                 SELECT p.candidate_id,p.user_id,p.name,p.age,p.introduction,p.development_profile,p.week_visible,p.profile_data,3958.7613*2*asin(sqrt(least(1.0,greatest(0.0,
@@ -70,20 +69,19 @@ public final class ProfileDiscovery {
             """.formatted(developmentPlayers?"true":"false"))) {
             q.setDouble(1,point.latitude());q.setDouble(2,point.latitude());q.setDouble(3,point.longitude());q.setString(4,viewer.sportId());q.setObject(5,candidate);q.setObject(6,candidate);q.setObject(7,actor);q.setObject(8,actor);q.setDouble(9, miles == 0 ? point.radiusMiles() : miles);
             q.setInt(10, miles == 0 ? -1 : point.radiusMiles());
-            int limit = miles == 0 ? 10 : 5;
+            q.setFetchSize(64); // PostgreSQL cursor within the existing swipe transaction.
             try(var r=q.executeQuery()){while(r.next()){
                 UUID id=r.getObject(1,UUID.class);var profile=parse(r.getString(6));
                 if(!profile.complete())continue;
                 var overlap=viewer.availability()==null?List.<com.scout.backend.domain.availability.WeeklyAvailability.Interval>of():viewer.availability().overlap(profile.availability(),now);
                 var evidence = BaselineRanking.evaluate(viewer,profile,overlap);
-                pool.add(new BaselineRanking.Entry(id,r.getDouble(7),evidence));
-                cards.put(id,new Candidate(id,r.getString(2),r.getInt(3),r.getString(4),"Pickleball",
+                cards.offer(new BaselineRanking.Entry(id,r.getDouble(7),evidence),new Candidate(id,r.getString(2),r.getInt(3),r.getString(4),"Pickleball",
                     r.getBoolean(5),List.of(),r.getBoolean(8),new ProfileDetails(profile,r.getDouble(7),overlap,
                     viewer.availability()==null?null:viewer.availability().zone(),windows,now,r.getBoolean(5)||r.getBoolean(9),evidence.headline())));
             }}
             var result = new ArrayList<Candidate>();
-            for (var id : BaselineRanking.page(pool,limit)) {
-                var card = cards.get(id);
+            for (var card : cards.values()) {
+                var id = card.id();
                 var photos=new ArrayList<Photo>();try(var f=c.prepareStatement("SELECT photo_id,accessibility_label FROM app.swipe_photo WHERE candidate_id=? ORDER BY position")){f.setObject(1,id);try(var p=f.executeQuery()){while(p.next())photos.add(new Photo(p.getObject(1,UUID.class),p.getString(2)));}}
                 result.add(new Candidate(id,card.name(),card.age(),card.introduction(),card.sportLabel(),
                     card.developmentProfile(),photos,card.incomingLike(),card.details()));
