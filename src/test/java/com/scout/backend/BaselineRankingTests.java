@@ -39,6 +39,22 @@ class BaselineRankingTests {
         pool.removeIf(e -> first.contains(e.id()));
         assertThat(page(pool,10)).hasSize(3).doesNotContainAnyElementsOf(first);
     }
+    @Test void boundedPagesKeepLateWinnersAndMatchFullRanking() {
+        var player = profile(true);
+        var ordinary = evaluate(player,player,List.of());
+        var aligned = evaluate(player,player,List.of(new Interval(Instant.EPOCH,Instant.EPOCH.plusSeconds(3600))));
+        var pool = new ArrayList<Entry>();
+        for(int i=1;i<=2000;i++) pool.add(new Entry(new UUID(0,i),i/4,i==2000?aligned:ordinary));
+        for(int limit:List.of(5,10)) {
+            var best = new TopPage<UUID>(limit);
+            for(var item:pool) {
+                best.offer(item,item.id());
+                assertThat(best.values()).hasSizeLessThanOrEqualTo(limit);
+            }
+            assertThat(best.values()).isEqualTo(page(pool,limit)).startsWith(pool.getLast().id());
+        }
+    }
+
     @Test void coldStartUsesDistanceThenStableIdentity() {
         var neutral = evaluate(profile(false),profile(true),List.of());
         var a = new Entry(new UUID(0,1),3,neutral);
