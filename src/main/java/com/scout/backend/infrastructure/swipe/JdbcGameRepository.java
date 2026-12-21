@@ -65,7 +65,7 @@ public final class JdbcGameRepository {
         if((start==null)!=(duration==null)) throw new SwipeFailure("invalid_input");
         return threads.transaction(actor,match,false,c->{
             var games=new ArrayList<Game>();
-            try(var q=c.prepareStatement(SELECT+" ORDER BY created_at DESC,game_id LIMIT 30")){
+            try(var q=c.prepareStatement(SELECT+" ORDER BY greatest(created_at,responded_at) DESC,game_id LIMIT 30")){
                 q.setObject(1,match);
                 try(var r=q.executeQuery()){while(r.next())games.add(game(r));}
             }

@@ -182,8 +182,13 @@ class ConversationRepositoryTests {
                 assertThat(games.schedule(a,match,start.minusSeconds(900),30).free()).isTrue();
                 var change=UUID.randomUUID();
                 games.propose(a,match,change,start,60,"West",redo);
+                // Newer proposals must not push a just-cancelled booking out of the response.
+                for(int i=0;i<30;i++)games.propose(a,match,UUID.randomUUID(),start.plusSeconds(604800),30,"Park");
                 assertThat(games.cancel(b,match,redo).status()).isEqualTo("cancelled");
                 assertThat(games.cancel(b,match,redo).status()).isEqualTo("cancelled");
+                assertThat(games.schedule(a,match,null,null).games()).hasSize(30)
+                    .anyMatch(g->g.gameId().equals(redo) && g.status().equals("cancelled"))
+                    .anyMatch(g->g.gameId().equals(change) && g.status().equals("cancelled"));
                 assertThatThrownBy(()->games.respond(b,match,change,true)).hasMessage("game_closed");
                 assertThat(games.schedule(a,match,start,90).free()).isTrue();
                 for (String reason : List.of("block","unmatch")) {
